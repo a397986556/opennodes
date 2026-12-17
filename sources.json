@@ -189,6 +189,16 @@
       "name": "local:lemonnova",
       "url": "https://gh-proxy.org/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/v2rayn.b64",
       "format": "auto"
+    },
+    {
+      "name": "local:xyfqzy",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt",
+      "format": "auto"
+    },
+    {
+      "name": "local:jichangx",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt",
+      "format": "auto"
     }
   ]
 }
