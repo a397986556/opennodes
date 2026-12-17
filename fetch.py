@@ -26,7 +26,7 @@ import urllib.request
 import ssl
 from collections import Counter
 from datetime import datetime, timezone, timedelta
-from urllib.parse import urlparse, parse_qs, unquote
+from urllib.parse import urlparse, parse_qs, unquote, urljoin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES_FILE = os.path.join(HERE, "sources.json")
@@ -112,7 +112,7 @@ def resolve_dynamic_sub(src):
             m = re.search(pat, page)
             if not m:
                 return None, None, f"发现页未匹配(步骤{idx}): {page[:120]}"
-            real_url = m.group(0)
+            real_url = urljoin(page_url, m.group(0))
             page_url = real_url
         resolved = dict(src)
         resolved["url"] = real_url
@@ -129,7 +129,7 @@ def resolve_dynamic_sub(src):
     m = re.search(pattern, page)
     if not m:
         return None, None, f"发现页未匹配到订阅链接: {page[:120]}"
-    real_url = m.group(0)
+    real_url = urljoin(discover, m.group(0))
     resolved = dict(src)
     resolved["url"] = real_url
     resolved.pop("resolve_from", None)
