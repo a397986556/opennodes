@@ -46,6 +46,10 @@ python fetch.py
 
 添加时已剔除连接失败的源。**注意**：若订阅链接含私人 key/token，加入公开仓库意味着该链接会被公开，请自行评估风险。部分订阅可能含时效性参数，失效后从配置中移除即可。
 
+部分源站的原始订阅地址在某些网络环境下 SSL 握手失败，但其节点内容实际托管在关联 GitHub 仓库中，因此改由 GitHub raw / CDN 抓取（本地 Windows 环境受限，由云端 Actions 完成）：
+- `local:Jsnzkpg`：源站 `stymei.445569.xyz` 失效，改抓仓库 `Jsnzkpg/Jsnzkpg` 的 `Jsnzkpg` 文件（clash YAML，注意默认分支名即 `Jsnzkpg`）。由于该地址 raw 通道返回的是加密串、仅 jsDelivr 通道为明文，故直接使用 jsDelivr 地址；
+- `local:xrayfree`：源站 `www.xrayvip.com/free.txt` 在本地 SSL 失败，云端可直连，返回 base64 订阅。
+
 ## 自定义数据源
 
 编辑 `sources.json`，每个源字段：
