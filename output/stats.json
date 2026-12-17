@@ -1,56 +1,56 @@
 {
-  "generated_at": "2026-12-17 11:10:33 UTC+8",
-  "total": 22729,
-  "unique": 7035,
+  "generated_at": "2026-12-17 11:52:00 UTC+8",
+  "total": 22883,
+  "unique": 7071,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 6122,
+      "count": 6132,
       "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6104,
-      "used_url": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/sub.txt"
+      "count": 6132,
+      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 10483,
-      "used_url": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/all/configs.txt"
+      "count": 10599,
+      "used_url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
       "name": "Andrejewild/happ-v2rayng-configs",
       "format": "raw",
       "status": "成功",
       "count": 20,
-      "used_url": "https://cdn.jsdelivr.net/gh/Andrejewild/happ-v2rayng-configs@main/sub.txt"
+      "used_url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/sub.txt"
     }
   ],
   "protocols": {
-    "vmess": 3208,
-    "vless": 2817,
-    "ss": 764,
-    "trojan": 131,
+    "vmess": 3217,
+    "vless": 2823,
+    "ss": 784,
+    "trojan": 132,
     "hysteria2": 115
   },
   "regions": [
     [
       "其他/未知",
-      3997
+      4031
     ],
     [
       "美国",
-      1030
+      1036
     ],
     [
       "德国",
-      430
+      431
     ],
     [
       "伊朗",
@@ -62,11 +62,11 @@
     ],
     [
       "土耳其",
-      133
+      132
     ],
     [
       "荷兰",
-      133
+      132
     ],
     [
       "中国香港",
@@ -74,7 +74,7 @@
     ],
     [
       "新加坡",
-      97
+      98
     ],
     [
       "日本",
@@ -97,11 +97,11 @@
       31
     ],
     [
-      "波兰",
-      26
+      "瑞典",
+      24
     ],
     [
-      "瑞典",
+      "波兰",
       24
     ],
     [
@@ -141,10 +141,6 @@
       10
     ],
     [
-      "哈萨克斯坦",
-      10
-    ],
-    [
       "印尼",
       8
     ],
@@ -157,11 +153,15 @@
       7
     ],
     [
-      "爱尔兰",
-      5
+      "哈萨克斯坦",
+      7
     ],
     [
       "西班牙",
+      6
+    ],
+    [
+      "爱尔兰",
       5
     ],
     [
@@ -238,28 +238,27 @@
     ]
   ],
   "networks": {
-    "ws": 2207,
-    "tcp": 3131,
-    "xhttp": 252,
+    "ws": 2222,
+    "tcp": 3123,
+    "xhttp": 256,
     "http": 14,
     "httpupgrade": 81,
-    "raw": 53,
+    "raw": 60,
     "none": 10,
-    "grpc": 222,
+    "grpc": 224,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 1060,
-    "tcp#📟66@oneclickvpnkeysvless://4b1f802a-1004-4ab1-8f8a-a44c0cb70f87@202.61.246.28:443?encryption=none": 1,
+    "未标注": 1077,
     "tcp@soskeynets": 1
   },
   "tls": {
-    "tls": 2164,
-    "无/未标注": 2576,
+    "tls": 2189,
+    "无/未标注": 2598,
     "none": 839,
     "auto": 1,
     "True": 1,
-    "reality": 1452,
+    "reality": 1441,
     "false": 2
   }
 }
