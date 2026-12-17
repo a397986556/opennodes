@@ -74,7 +74,7 @@ def maybe_base64_decode(text):
     if not stripped:
         return text
     # 若已含明文协议头，直接返回
-    if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2?)://", stripped[:500]):
+    if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2)://", stripped[:500]):
         return text
     # 去掉 URL-safe 与空白后尝试 base64 解码
     compact = re.sub(r"\s+", "", stripped)
@@ -82,7 +82,7 @@ def maybe_base64_decode(text):
     try:
         pad = "=" * (-len(compact) % 4)
         decoded = base64.b64decode(compact + pad).decode("utf-8", "replace")
-        if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2?)://", decoded[:1000]):
+        if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2)://", decoded[:3000]):
             return decoded
     except Exception:
         pass
@@ -180,9 +180,137 @@ def parse_line(line, source_name):
 
 def extract_links(text):
     """从文本中抽取所有节点 URI（支持粘连、逗号、空白分隔）。"""
-    # 匹配协议头到空白/逗号/换行，兼容 ss 的 base64 片段
     pattern = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2)://[^\s,]+")
     return pattern.findall(text)
+
+
+def make_record(protocol, remark, address, port, network, tls, source, link=""):
+    """构造统一节点记录。"""
+    remark = re.sub(r"[\x00-\x1f<>]", "", str(remark or ""))
+    if not address or not str(address).strip():
+        return None
+    return {
+        "protocol": protocol, "remark": remark, "address": str(address),
+        "port": str(port or ""), "network": network or "", "tls": tls or "",
+        "region": detect_region(remark), "source": source, "link": link,
+    }
+
+
+def parse_clash_yaml(text, source):
+    """解析 clash YAML 的 proxies 段（name/type/server/port 结构）。零第三方依赖。"""
+    out = []
+    lines = text.splitlines()
+    cur = {}
+    in_proxies = False
+    def flush():
+        if not cur:
+            return
+        proto = str(cur.get("type", "")).lower()
+        proto = {"hysteria2": "hysteria2", "hy2": "hysteria2"}.get(proto, proto)
+        if proto and cur.get("server"):
+            tls = cur.get("tls") or ("tls" if cur.get("skip-cert-verify") is not None else "")
+            rec = make_record(proto, cur.get("name", ""), cur.get("server"),
+                              cur.get("port", ""), cur.get("network") or cur.get("type", ""),
+                              tls, source)
+            if rec:
+                out.append(rec)
+        cur.clear()
+    for ln in lines:
+        if re.match(r"^proxies:\s*", ln):
+            # 若同一行后跟内容则处理，否则进入块
+            in_proxies = True
+            continue
+        if in_proxies and re.match(r"^[a-zA-Z_-]+:\s*", ln):
+            flush(); in_proxies = False
+            continue
+        if not in_proxies:
+            continue
+        m = re.match(r"^\s*-\s+(.+)$", ln)
+        if m:
+            flush()
+            content = m.group(1).strip()
+            if ":" in content:
+                k, v = content.split(":", 1)
+                cur[k.strip()] = v.strip()
+            else:
+                cur["name"] = content
+            continue
+        if cur:
+            m = re.match(r"^\s+([a-zA-Z0-9_-]+):\s*(.*)$", ln)
+            if m:
+                cur[m.group(1)] = m.group(2).strip()
+    flush()
+    return out
+
+
+def parse_json_nodes(text, source):
+    """解析 JSON 节点数组（如 nodes.json）。"""
+    out = []
+    try:
+        data = json.loads(text)
+    except Exception:
+        return out
+    items = data if isinstance(data, list) else (data.get("nodes") or data.get("proxies") or [])
+    for it in items if isinstance(items, list) else []:
+        if not isinstance(it, dict):
+            continue
+        proto = str(it.get("protocol") or it.get("type") or "").lower()
+        out_rec = make_record(proto, it.get("remark") or it.get("name") or it.get("ps", ""),
+                              it.get("address") or it.get("add") or it.get("server", ""),
+                              it.get("port", ""), it.get("network") or it.get("net", ""),
+                              it.get("tls", ""), source, it.get("link", ""))
+        if out_rec:
+            out.append(out_rec)
+    return out
+
+
+def extract_all(text, source, fmt="auto"):
+    """统一抽取：返回 (records, used_format)。自动识别 URI/base64/yaml/json。"""
+    if fmt == "base64":
+        text = maybe_base64_decode(text)
+    elif fmt == "auto":
+        head = text[:3000]
+        if not NODE_RE.search(head):
+            # 尝试 base64
+            decoded = maybe_base64_decode(text)
+            if decoded is not None and decoded != text and NODE_RE.search(decoded[:3000]):
+                text = decoded
+                fmt = "base64"
+            elif re.search(r"^\s*(port|mixed-port|proxies|proxy-groups):", text, re.M):
+                fmt = "yaml"
+            elif head.lstrip().startswith(("[", "{")):
+                fmt = "json"
+            else:
+                fmt = "raw"
+        else:
+            fmt = "raw"
+
+    records = []
+    if fmt == "yaml":
+        records = parse_clash_yaml(text, source)
+        # YAML 中也可能夹带 URI
+        for link in extract_links(text):
+            rec = parse_line(link, source)
+            if rec:
+                rec["link"] = link
+                records.append(rec)
+    elif fmt == "json":
+        records = parse_json_nodes(text, source)
+        for link in extract_links(text):
+            rec = parse_line(link, source)
+            if rec:
+                rec["link"] = link
+                records.append(rec)
+    else:
+        for link in extract_links(text):
+            rec = parse_line(link, source)
+            if rec:
+                rec["link"] = link
+                records.append(rec)
+    return records, fmt
+
+
+NODE_RE = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2)://")
 
 
 # ---------------- 报告 ----------------
@@ -355,17 +483,12 @@ def main():
                                   "status": "失败", "count": 0, "used_url": "", "error": info})
             continue
         used_url = info
-        if src.get("format", "raw") == "base64":
-            text = maybe_base64_decode(text)
-        links = extract_links(text)
-        before = len(all_rows)
-        for link in links:
-            rec = parse_line(link, name)
-            if rec:
-                all_rows.append(rec)
-        cnt = len(all_rows) - before
-        print(f"  [成功] 提取 {len(links)} 链接，有效 {cnt} 节点（来源 {used_url}）", flush=True)
-        source_status.append({"name": name, "format": src.get("format", "raw"),
+        fmt_cfg = src.get("format", "auto")
+        records, used_fmt = extract_all(text, name, fmt_cfg)
+        all_rows.extend(records)
+        cnt = len(records)
+        print(f"  [成功] 格式={used_fmt}，有效 {cnt} 节点（来源 {used_url}）", flush=True)
+        source_status.append({"name": name, "format": used_fmt,
                               "status": "成功", "count": cnt, "used_url": used_url})
 
     if not all_rows:
