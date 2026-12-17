@@ -92,12 +92,35 @@ def fetch_source(src):
 def resolve_dynamic_sub(src):
     """动态订阅支持：当源配置 resolve_from 时，先抓发现页提取真实订阅链接。
 
-    deezertidal/yfamilys 的订阅链接周期性失效，发现页 https://yfamilys.com/subscribe
-    会给出当前有效的动态链接。此函数返回 (最终源字典, 解析到的链接, 错误)。
+    单跳：resolve_pattern 直接从发现页匹配订阅链接（如 deezertidal/yfamilys）。
+    多跳：resolve_patterns 依次匹配下一页，最后一步得到订阅链接（如 datiya
+    的 归档页 -> 最新文章页 -> uploads/日期-clash.yaml）。
+    返回 (最终源字典, 解析到的链接, 错误)。
     """
     discover = src.get("resolve_from")
     if not discover:
         return src, None, None
+
+    patterns = src.get("resolve_patterns")
+    if patterns:
+        page_url = discover
+        real_url = None
+        for idx, pat in enumerate(patterns, 1):
+            page, err = fetch_source({"url": page_url})
+            if page is None:
+                return None, None, f"发现页抓取失败(步骤{idx}): {err}"
+            m = re.search(pat, page)
+            if not m:
+                return None, None, f"发现页未匹配(步骤{idx}): {page[:120]}"
+            real_url = m.group(0)
+            page_url = real_url
+        resolved = dict(src)
+        resolved["url"] = real_url
+        for key in ("resolve_from", "resolve_pattern", "resolve_patterns"):
+            resolved.pop(key, None)
+        resolved["_resolved_via"] = discover
+        return resolved, real_url, None
+
     pattern = src.get("resolve_pattern", r"https?://[^\s<>\"']+/subscribe/[A-Za-z0-9_-]{16,}")
     # 抓取发现页（仅用 discover 地址，不沿用原 url）
     page, err = fetch_source({"url": discover})
