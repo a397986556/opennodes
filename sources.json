@@ -211,6 +211,17 @@
       "format": "auto",
       "resolve_from": "https://yfamilys.com/subscribe",
       "resolve_pattern": "https?://[^\\s<>\"']+/subscribe/[A-Za-z0-9_-]{16,}"
+    },
+    {
+      "name": "local:xrayfree",
+      "url": "https://www.xrayvip.com/free.txt",
+      "format": "auto"
+    },
+    {
+      "name": "local:Jsnzkpg",
+      "url": "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg",
+      "mirror": "https://cdn.jsdelivr.net/gh/Jsnzkpg/Jsnzkpg@Jsnzkpg/Jsnzkpg",
+      "format": "auto"
     }
   ]
 }
