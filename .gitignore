@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+# output/ 保留在仓库中，作为自动更新的数据产物

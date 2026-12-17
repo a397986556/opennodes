@@ -1,0 +1,29 @@
+{
+  "_comment": "公开代理配置源清单。每个源包含 url、name、format(raw|base64)。可自由增删。GitHub Actions 每次运行会逐个抓取并聚合。",
+  "sources": [
+    {
+      "name": "ALIILAPRO/server.txt",
+      "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt",
+      "mirror": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/server.txt",
+      "format": "raw"
+    },
+    {
+      "name": "ALIILAPRO/sub.txt",
+      "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+      "mirror": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/sub.txt",
+      "format": "base64"
+    },
+    {
+      "name": "0xRadikal/Free-v2ray-Configs",
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt",
+      "mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/all/configs.txt",
+      "format": "raw"
+    },
+    {
+      "name": "Andrejewild/happ-v2rayng-configs",
+      "url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/sub.txt",
+      "mirror": "https://cdn.jsdelivr.net/gh/Andrejewild/happ-v2rayng-configs@main/sub.txt",
+      "format": "raw"
+    }
+  ]
+}

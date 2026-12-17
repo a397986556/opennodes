@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+多源代理节点聚合器
+==================
+从 sources.json 配置的多个公开源抓取代理节点，统一解析、去重、统计，
+输出 nodes.json / nodes.csv / report.html。
+
+设计目标：
+  - 零第三方依赖（仅 Python 标准库），便于 GitHub Actions 直接运行
+  - 下载容错：raw 失败自动切换 mirror（CDN）
+  - 多格式：raw 明文订阅 / base64 整文件订阅
+  - 多协议：vmess / vless / trojan / ss / ssr / hysteria2 / hy2
+  - 健壮解析：处理行尾粘连协议名等脏数据
+"""
+
+import base64
+import csv
+import json
+import os
+import re
+import sys
+import urllib.request
+import ssl
+from collections import Counter
+from datetime import datetime, timezone, timedelta
+from urllib.parse import urlparse, parse_qs, unquote
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCES_FILE = os.path.join(HERE, "sources.json")
+OUT_DIR = os.path.join(HERE, "output")
+
+UA = "Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)"
+
+# ---------------- 下载 ----------------
+
+def download(url, timeout=40):
+    """下载文本，返回字符串；失败抛异常。"""
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+        data = resp.read()
+    # 常见编码兜底
+    for enc in ("utf-8", "utf-8-sig", "latin-1"):
+        try:
+            return data.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return data.decode("utf-8", "replace")
+
+
+def fetch_source(src):
+    """按 url -> mirror 顺序尝试，返回 (text, used_url) 或 (None, error)。"""
+    errors = []
+    for key in ("url", "mirror"):
+        url = src.get(key)
+        if not url:
+            continue
+        try:
+            text = download(url)
+            if text and len(text.strip()) > 0:
+                return text, url
+            errors.append(f"{key}:空内容")
+        except Exception as e:
+            errors.append(f"{key}:{type(e).__name__}:{e}")
+    return None, " | ".join(errors)
+
+
+def maybe_base64_decode(text):
+    """若是 base64 订阅则解码；否则原样返回。"""
+    stripped = text.strip()
+    if not stripped:
+        return text
+    # 若已含明文协议头，直接返回
+    if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2?)://", stripped[:500]):
+        return text
+    # 去掉 URL-safe 与空白后尝试 base64 解码
+    compact = re.sub(r"\s+", "", stripped)
+    compact = compact.replace("-", "+").replace("_", "/")
+    try:
+        pad = "=" * (-len(compact) % 4)
+        decoded = base64.b64decode(compact + pad).decode("utf-8", "replace")
+        if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2?)://", decoded[:1000]):
+            return decoded
+    except Exception:
+        pass
+    return text
+
+
+# ---------------- 解析 ----------------
+
+def b64json(s):
+    """vmess 的 base64 JSON 解码，带尾部粘连容错。返回 dict 或 None。"""
+    s = s.strip().replace("-", "+").replace("_", "/")
+    for cut in range(0, 10):
+        cand = s[: len(s) - cut] if cut else s
+        try:
+            pad = "=" * (-len(cand) % 4)
+            obj = json.loads(base64.b64decode(cand + pad).decode("utf-8", "replace"))
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            continue
+    return None
+
+
+FLAG_MAP = {
+    "🇺🇸":"美国","🇮🇷":"伊朗","🇷🇺":"俄罗斯","🇯🇵":"日本","🇩🇪":"德国","🇫🇷":"法国",
+    "🇬🇧":"英国","🇨🇦":"加拿大","🇸🇬":"新加坡","🇭🇰":"中国香港","🇹🇼":"中国台湾",
+    "🇰🇷":"韩国","🇳🇱":"荷兰","🇦🇺":"澳大利亚","🇧🇷":"巴西","🇮🇳":"印度","🇹🇷":"土耳其",
+    "🇻🇳":"越南","🇹🇭":"泰国","🇲🇾":"马来西亚","🇮🇩":"印尼","🇵🇭":"菲律宾","🇦🇪":"阿联酋",
+    "🇸🇦":"沙特","🇪🇬":"埃及","🇿🇦":"南非","🇦🇷":"阿根廷","🇲🇽":"墨西哥","🇨🇱":"智利",
+    "🇨🇴":"哥伦比亚","🇵🇪":"秘鲁","🇪🇸":"西班牙","🇮🇹":"意大利","🇸🇪":"瑞典","🇳🇴":"挪威",
+    "🇩🇰":"丹麦","🇫🇮":"芬兰","🇨🇭":"瑞士","🇦🇹":"奥地利","🇧🇪":"比利时","🇵🇱":"波兰",
+    "🇨🇿":"捷克","🇺🇦":"乌克兰","🇷🇴":"罗马尼亚","🇬🇷":"希腊","🇵🇹":"葡萄牙","🇮🇪":"爱尔兰",
+    "🇳🇿":"新西兰","🇳🇬":"尼日利亚","🇵🇰":"巴基斯坦","🇧🇩":"孟加拉","🇱🇰":"斯里兰卡",
+    "🇰🇭":"柬埔寨","🇱🇦":"老挝","🇲🇲":"缅甸","🇲🇳":"蒙古","🇰🇿":"哈萨克斯坦","🇺🇿":"乌兹别克斯坦",
+    "🇮🇱":"以色列","🇶🇦":"卡塔尔","🇰🇼":"科威特","🇧🇭":"巴林","🇴🇲":"阿曼","🇯🇴":"约旦",
+    "🇮🇶":"伊拉克","🇪🇹":"埃塞俄比亚","🇰🇪":"肯尼亚","🇹🇿":"坦桑尼亚","🇺🇬":"乌干达",
+    "🇬🇭":"加纳","🇲🇦":"摩洛哥","🇩🇿":"阿尔及利亚","🇹🇳":"突尼斯","🇪🇨":"厄瓜多尔",
+    "🇻🇪":"委内瑞拉","🇺🇾":"乌拉圭","🇵🇾":"巴拉圭","🇧🇴":"玻利维亚","🇨🇷":"哥斯达黎加",
+    "🇵🇦":"巴拿马","🇩🇴":"多米尼加","🇨🇺":"古巴","🇯🇲":"牙买加",
+}
+
+def detect_region(text):
+    for ch in text or "":
+        if "\U0001F1E6" <= ch <= "\U0001F1FF":
+            i = text.index(ch)
+            if i + 1 < len(text) and "\U0001F1E6" <= text[i + 1] <= "\U0001F1FF":
+                flag = ch + text[i + 1]
+                return FLAG_MAP.get(flag, "其他/未知")
+    return "其他/未知"
+
+
+def parse_line(line, source_name):
+    """解析单行节点 URI，返回结构化 dict 或 None。"""
+    line = line.strip()
+    if not line:
+        return None
+    rec = {
+        "protocol": "", "remark": "", "address": "", "port": "",
+        "network": "", "tls": "", "region": "", "source": source_name,
+        "link": line,
+    }
+    try:
+        if line.startswith("vmess://"):
+            obj = b64json(line[len("vmess://"):])
+            if not obj:
+                return None
+            rec["protocol"] = "vmess"
+            rec["remark"]  = str(obj.get("ps", ""))
+            rec["address"] = str(obj.get("add", ""))
+            rec["port"]    = str(obj.get("port", ""))
+            rec["network"] = str(obj.get("net", "") or "")
+            rec["tls"]     = str(obj.get("tls", "") or "")
+        elif line.startswith(("vless://", "trojan://", "ss://", "ssr://", "hysteria2://", "hy2://")):
+            proto = line.split("://", 1)[0]
+            rec["protocol"] = {"hy2": "hysteria2"}.get(proto, proto)
+            u = urlparse(line)
+            rec["address"] = u.hostname or ""
+            rec["port"]    = str(u.port or "")
+            q = parse_qs(u.query)
+            rec["network"] = q.get("type", [""])[0]
+            sec = q.get("security", [""])[0]
+            rec["tls"] = sec or ("tls" if "tls" in u.query else "")
+            rec["remark"] = unquote(u.fragment or "")
+        else:
+            return None
+    except Exception:
+        return None
+
+    if not rec["address"]:
+        return None
+    rec["region"] = detect_region(rec["remark"])
+    rec["remark"] = re.sub(r"[\x00-\x1f<>]", "", rec["remark"])
+    return rec
+
+
+def extract_links(text):
+    """从文本中抽取所有节点 URI（支持粘连、逗号、空白分隔）。"""
+    # 匹配协议头到空白/逗号/换行，兼容 ss 的 base64 片段
+    pattern = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2)://[^\s,]+")
+    return pattern.findall(text)
+
+
+# ---------------- 报告 ----------------
+
+def build_report(rows, stats, generated_at):
+    """生成自包含 HTML 报告（数据内嵌，无外部数据请求；Chart.js 走 CDN）。"""
+    def js(obj):
+        return json.dumps(obj, ensure_ascii=False)
+
+    slim = [
+        {k: r[k] for k in ("protocol", "region", "remark", "address", "port", "network", "tls", "source")}
+        for r in rows
+    ]
+    src_rows = "".join(
+        f"<tr><td>{s['name']}</td><td>{s.get('format','raw')}</td>"
+        f"<td>{s['status']}</td><td>{s.get('count',0)}</td>"
+        f"<td class='url'>{s.get('used_url','')}</td></tr>"
+        for s in stats["sources"]
+    )
+    region_rows = "".join(
+        f"<tr><td>{i+1}</td><td>{name}</td><td>{cnt}</td></tr>"
+        for i, (name, cnt) in enumerate(stats["regions"])
+    )
+
+    html = HTML_TEMPLATE
+    html = html.replace("__GENERATED__", generated_at)
+    html = html.replace("__TOTAL__", str(stats["total"]))
+    html = html.replace("__UNIQUE__", str(stats["unique"]))
+    html = html.replace("__SRCNUM__", str(len(stats["sources"])))
+    html = html.replace("__REGIONNUM__", str(len(stats["regions"])))
+    html = html.replace("__DATA__", js(slim))
+    html = html.replace("__PROTO__", js(stats["protocols"]))
+    html = html.replace("__REGIONS__", js(stats["regions"][:10]))
+    html = html.replace("__NETWORKS__", js(stats["networks"]))
+    html = html.replace("__TLS__", js(stats["tls"]))
+    html = html.replace("__SRCROWS__", src_rows)
+    html = html.replace("__REGIONROWS__", region_rows)
+    return html
+
+
+HTML_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代理节点聚合报告</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#0f1419;--card:#1a2129;--fg:#e6edf3;--sub:#8b98a5;--line:#2a333d;--accent:#3fb950;--accent2:#58a6ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:30px;line-height:1.5}
+  .wrap{max-width:1200px;margin:0 auto}
+  h1{font-size:26px;margin-bottom:6px}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:26px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .card .num{font-size:30px;font-weight:700;color:var(--accent)}
+  .card .lbl{color:var(--sub);font-size:12px;margin-top:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px}
+  .panel h2{font-size:15px;margin-bottom:16px}
+  canvas{max-height:300px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);position:sticky;top:0;background:var(--card)}
+  td.url{color:var(--sub);word-break:break-all;max-width:420px}
+  .ok{color:var(--accent)}.err{color:#ff7b72}
+  .toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .toolbar input,.toolbar select{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
+  .toolbar input{flex:1;min-width:180px}
+  .scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .note{color:var(--sub);font-size:12px;margin-top:8px}
+  .two{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+  @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.grid,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>代理节点聚合报告</h1>
+  <div class="sub">生成时间：__GENERATED__ ｜ 数据源：公开 GitHub 仓库订阅 ｜ 本项目仅做公开数据聚合与统计</div>
+
+  <div class="cards">
+    <div class="card"><div class="num" id="c1">__TOTAL__</div><div class="lbl">抓取节点总数</div></div>
+    <div class="card"><div class="num" id="c2">__UNIQUE__</div><div class="lbl">去重后节点</div></div>
+    <div class="card"><div class="num" id="c3">__SRCNUM__</div><div class="lbl">数据源数量</div></div>
+    <div class="card"><div class="num" id="c4">__REGIONNUM__</div><div class="lbl">覆盖国家/地区</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel"><h2>协议分布</h2><canvas id="protoChart"></canvas></div>
+    <div class="panel"><h2>地区分布（TOP 10）</h2><canvas id="regionChart"></canvas></div>
+    <div class="panel"><h2>传输方式分布</h2><canvas id="netChart"></canvas></div>
+    <div class="panel"><h2>安全层 / TLS 分布</h2><canvas id="tlsChart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h2>数据源抓取状态</h2>
+    <table><thead><tr><th>源</th><th>格式</th><th>状态</th><th>贡献节点</th><th>实际使用地址</th></tr></thead>
+    <tbody>__SRCROWS__</tbody></table>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <h2>节点明细</h2>
+      <div class="toolbar">
+        <input id="q" placeholder="搜索地址 / 端口 / 备注 / 来源…">
+        <select id="fp"><option value="">全部协议</option></select>
+        <select id="fr"><option value="">全部地区</option></select>
+        <span id="cnt" class="note"></span>
+      </div>
+      <div class="scroll">
+        <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>来源</th></tr></thead>
+        <tbody id="tbody"></tbody></table>
+      </div>
+      <div class="note">默认展示前 300 条，可用搜索筛选全部。完整数据见 nodes.csv / nodes.json。</div>
+    </div>
+    <div class="panel">
+      <h2>地区分布（全部）</h2>
+      <div class="scroll">
+        <table><thead><tr><th>#</th><th>地区</th><th>节点数</th></tr></thead><tbody>__REGIONROWS__</tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA=__DATA__,PROTO=__PROTO__,REGIONS=__REGIONS__,NETWORKS=__NETWORKS__,TLS=__TLS__;
+const colors=['#3fb950','#58a6ff','#d29922','#f778ba','#a371f7','#39c5cf','#ff7b72','#7ee787','#79c0ff','#ffa657'];
+function pie(id,l,v){new Chart(document.getElementById(id),{type:'doughnut',data:{labels:l,datasets:[{data:v,backgroundColor:colors,borderColor:'#1a2129',borderWidth:2}]},options:{plugins:{legend:{position:'right',labels:{color:'#e6edf3',boxWidth:12,font:{size:11}}}},cutout:'55%',maintainAspectRatio:false}})}
+function bar(id,l,v){new Chart(document.getElementById(id),{type:'bar',data:{labels:l,datasets:[{data:v,backgroundColor:'#58a6ff',borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b98a5'},grid:{display:false}},y:{ticks:{color:'#8b98a5'},grid:{color:'#2a333d'}}},maintainAspectRatio:false}})}
+pie('protoChart',Object.keys(PROTO),Object.values(PROTO));
+bar('regionChart',REGIONS.map(x=>x[0]),REGIONS.map(x=>x[1]));
+const net=Object.entries(NETWORKS).sort((a,b)=>b[1]-a[1]).slice(0,8);bar('netChart',net.map(x=>x[0]||'未标注'),net.map(x=>x[1]));
+const tls=Object.entries(TLS).sort((a,b)=>b[1]-a[1]);pie('tlsChart',tls.map(x=>x[0]||'无/未标注'),tls.map(x=>x[1]));
+const prots=[...new Set(DATA.map(r=>r.protocol))].sort();prots.forEach(p=>{const o=document.createElement('option');o.textContent=p;document.getElementById('fp').appendChild(o)});
+const regs=[...new Set(DATA.map(r=>r.region))].sort();regs.forEach(r=>{const o=document.createElement('option');o.textContent=r;document.getElementById('fr').appendChild(o)});
+const tbody=document.getElementById('tbody');
+function render(limit=300){
+  const q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fr=document.getElementById('fr').value;
+  const list=DATA.filter(r=>(!q||[r.address,r.port,r.remark,r.network,r.source].join(' ').toLowerCase().includes(q))&&(!fp||r.protocol===fp)&&(!fr||r.region===fr));
+  document.getElementById('cnt').textContent=`匹配 ${list.length}，显示 ${Math.min(limit,list.length)}`;
+  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.source}</td></tr>`).join('');
+}
+['q','fp','fr'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>render()));
+render();
+</script>
+</body>
+</html>
+"""
+
+
+# ---------------- 主流程 ----------------
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    with open(SOURCES_FILE, "r", encoding="utf-8") as f:
+        cfg = json.load(f)
+    sources = cfg.get("sources", [])
+
+    all_rows = []
+    source_status = []
+
+    for src in sources:
+        name = src.get("name", src.get("url", "unknown"))
+        print(f"[抓取] {name} ...", flush=True)
+        text, info = fetch_source(src)
+        if text is None:
+            print(f"  [失败] {info}", flush=True)
+            source_status.append({"name": name, "format": src.get("format", "raw"),
+                                  "status": "失败", "count": 0, "used_url": "", "error": info})
+            continue
+        used_url = info
+        if src.get("format", "raw") == "base64":
+            text = maybe_base64_decode(text)
+        links = extract_links(text)
+        before = len(all_rows)
+        for link in links:
+            rec = parse_line(link, name)
+            if rec:
+                all_rows.append(rec)
+        cnt = len(all_rows) - before
+        print(f"  [成功] 提取 {len(links)} 链接，有效 {cnt} 节点（来源 {used_url}）", flush=True)
+        source_status.append({"name": name, "format": src.get("format", "raw"),
+                              "status": "成功", "count": cnt, "used_url": used_url})
+
+    if not all_rows:
+        print("[错误] 未抓取到任何有效节点。", file=sys.stderr)
+        sys.exit(1)
+
+    # 全局去重（协议 + 地址 + 端口），保留首次出现（含来源信息）
+    seen = set()
+    unique = []
+    for r in all_rows:
+        key = (r["protocol"], r["address"], r["port"])
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(r)
+
+    protocols = Counter(r["protocol"] for r in unique)
+    regions = Counter(r["region"] for r in unique)
+    networks = Counter((r["network"] or "未标注") for r in unique)
+    tlsmap = Counter((r["tls"] or "无/未标注") for r in unique)
+
+    tz = timezone(timedelta(hours=8))
+    generated_at = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S UTC+8")
+
+    stats = {
+        "generated_at": generated_at,
+        "total": len(all_rows),
+        "unique": len(unique),
+        "sources": source_status,
+        "protocols": dict(protocols.most_common()),
+        "regions": regions.most_common(),
+        "networks": {str(k): v for k, v in networks.items()},
+        "tls": {str(k): v for k, v in tlsmap.items()},
+    }
+
+    # 输出 JSON（保留 link，供导入使用）
+    with open(os.path.join(OUT_DIR, "nodes.json"), "w", encoding="utf-8") as f:
+        json.dump(unique, f, ensure_ascii=False, indent=1)
+    # 输出订阅文本（去重后的节点链接，可直接导入客户端）
+    with open(os.path.join(OUT_DIR, "nodes.txt"), "w", encoding="utf-8") as f:
+        for r in unique:
+            f.write(r["link"] + "\n")
+    # 输出 CSV
+    with open(os.path.join(OUT_DIR, "nodes.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["协议", "地区", "备注", "地址", "端口", "传输", "安全层", "来源", "链接"])
+        for r in unique:
+            w.writerow([r["protocol"], r["region"], r["remark"], r["address"], r["port"],
+                        r["network"], r["tls"], r["source"], r["link"]])
+    # 统计
+    with open(os.path.join(OUT_DIR, "stats.json"), "w", encoding="utf-8") as f:
+        json.dump(stats, f, ensure_ascii=False, indent=2)
+    # 报告
+    with open(os.path.join(OUT_DIR, "report.html"), "w", encoding="utf-8") as f:
+        f.write(build_report(unique, stats, generated_at))
+
+    print("\n=== 完成 ===")
+    print(f"抓取 {len(all_rows)} 条 → 去重 {len(unique)} 条")
+    print(f"协议: {stats['protocols']}")
+    print(f"地区 TOP5: {stats['regions'][:5]}")
+    print(f"输出目录: {OUT_DIR}")
+
+
+if __name__ == "__main__":
+    main()
