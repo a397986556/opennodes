@@ -1,199 +1,465 @@
 {
-  "generated_at": "2026-12-17 11:52:00 UTC+8",
-  "total": 22883,
-  "unique": 7071,
+  "generated_at": "2026-12-17 12:16:00 UTC+8",
+  "total": 32856,
+  "unique": 11722,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
-      "format": "raw",
-      "status": "成功",
-      "count": 6132,
-      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
+      "format": "auto",
+      "status": "失败",
+      "count": 0,
+      "used_url": "",
+      "error": "url:URLError:<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)> | mirror:TimeoutError:The read operation timed out"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6132,
-      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
+      "count": 6034,
+      "used_url": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 10599,
-      "used_url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
+      "count": 10488,
+      "used_url": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/all/configs.txt"
     },
     {
       "name": "Andrejewild/happ-v2rayng-configs",
       "format": "raw",
       "status": "成功",
       "count": 20,
-      "used_url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/sub.txt"
+      "used_url": "https://cdn.jsdelivr.net/gh/Andrejewild/happ-v2rayng-configs@main/sub.txt"
+    },
+    {
+      "name": "local:Pawdroid",
+      "format": "base64",
+      "status": "成功",
+      "count": 20,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub"
+    },
+    {
+      "name": "local:HakurouKen",
+      "format": "raw",
+      "status": "成功",
+      "count": 317,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/HakurouKen/free-node/refs/heads/main/public"
+    },
+    {
+      "name": "local:Barabama",
+      "format": "raw",
+      "status": "成功",
+      "count": 2425,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.txt"
+    },
+    {
+      "name": "local:free-nodes/v2rayfree",
+      "format": "base64",
+      "status": "成功",
+      "count": 61,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/free-nodes/v2rayfree/refs/heads/main/sub"
+    },
+    {
+      "name": "local:ermaozi01",
+      "format": "base64",
+      "status": "成功",
+      "count": 20,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/ermaozi01/free_clash_vpn/refs/heads/main/subscribe/v2ray.txt"
+    },
+    {
+      "name": "local:DaBao-Lee",
+      "format": "base64",
+      "status": "成功",
+      "count": 471,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/DaBao-Lee/V2RayN-NodeShare/main/base64"
+    },
+    {
+      "name": "local:mfuu",
+      "format": "base64",
+      "status": "成功",
+      "count": 166,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/mfuu/FreeProxies/master/sub"
+    },
+    {
+      "name": "local:chengaopan",
+      "format": "base64",
+      "status": "成功",
+      "count": 365,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.txt"
+    },
+    {
+      "name": "local:free18",
+      "format": "base64",
+      "status": "成功",
+      "count": 205,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt"
+    },
+    {
+      "name": "local:snakem982",
+      "format": "base64",
+      "status": "成功",
+      "count": 63,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt"
+    },
+    {
+      "name": "local:xiaoji235",
+      "format": "raw",
+      "status": "成功",
+      "count": 6746,
+      "used_url": "https://gh-proxy.org/https://github.com/xiaoji235/airport-free/blob/main/v2ray.txt"
+    },
+    {
+      "name": "local:kooker",
+      "format": "base64",
+      "status": "成功",
+      "count": 15,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt"
+    },
+    {
+      "name": "local:shaoyouvip",
+      "format": "base64",
+      "status": "成功",
+      "count": 7,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/base64.txt"
+    },
+    {
+      "name": "local:wenxig",
+      "format": "raw",
+      "status": "成功",
+      "count": 3,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/wenxig/dongtai-sub/refs/heads/main/data/sub.txt"
+    },
+    {
+      "name": "local:awesome-vpn",
+      "format": "base64",
+      "status": "成功",
+      "count": 30,
+      "used_url": "https://gh-proxy.org/raw.githubusercontent.com/awesome-vpn/awesome-vpn/master/all"
+    },
+    {
+      "name": "local:firefoxmmx2",
+      "format": "base64",
+      "status": "成功",
+      "count": 22,
+      "used_url": "https://gh-proxy.org/raw.githubusercontent.com/firefoxmmx2/v2rayshare_subcription/main/subscription/vray_sub.txt"
+    },
+    {
+      "name": "local:Au1rxx",
+      "format": "base64",
+      "status": "成功",
+      "count": 1919,
+      "used_url": "https://gh-proxy.org/https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt"
+    },
+    {
+      "name": "local:ermaozi",
+      "format": "raw",
+      "status": "成功",
+      "count": 440,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/ermaozi/get_subscribe/refs/heads/main/subscribe/v2ray.txt"
+    },
+    {
+      "name": "local:Ripaojiedian",
+      "format": "base64",
+      "status": "成功",
+      "count": 15,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub"
+    },
+    {
+      "name": "local:zhuhaiuk",
+      "format": "base64",
+      "status": "成功",
+      "count": 2,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt"
+    },
+    {
+      "name": "local:85la-d",
+      "format": "base64",
+      "status": "成功",
+      "count": 130,
+      "used_url": "https://www.qilan.de/api/subscription/8f432122005159ae5de10715dbd1378acb3364de7fee353a"
+    },
+    {
+      "name": "local:Re0XIAOPA",
+      "format": "raw",
+      "status": "成功",
+      "count": 299,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/Re0XIAOPA/AutoScrapeFreeNodes/3ae25693630ec571f46f0bd8aaf9a07a2c64da01/api/nodes.json"
+    },
+    {
+      "name": "local:peasoft",
+      "format": "base64",
+      "status": "成功",
+      "count": 365,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt"
+    },
+    {
+      "name": "local:ts-sf",
+      "format": "base64",
+      "status": "成功",
+      "count": 201,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/v2"
+    },
+    {
+      "name": "local:ishalumi",
+      "format": "base64",
+      "status": "成功",
+      "count": 1566,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ishalumi/proxy-node-collector/main/output/nodes_base64.txt"
+    },
+    {
+      "name": "local:dongchengjie",
+      "format": "auto",
+      "status": "失败",
+      "count": 0,
+      "used_url": "",
+      "error": "url:URLError:<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>"
+    },
+    {
+      "name": "local:735754647",
+      "format": "base64",
+      "status": "成功",
+      "count": 177,
+      "used_url": "https://735754647.github.io/Free-Nodes/v2ray.txt"
+    },
+    {
+      "name": "local:Leon406",
+      "format": "base64",
+      "status": "成功",
+      "count": 8,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/Leon406/SubCrawler/master/sub/share/hysteria2"
+    },
+    {
+      "name": "local:WLget",
+      "format": "base64",
+      "status": "成功",
+      "count": 51,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/ConfigSub_list.txt"
+    },
+    {
+      "name": "local:v2raynnodes",
+      "format": "raw",
+      "status": "成功",
+      "count": 68,
+      "used_url": "https://gh-proxy.com/raw.githubusercontent.com/v2raynnodes/v2rayfree/refs/heads/main/v2ray.txt"
+    },
+    {
+      "name": "local:xituimao",
+      "format": "base64",
+      "status": "成功",
+      "count": 105,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/xituimao/spider-clash/refs/heads/main/output/subscribe_all.txt"
+    },
+    {
+      "name": "local:gslege",
+      "format": "raw",
+      "status": "成功",
+      "count": 20,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/gslege/CloudflareIP/refs/heads/main/Vless.txt"
+    },
+    {
+      "name": "local:lemonnova",
+      "format": "base64",
+      "status": "成功",
+      "count": 12,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/v2rayn.b64"
     }
   ],
   "protocols": {
-    "vmess": 3217,
-    "vless": 2823,
-    "ss": 784,
-    "trojan": 132,
-    "hysteria2": 115
+    "vless": 5971,
+    "vmess": 3444,
+    "ss": 1586,
+    "trojan": 422,
+    "hysteria2": 286,
+    "ssr": 13
   },
   "regions": [
     [
       "其他/未知",
-      4031
+      5979
     ],
     [
       "美国",
-      1036
-    ],
-    [
-      "德国",
-      431
-    ],
-    [
-      "伊朗",
-      352
-    ],
-    [
-      "加拿大",
-      140
-    ],
-    [
-      "土耳其",
-      132
-    ],
-    [
-      "荷兰",
-      132
-    ],
-    [
-      "中国香港",
-      128
-    ],
-    [
-      "新加坡",
-      98
-    ],
-    [
-      "日本",
-      95
-    ],
-    [
-      "芬兰",
-      83
-    ],
-    [
-      "英国",
-      74
+      1412
     ],
     [
       "法国",
-      62
+      1357
     ],
     [
-      "韩国",
-      31
+      "德国",
+      631
     ],
     [
-      "瑞典",
-      24
+      "伊朗",
+      356
     ],
     [
-      "波兰",
-      24
+      "荷兰",
+      294
+    ],
+    [
+      "新加坡",
+      191
+    ],
+    [
+      "加拿大",
+      178
+    ],
+    [
+      "中国香港",
+      159
+    ],
+    [
+      "日本",
+      147
+    ],
+    [
+      "土耳其",
+      144
+    ],
+    [
+      "英国",
+      132
+    ],
+    [
+      "芬兰",
+      121
     ],
     [
       "俄罗斯",
-      21
+      69
     ],
     [
-      "中国台湾",
-      19
+      "波兰",
+      65
     ],
     [
-      "奥地利",
-      15
+      "韩国",
+      59
+    ],
+    [
+      "瑞典",
+      49
     ],
     [
       "意大利",
-      14
+      43
     ],
     [
-      "巴西",
-      13
+      "中国台湾",
+      29
+    ],
+    [
+      "罗马尼亚",
+      29
     ],
     [
       "印度",
-      13
+      27
     ],
     [
-      "比利时",
-      12
+      "西班牙",
+      23
     ],
     [
-      "阿联酋",
-      10
+      "瑞士",
+      22
     ],
     [
       "泰国",
-      10
+      21
     ],
     [
-      "印尼",
-      8
+      "奥地利",
+      18
+    ],
+    [
+      "巴西",
+      17
+    ],
+    [
+      "阿联酋",
+      15
     ],
     [
       "澳大利亚",
+      15
+    ],
+    [
+      "比利时",
+      14
+    ],
+    [
+      "印尼",
+      13
+    ],
+    [
+      "挪威",
+      13
+    ],
+    [
+      "哈萨克斯坦",
+      11
+    ],
+    [
+      "爱尔兰",
+      9
+    ],
+    [
+      "越南",
       8
     ],
     [
       "马来西亚",
-      7
-    ],
-    [
-      "哈萨克斯坦",
-      7
-    ],
-    [
-      "西班牙",
-      6
-    ],
-    [
-      "爱尔兰",
-      5
+      8
     ],
     [
       "丹麦",
-      4
+      7
     ],
     [
       "南非",
-      4
+      6
     ],
     [
-      "瑞士",
-      4
+      "捷克",
+      5
     ],
     [
-      "罗马尼亚",
-      2
+      "乌克兰",
+      3
     ],
     [
       "菲律宾",
+      3
+    ],
+    [
+      "希腊",
+      3
+    ],
+    [
+      "墨西哥",
       2
     ],
     [
-      "挪威",
+      "智利",
+      2
+    ],
+    [
+      "哥伦比亚",
+      2
+    ],
+    [
+      "以色列",
+      2
+    ],
+    [
+      "葡萄牙",
       2
     ],
     [
       "肯尼亚",
-      1
-    ],
-    [
-      "墨西哥",
       1
     ],
     [
@@ -205,23 +471,7 @@
       1
     ],
     [
-      "越南",
-      1
-    ],
-    [
-      "智利",
-      1
-    ],
-    [
       "哥斯达黎加",
-      1
-    ],
-    [
-      "捷克",
-      1
-    ],
-    [
-      "乌克兰",
       1
     ],
     [
@@ -229,36 +479,38 @@
       1
     ],
     [
-      "哥伦比亚",
+      "斯里兰卡",
       1
     ],
     [
-      "希腊",
+      "柬埔寨",
       1
     ]
   ],
   "networks": {
-    "ws": 2222,
-    "tcp": 3123,
-    "xhttp": 256,
-    "http": 14,
-    "httpupgrade": 81,
-    "raw": 60,
+    "ws": 4588,
+    "tcp": 3914,
+    "xhttp": 533,
+    "http": 15,
+    "httpupgrade": 85,
+    "raw": 99,
     "none": 10,
-    "grpc": 224,
+    "grpc": 333,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 1077,
-    "tcp@soskeynets": 1
+    "未标注": 2139,
+    "tcp#📟66@oneclickvpnkeysvless://4b1f802a-1004-4ab1-8f8a-a44c0cb70f87@202.61.246.28:443?encryption=none": 1,
+    "tcp@soskeynets": 1,
+    "tcp¬e=volt____network": 1
   },
   "tls": {
-    "tls": 2189,
-    "无/未标注": 2598,
-    "none": 839,
+    "tls": 4249,
+    "无/未标注": 3940,
+    "none": 1420,
     "auto": 1,
     "True": 1,
-    "reality": 1441,
+    "reality": 2109,
     "false": 2
   }
 }
