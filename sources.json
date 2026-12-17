@@ -199,6 +199,11 @@
       "name": "local:jichangx",
       "url": "https://gh-proxy.org/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt",
       "format": "auto"
+    },
+    {
+      "name": "local:cbusifabcap",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/Z.txt",
+      "format": "auto"
     }
   ]
 }
