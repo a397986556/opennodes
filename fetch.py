@@ -68,6 +68,32 @@ def fetch_source(src):
     return None, " | ".join(errors)
 
 
+def resolve_dynamic_sub(src):
+    """动态订阅支持：当源配置 resolve_from 时，先抓发现页提取真实订阅链接。
+
+    deezertidal/yfamilys 的订阅链接周期性失效，发现页 https://yfamilys.com/subscribe
+    会给出当前有效的动态链接。此函数返回 (最终源字典, 解析到的链接, 错误)。
+    """
+    discover = src.get("resolve_from")
+    if not discover:
+        return src, None, None
+    pattern = src.get("resolve_pattern", r"https?://[^\s<>\"']+/subscribe/[A-Za-z0-9_-]{16,}")
+    # 抓取发现页（仅用 discover 地址，不沿用原 url）
+    page, err = fetch_source({"url": discover})
+    if page is None:
+        return None, None, f"发现页抓取失败: {err}"
+    m = re.search(pattern, page)
+    if not m:
+        return None, None, f"发现页未匹配到订阅链接: {page[:120]}"
+    real_url = m.group(0)
+    resolved = dict(src)
+    resolved["url"] = real_url
+    resolved.pop("resolve_from", None)
+    resolved.pop("resolve_pattern", None)
+    resolved["_resolved_via"] = discover
+    return resolved, real_url, None
+
+
 def maybe_base64_decode(text):
     """若是 base64 订阅则解码；否则原样返回。"""
     stripped = text.strip()
@@ -229,7 +255,15 @@ def parse_clash_yaml(text, source):
         if m:
             flush()
             content = m.group(1).strip()
-            if ":" in content:
+            # 内联 map 格式：- {name: xx, server: 1.2.3.4, port: 443, type: vless, ...}
+            if content.startswith("{") and content.endswith("}"):
+                body = content[1:-1]
+                # 按逗号分隔 key: value（值中一般无逗号；alpn 列表含逗号但非关键字段）
+                for part in re.split(r",\s*(?=[a-zA-Z0-9_-]+\s*:)", body):
+                    if ":" in part:
+                        k, v = part.split(":", 1)
+                        cur[k.strip().strip("'\"")] = v.strip().strip("'\"")
+            elif ":" in content:
                 k, v = content.split(":", 1)
                 cur[k.strip()] = v.strip()
             else:
@@ -476,6 +510,16 @@ def main():
     for src in sources:
         name = src.get("name", src.get("url", "unknown"))
         print(f"[抓取] {name} ...", flush=True)
+        # 动态订阅：先解析发现页，拿到当前有效链接
+        if src.get("resolve_from"):
+            resolved, real_url, rerr = resolve_dynamic_sub(src)
+            if rerr:
+                print(f"  [失败] {rerr}", flush=True)
+                source_status.append({"name": name, "format": src.get("format", "raw"),
+                                      "status": "失败", "count": 0, "used_url": "", "error": rerr})
+                continue
+            print(f"  [动态] 发现页解析到链接: {real_url[:80]}", flush=True)
+            src = resolved
         text, info = fetch_source(src)
         if text is None:
             print(f"  [失败] {info}", flush=True)
