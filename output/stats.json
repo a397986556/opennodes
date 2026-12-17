@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-17 22:12:44 UTC+8",
-  "total": 46512,
-  "unique": 12925,
+  "generated_at": "2026-12-17 22:52:26 UTC+8",
+  "total": 46088,
+  "unique": 13011,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
@@ -21,7 +21,7 @@
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 11038,
+      "count": 11055,
       "used_url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -147,7 +147,7 @@
       "name": "Au1rxx",
       "format": "base64",
       "status": "成功",
-      "count": 1956,
+      "count": 1954,
       "used_url": "https://gh-proxy.org/https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/MFBZD2bmK3bQfGhAOUXdZ5hZrddSDiC3"
+      "used_url": "https://yfamilys.com/subscribe/rkrunx1szkl6ynZXGCIjvrdIkiUT7Nmp"
     },
     {
       "name": "xrayfree",
@@ -306,10 +306,11 @@
     },
     {
       "name": "Jsnzkpg-stymei",
-      "format": "base64",
-      "status": "成功",
-      "count": 237,
-      "used_url": "https://stymei.445569.xyz/"
+      "format": "auto",
+      "status": "失败",
+      "count": 0,
+      "used_url": "",
+      "error": "url:RuntimeError:urllib(ipv4): The read operation timed out | curl: Command '['/usr/bin/curl', '-4', '-k', '-L', '--connect-timeout', '15', '--max-time', '40', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', 'https://stymei.445569.xyz/']' timed out after 50 seconds"
     },
     {
       "name": "openrunner d",
@@ -357,36 +358,36 @@
       "name": "ZYFXS",
       "format": "base64",
       "status": "成功",
-      "count": 850,
+      "count": 648,
       "used_url": "https://raw.githubusercontent.com/ZYFXS/ZYFXS001/main/17V-youtube%40ZYFXS"
     }
   ],
   "protocols": {
-    "vless": 6107,
-    "vmess": 3590,
-    "ss": 2369,
-    "trojan": 421,
+    "vless": 6196,
+    "vmess": 3783,
+    "ss": 2191,
+    "trojan": 419,
     "hysteria2": 354,
-    "anytls": 44,
+    "anytls": 38,
     "ssr": 21,
-    "https": 19
+    "https": 9
   },
   "regions": [
     [
       "其他/未知",
-      6586
+      6472
     ],
     [
       "美国",
-      1712
+      1892
     ],
     [
       "法国",
-      1395
+      1405
     ],
     [
       "德国",
-      687
+      678
     ],
     [
       "伊朗",
@@ -394,23 +395,23 @@
     ],
     [
       "荷兰",
-      310
+      312
     ],
     [
       "新加坡",
-      209
+      211
     ],
     [
       "加拿大",
-      182
+      192
     ],
     [
       "中国香港",
-      173
+      172
     ],
     [
       "英国",
-      170
+      167
     ],
     [
       "日本",
@@ -426,7 +427,7 @@
     ],
     [
       "波兰",
-      71
+      70
     ],
     [
       "俄罗斯",
@@ -438,55 +439,55 @@
     ],
     [
       "瑞典",
-      52
+      51
     ],
     [
       "意大利",
-      43
+      44
     ],
     [
       "西班牙",
-      38
+      43
     ],
     [
       "中国台湾",
-      34
-    ],
-    [
-      "瑞士",
       33
     ],
     [
-      "罗马尼亚",
+      "瑞士",
       32
     ],
     [
-      "印度",
-      29
+      "罗马尼亚",
+      31
     ],
     [
-      "奥地利",
-      24
+      "印度",
+      28
+    ],
+    [
+      "比利时",
+      25
+    ],
+    [
+      "阿联酋",
+      23
     ],
     [
       "泰国",
       22
     ],
     [
-      "阿联酋",
-      20
+      "奥地利",
+      21
     ],
     [
-      "比利时",
-      19
+      "巴西",
+      18
     ],
     [
       "澳大利亚",
       17
-    ],
-    [
-      "巴西",
-      16
     ],
     [
       "挪威",
@@ -501,44 +502,36 @@
       12
     ],
     [
-      "越南",
-      11
+      "爱尔兰",
+      10
+    ],
+    [
+      "丹麦",
+      10
     ],
     [
       "马来西亚",
       10
     ],
     [
-      "爱尔兰",
+      "越南",
       9
     ],
     [
-      "丹麦",
-      7
+      "乌克兰",
+      8
     ],
     [
       "南非",
-      7
+      6
     ],
     [
       "捷克",
-      6
-    ],
-    [
-      "乌克兰",
-      6
+      5
     ],
     [
       "希腊",
-      4
-    ],
-    [
-      "智利",
-      3
-    ],
-    [
-      "新西兰",
-      3
+      5
     ],
     [
       "哥伦比亚",
@@ -550,6 +543,14 @@
     ],
     [
       "墨西哥",
+      2
+    ],
+    [
+      "智利",
+      2
+    ],
+    [
+      "葡萄牙",
       2
     ],
     [
@@ -573,11 +574,11 @@
       1
     ],
     [
-      "葡萄牙",
+      "哥斯达黎加",
       1
     ],
     [
-      "哥斯达黎加",
+      "新西兰",
       1
     ],
     [
@@ -585,23 +586,23 @@
       1
     ],
     [
-      "秘鲁",
+      "阿根廷",
       1
     ]
   ],
   "networks": {
     "ws": 4655,
-    "tcp": 4174,
-    "xhttp": 533,
+    "tcp": 4452,
+    "raw": 93,
+    "xhttp": 534,
     "http": 18,
     "httpupgrade": 85,
-    "raw": 92,
     "none": 10,
-    "grpc": 343,
+    "grpc": 342,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 2960,
+    "未标注": 2767,
     "tcp@soskeynets": 1,
     "tcp¬e=volt____network": 1,
     "hysteria2": 42,
@@ -610,12 +611,12 @@
     "ssr": 4
   },
   "tls": {
-    "tls": 4492,
-    "无/未标注": 4789,
-    "none": 1405,
+    "tls": 4670,
+    "无/未标注": 4604,
+    "none": 1407,
     "auto": 1,
     "True": 1,
-    "reality": 2191,
+    "reality": 2282,
     "false": 5,
     "true": 41
   }
