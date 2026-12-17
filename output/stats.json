@@ -1,35 +1,35 @@
 {
-  "generated_at": "2026-12-17 14:57:57 UTC+8",
-  "total": 40364,
-  "unique": 12113,
+  "generated_at": "2026-12-17 14:59:43 UTC+8",
+  "total": 42845,
+  "unique": 12110,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 6132,
-      "used_url": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/server.txt"
+      "count": 6194,
+      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6104,
-      "used_url": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/sub.txt"
+      "count": 6194,
+      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 10726,
-      "used_url": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/all/configs.txt"
+      "count": 10783,
+      "used_url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
       "name": "Andrejewild/happ-v2rayng-configs",
       "format": "raw",
       "status": "成功",
       "count": 20,
-      "used_url": "https://cdn.jsdelivr.net/gh/Andrejewild/happ-v2rayng-configs@main/sub.txt"
+      "used_url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/sub.txt"
     },
     {
       "name": "local:Pawdroid",
@@ -215,11 +215,10 @@
     },
     {
       "name": "local:735754647",
-      "format": "auto",
-      "status": "失败",
-      "count": 0,
-      "used_url": "",
-      "error": "url:TimeoutError:The read operation timed out"
+      "format": "base64",
+      "status": "成功",
+      "count": 2272,
+      "used_url": "https://735754647.github.io/Free-Nodes/v2ray.txt"
     },
     {
       "name": "local:Leon406",
@@ -286,21 +285,21 @@
     }
   ],
   "protocols": {
-    "vless": 6012,
+    "vless": 6009,
     "vmess": 3479,
-    "ss": 1885,
-    "trojan": 408,
+    "ss": 1886,
+    "trojan": 407,
     "hysteria2": 316,
     "ssr": 13
   },
   "regions": [
     [
       "其他/未知",
-      6164
+      6159
     ],
     [
       "美国",
-      1518
+      1521
     ],
     [
       "法国",
@@ -308,7 +307,7 @@
     ],
     [
       "德国",
-      637
+      640
     ],
     [
       "伊朗",
@@ -316,7 +315,7 @@
     ],
     [
       "荷兰",
-      291
+      290
     ],
     [
       "新加坡",
@@ -332,11 +331,11 @@
     ],
     [
       "日本",
-      151
+      152
     ],
     [
       "土耳其",
-      143
+      142
     ],
     [
       "英国",
@@ -348,11 +347,11 @@
     ],
     [
       "波兰",
-      72
+      70
     ],
     [
       "俄罗斯",
-      68
+      67
     ],
     [
       "韩国",
@@ -364,7 +363,7 @@
     ],
     [
       "意大利",
-      46
+      47
     ],
     [
       "瑞士",
@@ -400,7 +399,7 @@
     ],
     [
       "巴西",
-      17
+      18
     ],
     [
       "阿联酋",
@@ -411,16 +410,16 @@
       14
     ],
     [
-      "哈萨克斯坦",
-      14
-    ],
-    [
       "挪威",
       14
     ],
     [
       "印尼",
       13
+    ],
+    [
+      "哈萨克斯坦",
+      11
     ],
     [
       "越南",
@@ -459,6 +458,10 @@
       3
     ],
     [
+      "以色列",
+      3
+    ],
+    [
       "孟加拉",
       3
     ],
@@ -471,15 +474,11 @@
       2
     ],
     [
-      "哥伦比亚",
-      2
-    ],
-    [
       "葡萄牙",
       2
     ],
     [
-      "以色列",
+      "哥伦比亚",
       2
     ],
     [
@@ -512,29 +511,29 @@
     ]
   ],
   "networks": {
-    "ws": 4631,
-    "tcp": 3939,
-    "xhttp": 533,
+    "ws": 4629,
+    "tcp": 3930,
+    "xhttp": 537,
     "http": 15,
     "httpupgrade": 84,
     "raw": 98,
     "none": 10,
-    "grpc": 331,
+    "grpc": 332,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 2433,
+    "未标注": 2436,
     "tcp@soskeynets": 1,
     "tcp¬e=volt____network": 1,
     "hysteria2": 34
   },
   "tls": {
-    "tls": 4335,
-    "无/未标注": 4242,
-    "none": 1429,
+    "tls": 4333,
+    "无/未标注": 4237,
+    "none": 1435,
     "auto": 1,
     "True": 1,
-    "reality": 2103,
+    "reality": 2101,
     "false": 2
   }
 }
