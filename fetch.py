@@ -19,6 +19,8 @@ import csv
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import urllib.request
 import ssl
@@ -34,21 +36,40 @@ UA = "Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)"
 
 # ---------------- 下载 ----------------
 
-def download(url, timeout=40):
-    """下载文本，返回字符串；失败抛异常。"""
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
-        data = resp.read()
-    # 常见编码兜底
+def _decode_bytes(data):
+    """常见编码兜底。"""
     for enc in ("utf-8", "utf-8-sig", "latin-1"):
         try:
             return data.decode(enc)
         except UnicodeDecodeError:
             continue
     return data.decode("utf-8", "replace")
+
+
+def download(url, timeout=40):
+    """下载文本，返回字符串；urllib 失败时回退 curl，仍失败则抛异常。"""
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            return _decode_bytes(resp.read())
+    except Exception as first:
+        curl = shutil.which("curl")
+        if not curl:
+            raise RuntimeError(f"urllib 失败且无 curl 可回退: {first}") from first
+        try:
+            result = subprocess.run(
+                [curl, "-k", "-L", "--max-time", str(int(timeout)),
+                 "--retry", "2", "--retry-delay", "1", "-sS", url],
+                check=True, capture_output=True, timeout=timeout + 15,
+            )
+            if not result.stdout:
+                raise RuntimeError("curl 返回空内容")
+            return _decode_bytes(result.stdout)
+        except Exception as second:
+            raise RuntimeError(f"urllib: {first} | curl: {second}") from second
 
 
 def fetch_source(src):
@@ -100,7 +121,7 @@ def maybe_base64_decode(text):
     if not stripped:
         return text
     # 若已含明文协议头，直接返回
-    if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2)://", stripped[:500]):
+    if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https)://", stripped[:500]):
         return text
     # 去掉 URL-safe 与空白后尝试 base64 解码
     compact = re.sub(r"\s+", "", stripped)
@@ -108,7 +129,7 @@ def maybe_base64_decode(text):
     try:
         pad = "=" * (-len(compact) % 4)
         decoded = base64.b64decode(compact + pad).decode("utf-8", "replace")
-        if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2)://", decoded[:3000]):
+        if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https)://", decoded[:3000]):
             return decoded
     except Exception:
         pass
@@ -181,16 +202,23 @@ def parse_line(line, source_name):
             rec["port"]    = str(obj.get("port", ""))
             rec["network"] = str(obj.get("net", "") or "")
             rec["tls"]     = str(obj.get("tls", "") or "")
-        elif line.startswith(("vless://", "trojan://", "ss://", "ssr://", "hysteria2://", "hy2://")):
+        elif line.startswith(("vless://", "trojan://", "ss://", "ssr://", "hysteria2://", "hy2://", "anytls://", "https://")):
             proto = line.split("://", 1)[0]
             rec["protocol"] = {"hy2": "hysteria2"}.get(proto, proto)
             u = urlparse(line)
             rec["address"] = u.hostname or ""
             rec["port"]    = str(u.port or "")
             q = parse_qs(u.query)
+            # https:// 订阅链接只有在带 sni 或用户名时才视为代理节点，避免误抓普通网页链接
+            if proto == "https" and "sni" not in q and not u.username:
+                return None
+            if proto == "https":
+                if not rec["port"]:
+                    rec["port"] = "443"
+                rec["tls"] = "tls"
             rec["network"] = q.get("type", [""])[0]
             sec = q.get("security", [""])[0]
-            rec["tls"] = sec or ("tls" if "tls" in u.query else "")
+            rec["tls"] = sec or rec["tls"] or ("tls" if "tls" in u.query else "")
             rec["remark"] = unquote(u.fragment or "")
         else:
             return None
@@ -206,7 +234,7 @@ def parse_line(line, source_name):
 
 def extract_links(text):
     """从文本中抽取所有节点 URI（支持粘连、逗号、空白分隔）。"""
-    pattern = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2)://[^\s,]+")
+    pattern = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https)://[^\s,]+")
     return pattern.findall(text)
 
 
@@ -344,7 +372,7 @@ def extract_all(text, source, fmt="auto"):
     return records, fmt
 
 
-NODE_RE = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2)://")
+NODE_RE = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls)://|https://[^\s]+[?&]sni=")
 
 
 # ---------------- 报告 ----------------
