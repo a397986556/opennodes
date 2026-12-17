@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17 12:49:23 UTC+8",
-  "total": 39518,
+  "generated_at": "2026-12-17 12:51:00 UTC+8",
+  "total": 39700,
   "unique": 11860,
   "sources": [
     {
@@ -14,14 +14,14 @@
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6034,
-      "used_url": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/sub.txt"
+      "count": 6159,
+      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 10635,
+      "count": 10692,
       "used_url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -288,7 +288,7 @@
   "regions": [
     [
       "其他/未知",
-      6083
+      6084
     ],
     [
       "美国",
@@ -300,7 +300,7 @@
     ],
     [
       "德国",
-      639
+      638
     ],
     [
       "伊朗",
