@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-17 17:29:45 UTC+8",
-  "total": 42917,
-  "unique": 12158,
+  "generated_at": "2026-12-17 17:33:25 UTC+8",
+  "total": 42933,
+  "unique": 12174,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
@@ -289,7 +289,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/oMW0ap8ptEwa2U3SDlauudOu4cvINRbm"
+      "used_url": "https://yfamilys.com/subscribe/7TDYuv1FrRGwljVA9DBjYBhr-r4qOoad"
     },
     {
       "name": "local:xrayfree",
@@ -300,14 +300,14 @@
     },
     {
       "name": "local:Jsnzkpg",
-      "format": "raw",
+      "format": "yaml",
       "status": "成功",
-      "count": 0,
-      "used_url": "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg"
+      "count": 16,
+      "used_url": "https://cdn.jsdelivr.net/gh/Jsnzkpg/Jsnzkpg@Jsnzkpg/Jsnzkpg"
     }
   ],
   "protocols": {
-    "vless": 6036,
+    "vless": 6052,
     "vmess": 3480,
     "ss": 1898,
     "trojan": 407,
@@ -318,7 +318,7 @@
   "regions": [
     [
       "其他/未知",
-      6163
+      6179
     ],
     [
       "美国",
@@ -534,7 +534,7 @@
     ]
   ],
   "networks": {
-    "ws": 4623,
+    "ws": 4639,
     "tcp": 3972,
     "raw": 88,
     "xhttp": 546,
@@ -561,6 +561,6 @@
     "True": 1,
     "reality": 2117,
     "false": 5,
-    "true": 25
+    "true": 41
   }
 }
