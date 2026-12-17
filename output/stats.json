@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-17 22:08:18 UTC+8",
-  "total": 46469,
-  "unique": 12882,
+  "generated_at": "2026-12-17 22:12:44 UTC+8",
+  "total": 46512,
+  "unique": 12925,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
@@ -320,11 +320,10 @@
     },
     {
       "name": "crashgfw-v2raya.net-d",
-      "format": "auto",
-      "status": "失败",
-      "count": 0,
-      "used_url": "",
-      "error": "url:RuntimeError:urllib: <urlopen error [Errno 101] Network is unreachable> | curl: Command '['/usr/bin/curl', '-k', '-L', '--max-time', '40', '--retry', '2', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', 'https://ndxy.fn0821.xyz/nodes/386ffa5a4c068dd897169f2dd811f046']' timed out after 55 seconds"
+      "format": "base64",
+      "status": "成功",
+      "count": 43,
+      "used_url": "https://ndxy.fn0821.xyz/nodes/386ffa5a4c068dd897169f2dd811f046"
     },
     {
       "name": "clash-meta d",
@@ -364,10 +363,10 @@
   ],
   "protocols": {
     "vless": 6107,
-    "vmess": 3584,
+    "vmess": 3590,
     "ss": 2369,
-    "trojan": 414,
-    "hysteria2": 324,
+    "trojan": 421,
+    "hysteria2": 354,
     "anytls": 44,
     "ssr": 21,
     "https": 19
@@ -375,11 +374,11 @@
   "regions": [
     [
       "其他/未知",
-      6543
+      6586
     ],
     [
       "美国",
-      1713
+      1712
     ],
     [
       "法国",
@@ -411,7 +410,7 @@
     ],
     [
       "英国",
-      169
+      170
     ],
     [
       "日本",
@@ -423,11 +422,11 @@
     ],
     [
       "芬兰",
-      121
+      122
     ],
     [
       "波兰",
-      72
+      71
     ],
     [
       "俄罗斯",
@@ -591,18 +590,18 @@
     ]
   ],
   "networks": {
-    "ws": 4651,
-    "tcp": 4172,
-    "xhttp": 534,
+    "ws": 4655,
+    "tcp": 4174,
+    "xhttp": 533,
     "http": 18,
     "httpupgrade": 85,
-    "raw": 91,
+    "raw": 92,
     "none": 10,
     "grpc": 343,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 2923,
+    "未标注": 2960,
     "tcp@soskeynets": 1,
     "tcp¬e=volt____network": 1,
     "hysteria2": 42,
@@ -611,12 +610,12 @@
     "ssr": 4
   },
   "tls": {
-    "tls": 4488,
-    "无/未标注": 4752,
+    "tls": 4492,
+    "无/未标注": 4789,
     "none": 1405,
     "auto": 1,
     "True": 1,
-    "reality": 2189,
+    "reality": 2191,
     "false": 5,
     "true": 41
   }
