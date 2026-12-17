@@ -30,6 +30,8 @@ from collections import Counter
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse, parse_qs, unquote, urljoin, quote, urlencode
 
+import latency
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES_FILE = os.path.join(HERE, "sources.json")
 OUT_DIR = os.path.join(HERE, "output")
@@ -504,58 +506,234 @@ def make_record(protocol, remark, address, port, network, tls, source, link=""):
     }
 
 
-def parse_clash_yaml(text, source):
-    """解析 clash YAML 的 proxies 段（name/type/server/port 结构）。零第三方依赖。"""
-    out = []
-    lines = text.splitlines()
-    cur = {}
-    in_proxies = False
-    def flush():
-        if not cur:
-            return
-        proto = str(cur.get("type", "")).lower()
-        proto = {"hysteria2": "hysteria2", "hy2": "hysteria2"}.get(proto, proto)
-        if proto and cur.get("server"):
-            tls = cur.get("tls") or ("tls" if cur.get("skip-cert-verify") is not None else "")
-            rec = make_record(proto, cur.get("name", ""), cur.get("server"),
-                              cur.get("port", ""), cur.get("network") or cur.get("type", ""),
-                              tls, source)
-            if rec:
-                out.append(rec)
-        cur.clear()
-    for ln in lines:
-        if re.match(r"^proxies:\s*", ln):
-            # 若同一行后跟内容则处理，否则进入块
-            in_proxies = True
+def _yaml_scalar(v):
+    """解析 YAML 标量/内联集合（仅覆盖 Clash 配置常见写法）。"""
+    v = v.strip()
+    if v == "" or v.lower() in ("null", "~"):
+        return None
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in ("'", '"'):
+        inner = v[1:-1]
+        if v[0] == "'":
+            return inner.replace("''", "'")
+        return inner.replace('\\"', '"').replace("\\\\", "\\")
+    low = v.lower()
+    if low == "true":
+        return True
+    if low == "false":
+        return False
+    if re.fullmatch(r"-?\d+", v):
+        try:
+            return int(v)
+        except Exception:
+            return v
+    if v.startswith("{") and v.endswith("}"):
+        return _yaml_flow_map(v[1:-1])
+    if v.startswith("[") and v.endswith("]"):
+        return [_yaml_scalar(x) for x in _yaml_split_flow(v[1:-1])]
+    return v
+
+
+def _yaml_split_flow(s):
+    """按顶层逗号拆分内联 YAML 集合，忽略引号与嵌套括号内的逗号。"""
+    parts, buf = [], []
+    quote = None
+    depth = 0
+    for ch in s:
+        if quote:
+            buf.append(ch)
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+            buf.append(ch)
+        elif ch in "{[":
+            depth += 1
+            buf.append(ch)
+        elif ch in "}]":
+            depth -= 1
+            buf.append(ch)
+        elif ch == "," and depth == 0:
+            parts.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def _yaml_flow_map(s):
+    d = {}
+    for part in _yaml_split_flow(s):
+        if ":" not in part:
             continue
-        if in_proxies and re.match(r"^[a-zA-Z_-]+:\s*", ln):
-            flush(); in_proxies = False
+        k, v = part.split(":", 1)
+        d[k.strip().strip("'\"")] = _yaml_scalar(v)
+    return d
+
+
+def _yaml_parse_map(lines, idx, indent):
+    """解析缩进映射，lines 为 [(indent, text)]。返回 (dict, next_idx)。"""
+    d = {}
+    n = len(lines)
+    while idx < n:
+        ind, txt = lines[idx]
+        if ind < indent:
+            break
+        if ind > indent:
+            idx += 1
             continue
-        if not in_proxies:
+        if txt.startswith("- ") or txt == "-":
+            break
+        k, sep, v = txt.partition(":")
+        if not sep:
+            idx += 1
             continue
-        m = re.match(r"^\s*-\s+(.+)$", ln)
-        if m:
-            flush()
-            content = m.group(1).strip()
-            # 内联 map 格式：- {name: xx, server: 1.2.3.4, port: 443, type: vless, ...}
-            if content.startswith("{") and content.endswith("}"):
-                body = content[1:-1]
-                # 按逗号分隔 key: value（值中一般无逗号；alpn 列表含逗号但非关键字段）
-                for part in re.split(r",\s*(?=[a-zA-Z0-9_-]+\s*:)", body):
-                    if ":" in part:
-                        k, v = part.split(":", 1)
-                        cur[k.strip().strip("'\"")] = v.strip().strip("'\"")
-            elif ":" in content:
-                k, v = content.split(":", 1)
-                cur[k.strip()] = v.strip()
+        k = k.strip().strip("'\"")
+        v = v.strip()
+        if v == "":
+            nxt = idx + 1
+            if nxt < n and lines[nxt][0] > indent:
+                nind, ntxt = lines[nxt]
+                if ntxt.startswith("- ") or ntxt == "-":
+                    val, idx = _yaml_parse_list(lines, nxt, nind)
+                else:
+                    val, idx = _yaml_parse_map(lines, nxt, nind)
             else:
-                cur["name"] = content
+                val, idx = None, idx + 1
+            d[k] = val
+        else:
+            d[k] = _yaml_scalar(v)
+            idx += 1
+    return d, idx
+
+
+def _yaml_parse_list(lines, idx, indent):
+    """解析缩进列表，lines 为 [(indent, text)]。返回 (list, next_idx)。"""
+    arr = []
+    n = len(lines)
+    while idx < n:
+        ind, txt = lines[idx]
+        if ind < indent:
+            break
+        if ind > indent:
+            idx += 1
             continue
-        if cur:
-            m = re.match(r"^\s+([a-zA-Z0-9_-]+):\s*(.*)$", ln)
+        if not (txt.startswith("- ") or txt == "-"):
+            break
+        rest = txt[1:].strip()
+        if rest == "":
+            nxt = idx + 1
+            if nxt < n and lines[nxt][0] > indent:
+                nind, ntxt = lines[nxt]
+                if ntxt.startswith("- ") or ntxt == "-":
+                    val, idx = _yaml_parse_list(lines, nxt, nind)
+                else:
+                    val, idx = _yaml_parse_map(lines, nxt, nind)
+            else:
+                val, idx = None, idx + 1
+            arr.append(val)
+            continue
+        if rest.startswith("{") and rest.endswith("}"):
+            arr.append(_yaml_flow_map(rest[1:-1]))
+            idx += 1
+            continue
+        if rest.startswith("[") and rest.endswith("]"):
+            arr.append(_yaml_scalar(rest))
+            idx += 1
+            continue
+        # 普通列表项，或 "- key: value" 形式的列表内映射
+        sub = [(indent + 2, rest)]
+        j = idx + 1
+        while j < n and lines[j][0] > indent:
+            sub.append(lines[j])
+            j += 1
+        if re.match(r"""^(?:'[^']*'|"[^"]*"|[^\s:]+):\s""", rest):
+            val, _ = _yaml_parse_map(sub, 0, sub[0][0])
+            arr.append(val)
+        else:
+            arr.append(_yaml_scalar(rest))
+        idx = j
+    return arr, idx
+
+
+def _parse_yaml_proxy_dicts(text):
+    """抽取 clash YAML 顶层 proxies: 段的每个节点为 dict（支持嵌套映射/列表/内联写法）。"""
+    lines = text.splitlines()
+    section = []
+    in_proxies = False
+    for raw in lines:
+        if not in_proxies:
+            m = re.match(r"^proxies:\s*(.*)$", raw)
             if m:
-                cur[m.group(1)] = m.group(2).strip()
-    flush()
+                rest = m.group(1).strip()
+                if rest.startswith("[") and rest.endswith("]"):
+                    val = _yaml_scalar(rest)
+                    return [x for x in val if isinstance(x, dict)] if isinstance(val, list) else []
+                in_proxies = True
+            continue
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if raw[0] not in (" ", "\t", "-"):
+            break  # 遇到下一个顶层键
+        indent = len(raw) - len(raw.lstrip(" \t"))
+        section.append((indent, raw.strip()))
+    if not section:
+        return []
+    first = next((ind for ind, txt in section if txt.startswith("- ") or txt == "-"), None)
+    if first is None:
+        return []
+    items = []
+    cur = None
+    for ind, txt in section:
+        if ind == first and (txt.startswith("- ") or txt == "-"):
+            if cur:
+                items.append(cur)
+            rest = txt[1:].strip()
+            cur = [(first + 2, rest)] if rest else []
+        elif cur is not None and ind > first:
+            cur.append((ind, txt))
+    if cur:
+        items.append(cur)
+    out = []
+    for item in items:
+        if not item:
+            continue
+        head = item[0][1]
+        if head.startswith("{") and head.endswith("}"):
+            d = _yaml_flow_map(head[1:-1])
+        else:
+            d, _ = _yaml_parse_map(item, 0, item[0][0])
+        if isinstance(d, dict) and d:
+            out.append(d)
+    return out
+
+
+def _field_str(v):
+    if isinstance(v, bool):
+        return "true" if v else ""
+    return "" if v is None else str(v)
+
+
+def parse_clash_yaml(text, source):
+    """解析 clash YAML 的 proxies 段（支持嵌套 ws-opts/reality-opts 等）。
+    原始节点 dict 保存在记录 _yaml_proxy 字段，供延迟测速转换为 mihomo 配置。"""
+    out = []
+    for raw in _parse_yaml_proxy_dicts(text):
+        proto = _field_str(raw.get("type")).strip().lower()
+        proto = {"hysteria2": "hysteria2", "hy2": "hysteria2"}.get(proto, proto)
+        if not proto or not raw.get("server"):
+            continue
+        tls = _field_str(raw.get("tls"))
+        if not tls and "skip-cert-verify" in raw:
+            tls = "tls"
+        rec = make_record(proto, raw.get("name", ""), raw.get("server"),
+                          raw.get("port", ""), _field_str(raw.get("network")) or proto,
+                          tls, source)
+        if rec:
+            rec["_yaml_proxy"] = raw
+            out.append(rec)
     return out
 
 
@@ -637,9 +815,22 @@ def build_report(rows, stats, generated_at):
         return json.dumps(obj, ensure_ascii=False)
 
     slim = [
-        {k: r[k] for k in ("protocol", "region", "remark", "address", "port", "network", "tls", "source")}
+        {k: r.get(k) for k in ("protocol", "region", "remark", "address", "port", "network", "tls", "source", "delay")}
         for r in rows
     ]
+    lat = stats.get("latency") or {}
+    lat_ok = lat.get("ok", 0)
+    lat_tested = lat.get("tested", 0)
+    if lat.get("error"):
+        lat_info = f"延迟测速未完成：{lat['error']}"
+    elif lat_tested:
+        med = lat.get("median_ms")
+        med_txt = f"，中位 {med}ms" if med is not None else ""
+        lat_info = (f"延迟测速：经 mihomo 访问 {lat.get('url', '')}（超时 {lat.get('timeout_ms', 0)}ms），"
+                    f"可连通 {lat_ok}/{lat_tested}（{lat.get('ok_rate', 0)}%），"
+                    f"平均 {lat.get('avg_ms', '-')}ms{med_txt}，P90 {lat.get('p90_ms', '-')}ms")
+    else:
+        lat_info = "延迟测速：无可用测试节点"
     src_rows = "".join(
         f"<tr><td>{s['name']}</td><td>{s.get('format','raw')}</td>"
         f"<td>{s['status']}</td><td>{s.get('count',0)}</td>"
@@ -657,6 +848,8 @@ def build_report(rows, stats, generated_at):
     html = html.replace("__UNIQUE__", str(stats["unique"]))
     html = html.replace("__SRCNUM__", str(len(stats["sources"])))
     html = html.replace("__REGIONNUM__", str(len(stats["regions"])))
+    html = html.replace("__LATOK__", str(lat_ok))
+    html = html.replace("__LATINFO__", lat_info)
     html = html.replace("__DATA__", js(slim))
     html = html.replace("__PROTO__", js(stats["protocols"]))
     html = html.replace("__REGIONS__", js(stats["regions"][:10]))
@@ -681,7 +874,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .wrap{max-width:1200px;margin:0 auto}
   h1{font-size:26px;margin-bottom:6px}
   .sub{color:var(--sub);font-size:13px;margin-bottom:26px}
-  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
   .card .num{font-size:30px;font-weight:700;color:var(--accent)}
   .card .lbl{color:var(--sub);font-size:12px;margin-top:6px}
@@ -706,13 +899,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <body>
 <div class="wrap">
   <h1>代理节点聚合报告</h1>
-  <div class="sub">生成时间：__GENERATED__ ｜ 数据源：公开 GitHub 仓库订阅 ｜ 本项目仅做公开数据聚合与统计</div>
+  <div class="sub">生成时间：__GENERATED__ ｜ 数据源：公开 GitHub 仓库订阅 ｜ 本项目仅做公开数据聚合与统计<br>__LATINFO__</div>
 
   <div class="cards">
     <div class="card"><div class="num" id="c1">__TOTAL__</div><div class="lbl">抓取节点总数</div></div>
     <div class="card"><div class="num" id="c2">__UNIQUE__</div><div class="lbl">去重后节点</div></div>
     <div class="card"><div class="num" id="c3">__SRCNUM__</div><div class="lbl">数据源数量</div></div>
     <div class="card"><div class="num" id="c4">__REGIONNUM__</div><div class="lbl">覆盖国家/地区</div></div>
+    <div class="card"><div class="num" id="c5">__LATOK__</div><div class="lbl">可连通节点（延迟实测）</div></div>
   </div>
 
   <div class="grid">
@@ -738,10 +932,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span id="cnt" class="note"></span>
       </div>
       <div class="scroll">
-        <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>来源</th></tr></thead>
+        <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>延迟(ms)</th><th>来源</th></tr></thead>
         <tbody id="tbody"></tbody></table>
       </div>
-      <div class="note">默认展示前 300 条，可用搜索筛选全部。完整数据见 nodes.csv / nodes.json。</div>
+      <div class="note">默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo 访问 https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速。完整数据见 nodes.csv / nodes.json。</div>
     </div>
     <div class="panel">
       <h2>地区分布（全部）</h2>
@@ -768,7 +962,7 @@ function render(limit=300){
   const q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fr=document.getElementById('fr').value;
   const list=DATA.filter(r=>(!q||[r.address,r.port,r.remark,r.network,r.source].join(' ').toLowerCase().includes(q))&&(!fp||r.protocol===fp)&&(!fr||r.region===fr));
   document.getElementById('cnt').textContent=`匹配 ${list.length}，显示 ${Math.min(limit,list.length)}`;
-  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.source}</td></tr>`).join('');
+  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.delay==null?'—':r.delay}</td><td>${r.source}</td></tr>`).join('');
 }
 ['q','fp','fr'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>render()));
 render();
@@ -881,6 +1075,12 @@ def main():
     networks = Counter((r["network"] or "未标注") for r in unique)
     tlsmap = Counter((r["tls"] or "无/未标注") for r in unique)
 
+    # 延迟测速：经 mihomo 内核访问 https://www.google.com/generate_204（毫秒）
+    print("\n[测速] 开始延迟测速 ...", flush=True)
+    latency_summary = latency.measure(unique, download, log=lambda msg, **kw: print(msg, flush=True))
+    # 剔除内部字段（_yaml_proxy / _delay_err），保留 delay（超时或不可测为 null）
+    public_rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in unique]
+
     tz = timezone(timedelta(hours=8))
     generated_at = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S UTC+8")
 
@@ -893,33 +1093,40 @@ def main():
         "regions": regions.most_common(),
         "networks": {str(k): v for k, v in networks.items()},
         "tls": {str(k): v for k, v in tlsmap.items()},
+        "latency": latency_summary,
     }
 
-    # 输出 JSON（保留 link，供导入使用）
+    # 输出 JSON（保留 link 与 delay，供导入/测速结果使用）
     with open(os.path.join(OUT_DIR, "nodes.json"), "w", encoding="utf-8") as f:
-        json.dump(unique, f, ensure_ascii=False, indent=1)
+        json.dump(public_rows, f, ensure_ascii=False, indent=1)
     # 输出订阅文本（去重后的节点链接，可直接导入客户端）
     with open(os.path.join(OUT_DIR, "nodes.txt"), "w", encoding="utf-8") as f:
-        for r in unique:
+        for r in public_rows:
             f.write(r["link"] + "\n")
     # 输出 CSV
     with open(os.path.join(OUT_DIR, "nodes.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["协议", "地区", "备注", "地址", "端口", "传输", "安全层", "来源", "链接"])
-        for r in unique:
+        w.writerow(["协议", "地区", "备注", "地址", "端口", "传输", "安全层", "延迟(ms)", "来源", "链接"])
+        for r in public_rows:
             w.writerow([r["protocol"], r["region"], r["remark"], r["address"], r["port"],
-                        r["network"], r["tls"], r["source"], r["link"]])
+                        r["network"], r["tls"], r.get("delay") if r.get("delay") is not None else "",
+                        r["source"], r["link"]])
     # 统计
     with open(os.path.join(OUT_DIR, "stats.json"), "w", encoding="utf-8") as f:
         json.dump(stats, f, ensure_ascii=False, indent=2)
     # 报告
     with open(os.path.join(OUT_DIR, "report.html"), "w", encoding="utf-8") as f:
-        f.write(build_report(unique, stats, generated_at))
+        f.write(build_report(public_rows, stats, generated_at))
 
     print("\n=== 完成 ===")
     print(f"抓取 {len(all_rows)} 条 → 去重 {len(unique)} 条")
     print(f"协议: {stats['protocols']}")
     print(f"地区 TOP5: {stats['regions'][:5]}")
+    if latency_summary.get("error"):
+        print(f"延迟测速: 未完成（{latency_summary['error']}）")
+    else:
+        print(f"延迟测速: 可连通 {latency_summary.get('ok', 0)}/{latency_summary.get('tested', 0)}"
+              f"（{latency_summary.get('ok_rate', 0)}%），中位 {latency_summary.get('median_ms')}ms")
     print(f"输出目录: {OUT_DIR}")
 
 

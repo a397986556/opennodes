@@ -1,6 +1,6 @@
 # 代理节点聚合器
 
-定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖。
+定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计、真实测速，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖（测速使用 mihomo 内核，由脚本自动下载）。
 
 ## 工作原理
 
@@ -15,7 +15,13 @@ sources.json 配置的多个源
 vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
         │
         ▼
-全局去重（协议+地址+端口）→ 统计 → 输出
+全局去重（协议+地址+端口）
+        │
+        ▼
+延迟测速：mihomo 内核并发访问 https://www.google.com/generate_204（超时 3000ms）
+        │
+        ▼
+统计 → 输出
 ```
 
 ## 输出文件（output/）
@@ -23,20 +29,42 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 | 文件 | 说明 |
 |---|---|
 | `nodes.txt` | 去重后的节点链接，可直接导入 v2rayNG / NekoBox 等客户端 |
-| `nodes.json` | 完整结构化数据（含来源、地区、传输、安全层等字段） |
-| `nodes.csv` | 表格版，Excel 可直接打开 |
-| `stats.json` | 每次抓取的统计与数据源健康状态 |
-| `report.html` | 可视化报告：协议/地区/传输/TLS 图表 + 可搜索筛选的节点表 |
+| `nodes.json` | 完整结构化数据（含来源、地区、传输、安全层、`delay` 等字段） |
+| `nodes.csv` | 表格版（含“延迟(ms)”列），Excel 可直接打开 |
+| `stats.json` | 每次抓取的统计、数据源健康状态与 `latency` 测速汇总 |
+| `report.html` | 可视化报告：协议/地区/传输/TLS 图表 + 含延迟列的可搜索筛选节点表 |
+
+### 延迟字段（delay）
+
+- 含义：经 mihomo(Clash.Meta) 内核访问 `https://www.google.com/generate_204` 的实测延迟，单位毫秒（整数）。
+- `nodes.json`：`delay` 为整数毫秒；无法连通（超时/握手失败）或无法转换为测速配置的节点为 `null`。
+- `nodes.csv`：新增“延迟(ms)”列，超时/不可测为空白。
+- `stats.json` 的 `latency` 汇总字段：`url`、`timeout_ms`、`concurrency`、`total`、`tested`（成功转换为测速配置的数量）、`ok`（可连通数量）、`failed`、`skipped`（无法转换/缺少必要信息，如不支持的 vless 后量子加密、非法密码、无主机信息的遗留链接）、`ok_rate`（%）、`min_ms`、`median_ms`、`avg_ms`、`p90_ms`、`max_ms`；下载或启动 mihomo 失败时含 `error` 字段，`delay` 全为 `null`。
+- 测速由 `latency.py` 完成：把所有节点一次性写入 mihomo 的 `proxies` 配置，启动本地内核（随机控制端口，仅监听 127.0.0.1），通过 REST API `/proxies/{name}/delay` 并发（256）测速；配置校验（`mihomo -t`）若报个别 proxy 非法，会自动按索引剔除后重试。
+- Clash YAML 源的节点会把原始 YAML 映射保存在内部字段 `_yaml_proxy` 中供测速转换，写出 `nodes.json` 前剔除所有下划线开头的内部字段。
 
 ## 本地运行
 
-需要 Python 3.8+，无需安装任何第三方库：
+需要 Python 3.8+ 与 `curl`，无需安装任何第三方库：
 
 ```bash
 python fetch.py
 ```
 
-产物写入 `output/` 目录。
+产物写入 `output/` 目录。测速需要 mihomo 内核，脚本会自动经 `gh-proxy.com` 下载对应平台的官方发布（Linux/macOS `.gz`、Windows `.zip`）到 `.mihomo/` 并缓存；也可以指定本地已有内核跳过下载：
+
+```bash
+# Windows 示例：使用本机 v2rayN 自带的 mihomo
+set MIHOMO_BIN=D:\path\to\mihomo.exe
+python fetch.py
+```
+
+可调整的环境变量：
+- `MIHOMO_BIN`：指定现成的 mihomo 可执行文件（最高优先级）；
+- `MIHOMO_VERSION`：指定版本（默认查询最新 release，workflow 中固定为 `1.19.35` 以命中缓存）；
+- `latency.py` 可单独运行抽样验证：`python latency.py [节点数上限]`（读取 `output/nodes.json` 的前 N 条并打印测速汇总）。
+
+说明：延迟测速结果取决于运行环境的网络（GitHub Actions 的 ubuntu runner 位于境外数据中心，与国内家庭网络的可达性/延迟可能存在差异）。
 
 ## 数据源
 
@@ -95,7 +123,10 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 
 - **定时**：每天 UTC 02:00 / 08:00 / 14:00 / 20:00（北京时间 10 / 16 / 22 / 04 点）自动运行
 - **手动**：在仓库 Actions 页面点击 "Run workflow" 即可立即触发
-- 每次运行自动提交 `output/` 下的结果到仓库
+- **路径触发**：`fetch.py`、`latency.py`、`sources.json`、workflow 自身变更推送时触发
+- **mihomo 缓存**：通过 `actions/cache` 缓存 `.mihomo/`，首次运行经 gh-proxy.com 下载约 22MB 的 mihomo v1.19.35 Linux 内核（curl 断点续传 + 重试），后续命中缓存直接复用
+- **超时**：job `timeout-minutes: 40`（抓取 + 首次下载内核 + 全量测速）
+- 每次运行自动提交 `output/` 下的结果到仓库（含测速延迟与 `stats.json` 的 `latency` 汇总）
 
 如需修改频率，编辑 workflow 中的 `cron` 表达式。
 

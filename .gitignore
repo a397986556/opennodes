@@ -3,4 +3,5 @@ __pycache__/
 .DS_Store
 .venv/
 venv/
+.mihomo/
 # output/ 保留在仓库中，作为自动更新的数据产物
