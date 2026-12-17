@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-17 17:04:48 UTC+8",
-  "total": 42963,
-  "unique": 12163,
+  "generated_at": "2026-12-17 17:29:45 UTC+8",
+  "total": 42917,
+  "unique": 12158,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 6221,
+      "count": 6222,
       "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6221,
+      "count": 6222,
       "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 10817,
+      "count": 10800,
       "used_url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -147,7 +147,7 @@
       "name": "local:Au1rxx",
       "format": "base64",
       "status": "成功",
-      "count": 1927,
+      "count": 1944,
       "used_url": "https://gh-proxy.org/https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt"
     },
     {
@@ -173,10 +173,11 @@
     },
     {
       "name": "local:85la-d",
-      "format": "base64",
-      "status": "成功",
-      "count": 130,
-      "used_url": "https://www.qilan.de/api/subscription/8f432122005159ae5de10715dbd1378acb3364de7fee353a"
+      "format": "auto",
+      "status": "失败",
+      "count": 0,
+      "used_url": "",
+      "error": "url:HTTPError:HTTP Error 522: <none>"
     },
     {
       "name": "local:Re0XIAOPA",
@@ -189,7 +190,7 @@
       "name": "local:peasoft",
       "format": "base64",
       "status": "成功",
-      "count": 365,
+      "count": 367,
       "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt"
     },
     {
@@ -288,34 +289,48 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/HHrpGO6IbPRJ-ehsNP9Rc-QXPWNBKSGO"
+      "used_url": "https://yfamilys.com/subscribe/oMW0ap8ptEwa2U3SDlauudOu4cvINRbm"
+    },
+    {
+      "name": "local:xrayfree",
+      "format": "base64",
+      "status": "成功",
+      "count": 80,
+      "used_url": "https://www.xrayvip.com/free.txt"
+    },
+    {
+      "name": "local:Jsnzkpg",
+      "format": "raw",
+      "status": "成功",
+      "count": 0,
+      "used_url": "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg"
     }
   ],
   "protocols": {
-    "vless": 6040,
+    "vless": 6036,
     "vmess": 3480,
-    "ss": 1893,
-    "trojan": 410,
-    "hysteria2": 326,
+    "ss": 1898,
+    "trojan": 407,
+    "hysteria2": 323,
     "ssr": 13,
     "anytls": 1
   },
   "regions": [
     [
       "其他/未知",
-      6177
+      6163
     ],
     [
       "美国",
-      1549
+      1551
     ],
     [
       "法国",
-      1371
+      1372
     ],
     [
       "德国",
-      646
+      644
     ],
     [
       "伊朗",
@@ -323,11 +338,11 @@
     ],
     [
       "荷兰",
-      290
+      293
     ],
     [
       "新加坡",
-      207
+      208
     ],
     [
       "加拿大",
@@ -335,7 +350,7 @@
     ],
     [
       "中国香港",
-      168
+      166
     ],
     [
       "日本",
@@ -347,7 +362,7 @@
     ],
     [
       "英国",
-      135
+      137
     ],
     [
       "芬兰",
@@ -363,11 +378,11 @@
     ],
     [
       "韩国",
-      63
+      65
     ],
     [
       "瑞典",
-      49
+      50
     ],
     [
       "意大利",
@@ -386,11 +401,11 @@
       29
     ],
     [
-      "中国台湾",
-      27
+      "印度",
+      28
     ],
     [
-      "印度",
+      "中国台湾",
       27
     ],
     [
@@ -411,7 +426,7 @@
     ],
     [
       "澳大利亚",
-      15
+      14
     ],
     [
       "比利时",
@@ -450,11 +465,11 @@
       6
     ],
     [
-      "捷克",
-      4
+      "乌克兰",
+      5
     ],
     [
-      "乌克兰",
+      "捷克",
       4
     ],
     [
@@ -519,18 +534,18 @@
     ]
   ],
   "networks": {
-    "ws": 4631,
-    "tcp": 3975,
-    "xhttp": 543,
+    "ws": 4623,
+    "tcp": 3972,
+    "raw": 88,
+    "xhttp": 546,
     "http": 15,
     "httpupgrade": 84,
-    "raw": 90,
     "none": 10,
-    "grpc": 334,
+    "grpc": 338,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 2431,
+    "未标注": 2432,
     "tcp@soskeynets": 1,
     "tcp¬e=volt____network": 1,
     "hysteria2": 40,
@@ -539,12 +554,12 @@
     "trojan": 1
   },
   "tls": {
-    "tls": 4335,
-    "无/未标注": 4253,
-    "none": 1430,
+    "tls": 4327,
+    "无/未标注": 4248,
+    "none": 1434,
     "auto": 1,
     "True": 1,
-    "reality": 2113,
+    "reality": 2117,
     "false": 5,
     "true": 25
   }
