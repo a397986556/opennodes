@@ -221,6 +221,11 @@
       "name": "local:Jsnzkpg",
       "url": "https://cdn.jsdelivr.net/gh/Jsnzkpg/Jsnzkpg@Jsnzkpg/Jsnzkpg",
       "format": "auto"
+    },
+    {
+      "name": "local:Jsnzkpg-stymei",
+      "url": "https://stymei.445569.xyz/",
+      "format": "auto"
     }
   ]
 }
