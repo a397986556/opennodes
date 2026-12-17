@@ -8,9 +8,10 @@
 
 设计目标：
   - 零第三方依赖（仅 Python 标准库），便于 GitHub Actions 直接运行
-  - 下载容错：raw 失败自动切换 mirror（CDN）
+  - 下载通道：GitHub 文件统一经 gh-proxy.com 代理（https://gh-proxy.com/https://raw.githubusercontent.com/...）
+  - 下载容错：url 失败自动切换 mirror，再回退 curl -4（必要时 r.jina.ai 读代理）
   - 多格式：raw 明文订阅 / base64 整文件订阅
-  - 多协议：vmess / vless / trojan / ss / ssr / hysteria2 / hy2
+  - 多协议：vmess / vless / trojan / ss / ssr / hysteria2 / hy2 / anytls / https
   - 健壮解析：处理行尾粘连协议名等脏数据
 """
 
@@ -34,6 +35,20 @@ SOURCES_FILE = os.path.join(HERE, "sources.json")
 OUT_DIR = os.path.join(HERE, "output")
 
 UA = "Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)"
+
+# GitHub 文件统一经 gh-proxy.com 代理下载（sources.json 中的 GitHub 类地址均已写成该形式）
+GH_PROXY = "https://gh-proxy.com/"
+
+
+def via_gh_proxy(url):
+    """把 GitHub 文件地址包装为 gh-proxy.com 代理地址；已包装或非 GitHub 地址原样返回。"""
+    if not url or url.startswith(GH_PROXY):
+        return url
+    if url.startswith(("https://raw.githubusercontent.com/",
+                       "https://github.com/",
+                       "https://api.github.com/")):
+        return GH_PROXY + url
+    return url
 
 # ---------------- 下载 ----------------
 
@@ -89,9 +104,10 @@ def _download_reader(url, timeout=60):
     return _strip_reader_wrapper(raw)
 
 
-def download(url, timeout=40, reader_fallback=False):
+def download(url, timeout=60, reader_fallback=False):
     """下载文本：优先 IPv4 直连（urllib），失败回退 curl -4，
-    仍失败且 reader_fallback 为真时走 r.jina.ai 读代理。"""
+    仍失败且 reader_fallback 为真时走 r.jina.ai 读代理。
+    经 gh-proxy.com 的大文件（xiaoji235 约 15MB）响应较慢，默认超时放宽到 60s。"""
     try:
         return _download_urllib_ipv4(url, timeout=timeout)
     except Exception as first:
@@ -208,15 +224,15 @@ def handler_github_latest(src):
     """GitHub 仓库按文件版本号选择最新文件。
 
     用于 ZYFXS/ZYFXS001 这类根目录平铺 11V/12V/.../17V 文件的仓库：
-    先尝试 GitHub contents API，受限时改解析仓库页面，按 file_pattern
-    第一个捕获组取最大整数，下载对应文件。
+    先尝试 GitHub contents API（经 gh-proxy.com），失败时改用 git trees API，
+    按 file_pattern 第一个捕获组取最大整数，经 gh-proxy.com 下载对应文件。
     """
     repo = src["repo"]
     branch = src.get("branch", "main")
     file_pattern = re.compile(src.get("file_pattern", r"^(\d+)V-"))
 
     entries = []
-    api = f"https://api.github.com/repos/{repo}/contents/?ref={branch}"
+    api = via_gh_proxy(f"https://api.github.com/repos/{repo}/contents/?ref={branch}")
     try:
         data = json.loads(download(api, timeout=30))
         if isinstance(data, list):
@@ -225,10 +241,15 @@ def handler_github_latest(src):
         entries = []
 
     if not entries:
-        # API 限流/失败时，从仓库页面嵌入的 JSON 中取文件名
-        page = download(f"https://github.com/{repo}", timeout=40)
-        names = sorted(set(re.findall(r'"(?:name|path)":"([^"]+)"', page)))
-        entries = [(n, None) for n in names]
+        # contents API 失败时改用 git trees API 列出根目录文件
+        tree_api = via_gh_proxy(f"https://api.github.com/repos/{repo}/git/trees/{branch}")
+        try:
+            data = json.loads(download(tree_api, timeout=30))
+            for it in data.get("tree", []):
+                if it.get("type") == "blob":
+                    entries.append((it.get("path", ""), None))
+        except Exception:
+            entries = []
 
     candidates = []
     for fname, dl_url in entries:
@@ -242,7 +263,8 @@ def handler_github_latest(src):
     if not candidates:
         raise RuntimeError(f"{repo} 未找到匹配 {file_pattern.pattern} 的文件")
     _, best_name, best_url = max(candidates, key=lambda x: x[0])
-    url = best_url or f"https://raw.githubusercontent.com/{repo}/{branch}/{quote(best_name, safe='@-._~')}"
+    url = via_gh_proxy(best_url) or via_gh_proxy(
+        f"https://raw.githubusercontent.com/{repo}/{branch}/{quote(best_name, safe='@-._~')}")
     return [download(url)], [url]
 
 
@@ -256,11 +278,21 @@ def run_source_handler(src):
     raise RuntimeError(f"未知的 handler: {name}")
 
 
+def _join_url(base, rel):
+    """补全相对链接；若 base 是 gh-proxy.com 包装地址，先在原始地址上补全再重新包装，
+    避免 urljoin 把 https://gh-proxy.com/https://raw... 里的双斜杠折叠成 https:/raw...。"""
+    if base.startswith(GH_PROXY):
+        inner = base[len(GH_PROXY):]
+        if inner.startswith("http://") or inner.startswith("https://"):
+            return via_gh_proxy(urljoin(inner, rel))
+    return urljoin(base, rel)
+
+
 def _collect_matches(page, base, pattern):
     """按出现顺序收集所有不重复的匹配链接（支持相对路径，按 base 补全）。"""
     found = []
     for m in re.finditer(pattern, page):
-        u = urljoin(base, m.group(0))
+        u = _join_url(base, m.group(0))
         if u not in found:
             found.append(u)
     return found
@@ -311,7 +343,7 @@ def resolve_dynamic_sub(src):
                 m = re.search(pat, page)
                 if not m:
                     return None, None, f"发现页未匹配(步骤{idx}): {page[:120]}"
-                real_url = urljoin(page_url, m.group(0))
+                real_url = _join_url(page_url, m.group(0))
                 all_urls = [real_url]
             page_url = real_url
         resolved = finalize(all_urls)
@@ -332,7 +364,7 @@ def resolve_dynamic_sub(src):
     m = re.search(pattern, page)
     if not m:
         return None, None, f"发现页未匹配到订阅链接: {page[:120]}"
-    real_url = urljoin(discover, m.group(0))
+    real_url = _join_url(discover, m.group(0))
     resolved = finalize([real_url])
     return resolved, real_url, None
 

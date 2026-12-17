@@ -8,7 +8,7 @@
 sources.json 配置的多个源
         │
         ▼
-逐个下载（raw 失败自动切 CDN 镜像 / curl 回退）
+逐个下载（GitHub 文件经 gh-proxy.com 代理；失败自动切 mirror / curl 回退）
         │
         ▼
 格式自动识别（明文 / base64 / clash YAML / JSON）→ 协议解析
@@ -46,6 +46,17 @@ python fetch.py
 
 每个源都带 `note` 字段，记录其对应的 GitHub 项目页面网址。添加时已剔除连接失败的源。**注意**：若订阅链接含私人 key/token，加入公开仓库意味着该链接会被公开，请自行评估风险。部分订阅可能含时效性参数，失效后从配置中移除即可。
 
+### 下载通道（gh-proxy.com）
+
+GitHub 文件统一通过 `gh-proxy.com` 代理下载：
+- 主地址：`https://gh-proxy.com/https://raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>`
+- 镜像 `mirror`：`https://gh-proxy.com/https://github.com/<owner>/<repo>/raw/<ref>/<path>`
+- `github_latest` 处理器调用 GitHub API 与下载文件时同样经 `via_gh_proxy()` 走该通道（contents API 失败回退 git trees API，均经 gh-proxy.com）。
+
+两个保留的例外（无法走 gh-proxy.com）：
+- `735754647`：订阅由 GitHub Actions 构建后发布在 GitHub Pages（`https://735754647.github.io/Free-Nodes/v2ray.txt`，内容不在仓库分支中），gh-proxy.com 不支持 `github.io` 域名（返回 404），保持直连；
+- `Jsnzkpg`：仓库里的 `Jsnzkpg` 文件本身是加密十六进制串，raw 通道（含 gh-proxy.com 代理）返回的均为密文，仅 jsDelivr 缓存返回明文 clash YAML，保持 jsDelivr 地址（16 个节点）。
+
 部分源站的原始订阅地址在某些网络环境下 SSL 握手失败，但其节点内容实际托管在关联 GitHub 仓库中，因此改由 GitHub raw / CDN 抓取（本地 Windows 环境受限，由云端 Actions 完成）：
 - `Jsnzkpg`：抓取仓库 `Jsnzkpg/Jsnzkpg` 的 `Jsnzkpg` 文件（clash YAML，注意默认分支名即 `Jsnzkpg`）。由于 raw 通道返回的是加密串、仅 jsDelivr 通道为明文，故直接使用 jsDelivr 地址，得 16 个 vless 节点；
 - `Jsnzkpg-stymei`：同一项目的源站 `https://stymei.445569.xyz/`，base64 订阅，得 237 个节点（含 15 个 anytls、12 条带 `sni` 或用户名的 `https://` 链接）。与 `Jsnzkpg` 的 16 个节点零重复，故两源并存；
@@ -55,9 +66,9 @@ python fetch.py
 以下源同样经 GitHub / 动态发现方式接入（本地以代理验证通过，云端 Actions 已核验 5 个成功，`crashgfw-v2raya.net-d` 因订阅主机 `ndxy.fn0821.xyz` 双栈（含 AAAA）在无 IPv6 出口的 runner 上不可达，已加 IPv4 强制 + `reader_fallback` 读代理回退）：
 - `crashgfw-v2raya.net-d`：`v2raya.net` 文章页内嵌 JSON 接口 `/free-node-store/free-subscriptions.json`，再从中取 `ndxy.fn0821.xyz/nodes/<hash>` 订阅，配置两跳 `resolve_patterns`。注意该源每次取到的是当日 17 条链接中的**第一条**（每条内容都是同一批 43 个节点，仅顺序/密码字段不同）；
 - `clash-meta d`、`clashnode-d`：仓库 `README.md` 列出当日 `uploads/YYYY/MM/0..4-YYYYMMDD.txt` 共 5 个订阅文件，使用 `resolve_pattern` + `resolve_all: true` 抓取全部文件并合并（两仓库内容相同）；
-- `junjun266`：从仓库 `README.md` 提取最新 `sub.proxygo.org/v2ray.php?key=...` 订阅地址，`mirror` 设为 README 原文中的节点列表页做兜底；
+- `junjun266`：从仓库 `README.md`（经 gh-proxy.com）提取最新 `sub.proxygo.org/v2ray.php?key=...` 订阅地址，`mirror` 设为 README 原文中的节点列表页做兜底；
 - `crossxx-labs d`：`freeclash.top/ui/free_clash` 有算术验证码（Cookie challenge）且订阅链接按日期轮换，由专用处理器 `handler: freeclash` 自动答题、取 `/ui/api/clash_subscriptions` 的三个订阅（Hysteria2 / V2Ray / SSR）并合并；
-- `ZYFXS`：仓库 `ZYFXS/ZYFXS001` 根目录平铺 11V~17V 等文件，由 `handler: github_latest` 通过 GitHub contents API（限流时回退解析仓库页面）选出编号最大的 `17V` 文件抓取。
+- `ZYFXS`：仓库 `ZYFXS/ZYFXS001` 根目录平铺 11V~17V 等文件，由 `handler: github_latest` 通过 GitHub contents API（经 gh-proxy.com，失败时回退 git trees API）选出编号最大的 `17V` 文件抓取。
 
 ## 自定义数据源
 
