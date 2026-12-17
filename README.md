@@ -11,8 +11,8 @@ sources.json 配置的多个源
 逐个下载（raw 失败自动切 CDN 镜像）
         │
         ▼
-格式识别（明文 / base64 订阅）→ 协议解析
-vmess / vless / trojan / ss / ssr / hysteria2
+格式自动识别（明文 / base64 / clash YAML / JSON）→ 协议解析
+vmess / vless / trojan / ss / ssr / hysteria2(hy2)
         │
         ▼
 全局去重（协议+地址+端口）→ 统计 → 输出
@@ -38,6 +38,14 @@ python fetch.py
 
 产物写入 `output/` 目录。
 
+## 数据源
+
+`sources.json` 中的源由两部分组成：
+- 初始的公开 GitHub 配置仓库；
+- 从本机 v2rayN 订阅列表（`guiNDB.db` 的 `SubItem` 表）提取并通过连通性验证的订阅源（名称以 `local:` 开头）。
+
+添加时已剔除连接失败的源。**注意**：若订阅链接含私人 key/token，加入公开仓库意味着该链接会被公开，请自行评估风险。部分订阅可能含时效性参数，失效后从配置中移除即可。
+
 ## 自定义数据源
 
 编辑 `sources.json`，每个源字段：
@@ -45,7 +53,7 @@ python fetch.py
 - `name`：显示名称
 - `url`：原始地址（优先尝试）
 - `mirror`：镜像地址（url 失败时兜底，可选）
-- `format`：`raw`（明文订阅）或 `base64`（整文件 base64 订阅）
+- `format`：`auto`（自动识别，推荐）、`raw`、`base64`、`yaml`、`json`
 
 保存后即可生效。GitHub Actions 会在下次运行时使用新配置。
 
