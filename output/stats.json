@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-17 14:59:43 UTC+8",
-  "total": 42845,
-  "unique": 12110,
+  "generated_at": "2026-12-17 17:04:48 UTC+8",
+  "total": 42963,
+  "unique": 12163,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 6194,
+      "count": 6221,
       "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6194,
+      "count": 6221,
       "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 10783,
+      "count": 10817,
       "used_url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -35,7 +35,7 @@
       "name": "local:Pawdroid",
       "format": "base64",
       "status": "成功",
-      "count": 16,
+      "count": 15,
       "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub"
     },
     {
@@ -112,7 +112,7 @@
       "name": "local:kooker",
       "format": "base64",
       "status": "成功",
-      "count": 15,
+      "count": 3,
       "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt"
     },
     {
@@ -147,7 +147,7 @@
       "name": "local:Au1rxx",
       "format": "base64",
       "status": "成功",
-      "count": 1919,
+      "count": 1927,
       "used_url": "https://gh-proxy.org/https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt"
     },
     {
@@ -168,7 +168,7 @@
       "name": "local:zhuhaiuk",
       "format": "base64",
       "status": "成功",
-      "count": 7,
+      "count": 8,
       "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt"
     },
     {
@@ -266,7 +266,7 @@
       "name": "local:xyfqzy",
       "format": "base64",
       "status": "成功",
-      "count": 15,
+      "count": 3,
       "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt"
     },
     {
@@ -282,32 +282,40 @@
       "status": "成功",
       "count": 545,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/Z.txt"
+    },
+    {
+      "name": "local:deezertidal",
+      "format": "yaml",
+      "status": "成功",
+      "count": 46,
+      "used_url": "https://yfamilys.com/subscribe/HHrpGO6IbPRJ-ehsNP9Rc-QXPWNBKSGO"
     }
   ],
   "protocols": {
-    "vless": 6009,
-    "vmess": 3479,
-    "ss": 1886,
-    "trojan": 407,
-    "hysteria2": 316,
-    "ssr": 13
+    "vless": 6040,
+    "vmess": 3480,
+    "ss": 1893,
+    "trojan": 410,
+    "hysteria2": 326,
+    "ssr": 13,
+    "anytls": 1
   },
   "regions": [
     [
       "其他/未知",
-      6159
+      6177
     ],
     [
       "美国",
-      1521
+      1549
     ],
     [
       "法国",
-      1368
+      1371
     ],
     [
       "德国",
-      640
+      646
     ],
     [
       "伊朗",
@@ -319,7 +327,7 @@
     ],
     [
       "新加坡",
-      209
+      207
     ],
     [
       "加拿大",
@@ -327,27 +335,27 @@
     ],
     [
       "中国香港",
-      161
+      168
     ],
     [
       "日本",
-      152
+      164
     ],
     [
       "土耳其",
-      142
+      143
     ],
     [
       "英国",
-      140
+      135
     ],
     [
       "芬兰",
-      121
+      122
     ],
     [
       "波兰",
-      70
+      71
     ],
     [
       "俄罗斯",
@@ -355,19 +363,19 @@
     ],
     [
       "韩国",
-      62
+      63
     ],
     [
       "瑞典",
-      51
+      49
     ],
     [
       "意大利",
-      47
+      44
     ],
     [
       "瑞士",
-      33
+      34
     ],
     [
       "罗马尼亚",
@@ -379,18 +387,14 @@
     ],
     [
       "中国台湾",
-      28
+      27
     ],
     [
       "印度",
-      28
+      27
     ],
     [
       "泰国",
-      23
-    ],
-    [
-      "比利时",
       23
     ],
     [
@@ -398,15 +402,19 @@
       20
     ],
     [
-      "巴西",
-      18
-    ],
-    [
       "阿联酋",
       17
     ],
     [
+      "巴西",
+      16
+    ],
+    [
       "澳大利亚",
+      15
+    ],
+    [
+      "比利时",
       14
     ],
     [
@@ -426,11 +434,11 @@
       10
     ],
     [
-      "爱尔兰",
-      8
+      "马来西亚",
+      9
     ],
     [
-      "马来西亚",
+      "爱尔兰",
       8
     ],
     [
@@ -458,14 +466,6 @@
       3
     ],
     [
-      "以色列",
-      3
-    ],
-    [
-      "孟加拉",
-      3
-    ],
-    [
       "墨西哥",
       2
     ],
@@ -479,6 +479,10 @@
     ],
     [
       "哥伦比亚",
+      2
+    ],
+    [
+      "以色列",
       2
     ],
     [
@@ -508,32 +512,40 @@
     [
       "斯里兰卡",
       1
+    ],
+    [
+      "孟加拉",
+      1
     ]
   ],
   "networks": {
-    "ws": 4629,
-    "tcp": 3930,
-    "xhttp": 537,
+    "ws": 4631,
+    "tcp": 3975,
+    "xhttp": 543,
     "http": 15,
     "httpupgrade": 84,
-    "raw": 98,
+    "raw": 90,
     "none": 10,
-    "grpc": 332,
+    "grpc": 334,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 2436,
+    "未标注": 2431,
     "tcp@soskeynets": 1,
     "tcp¬e=volt____network": 1,
-    "hysteria2": 34
+    "hysteria2": 40,
+    "ss": 3,
+    "anytls": 1,
+    "trojan": 1
   },
   "tls": {
-    "tls": 4333,
-    "无/未标注": 4237,
-    "none": 1435,
+    "tls": 4335,
+    "无/未标注": 4253,
+    "none": 1430,
     "auto": 1,
     "True": 1,
-    "reality": 2101,
-    "false": 2
+    "reality": 2113,
+    "false": 5,
+    "true": 25
   }
 }
