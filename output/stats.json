@@ -1,36 +1,35 @@
 {
-  "generated_at": "2026-12-17 12:16:00 UTC+8",
-  "total": 32856,
-  "unique": 11722,
+  "generated_at": "2026-12-17 12:23:57 UTC+8",
+  "total": 39419,
+  "unique": 11795,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
-      "format": "auto",
-      "status": "失败",
-      "count": 0,
-      "used_url": "",
-      "error": "url:URLError:<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)> | mirror:TimeoutError:The read operation timed out"
+      "format": "raw",
+      "status": "成功",
+      "count": 6159,
+      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6034,
-      "used_url": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/sub.txt"
+      "count": 6159,
+      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 10488,
-      "used_url": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/all/configs.txt"
+      "count": 10635,
+      "used_url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
       "name": "Andrejewild/happ-v2rayng-configs",
       "format": "raw",
       "status": "成功",
       "count": 20,
-      "used_url": "https://cdn.jsdelivr.net/gh/Andrejewild/happ-v2rayng-configs@main/sub.txt"
+      "used_url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/sub.txt"
     },
     {
       "name": "local:Pawdroid",
@@ -99,7 +98,7 @@
       "name": "local:snakem982",
       "format": "base64",
       "status": "成功",
-      "count": 63,
+      "count": 64,
       "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt"
     },
     {
@@ -204,16 +203,15 @@
       "name": "local:ishalumi",
       "format": "base64",
       "status": "成功",
-      "count": 1566,
+      "count": 1658,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ishalumi/proxy-node-collector/main/output/nodes_base64.txt"
     },
     {
       "name": "local:dongchengjie",
-      "format": "auto",
-      "status": "失败",
-      "count": 0,
-      "used_url": "",
-      "error": "url:URLError:<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>"
+      "format": "yaml",
+      "status": "成功",
+      "count": 39,
+      "used_url": "https://fastly.jsdelivr.net/gh/dongchengjie/airport@main/subs/merged/tested_within_hysteria2.yaml"
     },
     {
       "name": "local:735754647",
@@ -266,29 +264,29 @@
     }
   ],
   "protocols": {
-    "vless": 5971,
-    "vmess": 3444,
-    "ss": 1586,
-    "trojan": 422,
-    "hysteria2": 286,
+    "vless": 5958,
+    "vmess": 3469,
+    "ss": 1622,
+    "trojan": 418,
+    "hysteria2": 315,
     "ssr": 13
   },
   "regions": [
     [
       "其他/未知",
-      5979
+      6024
     ],
     [
       "美国",
-      1412
+      1445
     ],
     [
       "法国",
-      1357
+      1353
     ],
     [
       "德国",
-      631
+      638
     ],
     [
       "伊朗",
@@ -296,23 +294,23 @@
     ],
     [
       "荷兰",
-      294
+      292
     ],
     [
       "新加坡",
-      191
+      188
     ],
     [
       "加拿大",
-      178
+      176
     ],
     [
       "中国香港",
-      159
+      157
     ],
     [
       "日本",
-      147
+      146
     ],
     [
       "土耳其",
@@ -320,23 +318,23 @@
     ],
     [
       "英国",
-      132
+      131
     ],
     [
       "芬兰",
       121
     ],
     [
-      "俄罗斯",
-      69
+      "波兰",
+      67
     ],
     [
-      "波兰",
+      "俄罗斯",
       65
     ],
     [
       "韩国",
-      59
+      57
     ],
     [
       "瑞典",
@@ -344,35 +342,35 @@
     ],
     [
       "意大利",
-      43
-    ],
-    [
-      "中国台湾",
-      29
+      46
     ],
     [
       "罗马尼亚",
       29
     ],
     [
+      "中国台湾",
+      28
+    ],
+    [
       "印度",
-      27
+      26
     ],
     [
       "西班牙",
+      24
+    ],
+    [
+      "泰国",
       23
     ],
     [
       "瑞士",
-      22
-    ],
-    [
-      "泰国",
       21
     ],
     [
       "奥地利",
-      18
+      19
     ],
     [
       "巴西",
@@ -380,14 +378,14 @@
     ],
     [
       "阿联酋",
+      16
+    ],
+    [
+      "比利时",
       15
     ],
     [
       "澳大利亚",
-      15
-    ],
-    [
-      "比利时",
       14
     ],
     [
@@ -403,16 +401,16 @@
       11
     ],
     [
+      "越南",
+      10
+    ],
+    [
       "爱尔兰",
       9
     ],
     [
-      "越南",
-      8
-    ],
-    [
       "马来西亚",
-      8
+      9
     ],
     [
       "丹麦",
@@ -424,7 +422,7 @@
     ],
     [
       "捷克",
-      5
+      4
     ],
     [
       "乌克兰",
@@ -455,7 +453,7 @@
       2
     ],
     [
-      "葡萄牙",
+      "摩洛哥",
       2
     ],
     [
@@ -471,6 +469,10 @@
       1
     ],
     [
+      "葡萄牙",
+      1
+    ],
+    [
       "哥斯达黎加",
       1
     ],
@@ -481,36 +483,32 @@
     [
       "斯里兰卡",
       1
-    ],
-    [
-      "柬埔寨",
-      1
     ]
   ],
   "networks": {
-    "ws": 4588,
-    "tcp": 3914,
+    "ws": 4590,
+    "tcp": 3920,
+    "raw": 104,
     "xhttp": 533,
     "http": 15,
     "httpupgrade": 85,
-    "raw": 99,
     "none": 10,
-    "grpc": 333,
+    "grpc": 331,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 2139,
-    "tcp#📟66@oneclickvpnkeysvless://4b1f802a-1004-4ab1-8f8a-a44c0cb70f87@202.61.246.28:443?encryption=none": 1,
+    "未标注": 2168,
     "tcp@soskeynets": 1,
-    "tcp¬e=volt____network": 1
+    "tcp¬e=volt____network": 1,
+    "hysteria2": 34
   },
   "tls": {
-    "tls": 4249,
-    "无/未标注": 3940,
-    "none": 1420,
+    "tls": 4299,
+    "无/未标注": 3981,
+    "none": 1415,
     "auto": 1,
     "True": 1,
-    "reality": 2109,
+    "reality": 2096,
     "false": 2
   }
 }
