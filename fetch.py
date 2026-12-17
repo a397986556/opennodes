@@ -47,41 +47,92 @@ def _decode_bytes(data):
     return data.decode("utf-8", "replace")
 
 
-def download(url, timeout=40):
-    """下载文本，返回字符串；urllib 失败时回退 curl，仍失败则抛异常。"""
+def _download_urllib_ipv4(url, timeout=40):
+    """强制 IPv4 下载。无 IPv6 出口的机器（如 GitHub Actions runner）上，
+    双栈域名若优先解析到 AAAA 会报 Errno 101 Network is unreachable。"""
+    import socket
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     req = urllib.request.Request(url, headers={"User-Agent": UA})
+    orig = socket.getaddrinfo
+
+    def gai(host, port, family=0, type=0, proto=0, flags=0):
+        return orig(host, port, socket.AF_INET, type, proto, flags)
+
+    socket.getaddrinfo = gai
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             return _decode_bytes(resp.read())
+    finally:
+        socket.getaddrinfo = orig
+
+
+def _strip_reader_wrapper(text):
+    """读代理（r.jina.ai）返回 "Title/URL Source/Markdown Content:" 前缀，
+    仅取正文；若正文里 Markdown 对 _ 做了反斜杠转义则还原。"""
+    marker = "Markdown Content:"
+    if marker in text:
+        body = text.split(marker, 1)[1]
+    elif text.lstrip().startswith(("Title:", "URL Source:")):
+        body = text
+    else:
+        return text
+    body = body.lstrip("\r\n").replace("\\_", "_").replace("\\*", "*")
+    return body
+
+
+def _download_reader(url, timeout=60):
+    """通过 r.jina.ai 读代理抓取（仅用于直连失败的源做回退）。"""
+    reader = "https://r.jina.ai/" + url
+    raw = _download_urllib_ipv4(reader, timeout=timeout)
+    return _strip_reader_wrapper(raw)
+
+
+def download(url, timeout=40, reader_fallback=False):
+    """下载文本：优先 IPv4 直连（urllib），失败回退 curl -4，
+    仍失败且 reader_fallback 为真时走 r.jina.ai 读代理。"""
+    try:
+        return _download_urllib_ipv4(url, timeout=timeout)
     except Exception as first:
+        errors = [f"urllib(ipv4): {first}"]
         curl = shutil.which("curl")
-        if not curl:
-            raise RuntimeError(f"urllib 失败且无 curl 可回退: {first}") from first
-        try:
-            result = subprocess.run(
-                [curl, "-k", "-L", "--max-time", str(int(timeout)),
-                 "--retry", "2", "--retry-delay", "1", "-sS", "-A", UA, url],
-                check=True, capture_output=True, timeout=timeout + 15,
-            )
-            if not result.stdout:
-                raise RuntimeError("curl 返回空内容")
-            return _decode_bytes(result.stdout)
-        except Exception as second:
-            raise RuntimeError(f"urllib: {first} | curl: {second}") from second
+        if curl:
+            try:
+                result = subprocess.run(
+                    [curl, "-4", "-k", "-L", "--connect-timeout", "15",
+                     "--max-time", str(int(timeout)),
+                     "--retry", "1", "--retry-delay", "1", "-sS", "-A", UA, url],
+                    check=True, capture_output=True, timeout=timeout + 10,
+                )
+                if result.stdout:
+                    return _decode_bytes(result.stdout)
+                errors.append("curl: 空内容")
+            except Exception as second:
+                errors.append(f"curl: {second}")
+        else:
+            errors.append("无 curl 可回退")
+        if reader_fallback:
+            try:
+                text = _download_reader(url)
+                if text and text.strip():
+                    return text
+                errors.append("reader: 空内容")
+            except Exception as third:
+                errors.append(f"reader: {third}")
+        raise RuntimeError(" | ".join(errors))
 
 
 def fetch_source(src):
     """按 url -> mirror 顺序尝试，返回 (text, used_url) 或 (None, error)。"""
     errors = []
+    reader = bool(src.get("reader_fallback"))
     for key in ("url", "mirror"):
         url = src.get(key)
         if not url:
             continue
         try:
-            text = download(url)
+            text = download(url, reader_fallback=reader)
             if text and len(text.strip()) > 0:
                 return text, url
             errors.append(f"{key}:空内容")
@@ -246,7 +297,8 @@ def resolve_dynamic_sub(src):
         real_url = None
         all_urls = []
         for idx, pat in enumerate(patterns, 1):
-            page, err = fetch_source({"url": page_url})
+            page, err = fetch_source({"url": page_url,
+                                      "reader_fallback": src.get("reader_fallback")})
             if page is None:
                 return None, None, f"发现页抓取失败(步骤{idx}): {err}"
             last = idx == len(patterns)
@@ -267,7 +319,8 @@ def resolve_dynamic_sub(src):
 
     pattern = src.get("resolve_pattern", r"https?://[^\s<>\"']+/subscribe/[A-Za-z0-9_-]{16,}")
     # 抓取发现页（仅用 discover 地址，不沿用原 url）
-    page, err = fetch_source({"url": discover})
+    page, err = fetch_source({"url": discover,
+                              "reader_fallback": src.get("reader_fallback")})
     if page is None:
         return None, None, f"发现页抓取失败: {err}"
     if collect_all:
@@ -720,7 +773,7 @@ def main():
                 fb = src.get("fallback")
                 if fb:
                     try:
-                        texts = [download(fb)]
+                        texts = [download(fb, reader_fallback=bool(src.get("reader_fallback")))]
                         used_urls = [fb]
                         err = None
                     except Exception as e2:
@@ -736,13 +789,14 @@ def main():
                     src = resolved
             if not err:
                 extra = src.get("_extra_urls") or []
+                rf = bool(src.get("reader_fallback"))
                 if extra:
                     urls = [src["url"]] + list(extra)
                     print(f"  [动态] 共 {len(urls)} 个链接待抓取", flush=True)
                     errors = []
                     for u in urls:
                         try:
-                            texts.append(download(u))
+                            texts.append(download(u, reader_fallback=rf))
                             used_urls.append(u)
                         except Exception as e:
                             errors.append(f"{u}: {type(e).__name__}: {e}")

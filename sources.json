@@ -291,7 +291,8 @@
         "https://www\\.v2raya\\.net/free-node-store/free-subscriptions\\.json",
         "https://ndxy\\.fn0821\\.xyz/nodes/[0-9a-f]{16,}"
       ],
-      "note": "https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html"
+      "note": "https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html",
+      "reader_fallback": true
     },
     {
       "name": "clash-meta d",

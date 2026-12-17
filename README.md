@@ -52,7 +52,7 @@ python fetch.py
 - `xrayfree`：源站 `www.xrayvip.com/free.txt` 在本地 SSL 失败，云端可直连，返回 base64 订阅；
 - `openrunner d`：`https://free.datiya.com/` 每日发布订阅。归档页与文章页均只给相对路径，故配置两跳动态发现，从 `/post/` 归档页找到最新文章，再从文章页提取当日 `.../uploads/YYYYMMDD-clash.yaml`。项目页见 `note`：`https://github.com/OpenRunner/clash-freenode`。
 
-以下源同样经 GitHub / 动态发现方式接入（本地以代理验证通过）：
+以下源同样经 GitHub / 动态发现方式接入（本地以代理验证通过，云端 Actions 已核验 5 个成功，`crashgfw-v2raya.net-d` 因订阅主机 `ndxy.fn0821.xyz` 双栈（含 AAAA）在无 IPv6 出口的 runner 上不可达，已加 IPv4 强制 + `reader_fallback` 读代理回退）：
 - `crashgfw-v2raya.net-d`：`v2raya.net` 文章页内嵌 JSON 接口 `/free-node-store/free-subscriptions.json`，再从中取 `ndxy.fn0821.xyz/nodes/<hash>` 订阅，配置两跳 `resolve_patterns`。注意该源每次取到的是当日 17 条链接中的**第一条**（每条内容都是同一批 43 个节点，仅顺序/密码字段不同）；
 - `clash-meta d`、`clashnode-d`：仓库 `README.md` 列出当日 `uploads/YYYY/MM/0..4-YYYYMMDD.txt` 共 5 个订阅文件，使用 `resolve_pattern` + `resolve_all: true` 抓取全部文件并合并（两仓库内容相同）；
 - `junjun266`：从仓库 `README.md` 提取最新 `sub.proxygo.org/v2ray.php?key=...` 订阅地址，`mirror` 设为 README 原文中的节点列表页做兜底；
@@ -73,6 +73,7 @@ python fetch.py
 - `resolve_all`（可选，布尔值）：配合 `resolve_pattern` / `resolve_patterns` 使用，收集最后一跳的所有去重链接逐个抓取并合并（如 clash-meta 的 0..4 号每日订阅）
 - `handler`（可选）：特殊抓取处理器。`freeclash` 处理算术验证 + 订阅 API；`github_latest` 按 `repo` / `branch` / `file_pattern` 选仓库中编号最大的文件
 - `fallback`（可选）：`handler` 失败时直接下载的兜底地址
+- `reader_fallback`（可选，布尔值）：直连（IPv4）与 curl 都失败时，再通过 `r.jina.ai` 读代理抓取一次；用于目标站点无 IPv6 出口或本网络不可达的源（如 `crashgfw-v2raya.net-d`）
 - `repo` / `branch` / `file_pattern`（`github_latest` 专用）：仓库、分支、文件名正则（第一个捕获组为版本号）
 
 保存后即可生效。GitHub Actions 会在下次运行时使用新配置。
