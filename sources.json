@@ -277,8 +277,8 @@
       "format": "auto",
       "resolve_from": "https://free.datiya.com/post/",
       "resolve_patterns": [
-        "https://free\\.datiya\\.com/post/\\d{8}/",
-        "https://free\\.datiya\\.com/uploads/\\d{8}-clash\\.yaml"
+        "(?:https://free\\.datiya\\.com)?/post/\\d{8}/",
+        "(?:https://free\\.datiya\\.com)?/uploads/\\d{8}-clash\\.yaml"
       ],
       "note": "https://github.com/OpenRunner/clash-freenode"
     }
