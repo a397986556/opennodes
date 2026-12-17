@@ -16,6 +16,7 @@
 
 import base64
 import csv
+import http.cookiejar
 import json
 import os
 import re
@@ -26,7 +27,7 @@ import urllib.request
 import ssl
 from collections import Counter
 from datetime import datetime, timezone, timedelta
-from urllib.parse import urlparse, parse_qs, unquote, urljoin
+from urllib.parse import urlparse, parse_qs, unquote, urljoin, quote, urlencode
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES_FILE = os.path.join(HERE, "sources.json")
@@ -62,7 +63,7 @@ def download(url, timeout=40):
         try:
             result = subprocess.run(
                 [curl, "-k", "-L", "--max-time", str(int(timeout)),
-                 "--retry", "2", "--retry-delay", "1", "-sS", url],
+                 "--retry", "2", "--retry-delay", "1", "-sS", "-A", UA, url],
                 check=True, capture_output=True, timeout=timeout + 15,
             )
             if not result.stdout:
@@ -89,52 +90,197 @@ def fetch_source(src):
     return None, " | ".join(errors)
 
 
+# ---------------- 特殊抓取处理器 ----------------
+# 个别源需要会话/多步发现，无法用单个 url + 正则表达；用 handler 名在 sources.json 指定。
+
+def handler_freeclash(src):
+    """freeclash.top：GET 落地页 → 解算术验证题 → 带 Cookie 取订阅 API → 抓取全部订阅。
+
+    站点会对 /ui/free_clash 做 302 到 /verify，并要求提交算术题答案和
+    clash_ui_challenge Cookie 才发放 clash_ui_verified Cookie；订阅链接本身
+    随时间轮换，只能从 /ui/api/clash_subscriptions 动态取得。
+    """
+    page_url = src.get("url") or "https://www.freeclash.top/ui/free_clash"
+    parsed = urlparse(page_url)
+    origin = f"{parsed.scheme}://{parsed.netloc}"
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(jar),
+        urllib.request.HTTPSHandler(context=ctx),
+    )
+    opener.addheaders = [("User-Agent", UA), ("Accept", "*/*")]
+
+    with opener.open(page_url, timeout=40) as resp:
+        page = _decode_bytes(resp.read())
+    m = re.search(r"(\d+)\s*([+\-*])\s*(\d+)\s*=\s*\?", page)
+    if not m:
+        raise RuntimeError("freeclash 未找到算术验证题")
+    a, op, b = int(m.group(1)), m.group(2), int(m.group(3))
+    answer = {"+": a + b, "-": a - b, "*": a * b}[op]
+    action = re.search(r'action="([^"]+)"', page)
+    verify_url = urljoin(origin + "/", action.group(1)) if action else origin + "/ui/free_clash/verify"
+    body = urlencode({"answer": str(answer)}).encode("utf-8")
+    req = urllib.request.Request(
+        verify_url, data=body,
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": UA,
+            "Referer": page_url,
+        },
+    )
+    with opener.open(req, timeout=40) as resp:
+        resp.read()
+
+    api = origin + "/ui/api/clash_subscriptions"
+    with opener.open(api, timeout=40) as resp:
+        payload = json.loads(_decode_bytes(resp.read()))
+    subs = payload.get("subscriptions", []) if isinstance(payload, dict) else []
+    urls = [s.get("subscription_url") for s in subs if isinstance(s, dict) and s.get("subscription_url")]
+    if not urls:
+        raise RuntimeError("freeclash 订阅 API 未返回链接")
+
+    texts, used = [], []
+    for u in urls:
+        try:
+            with opener.open(u, timeout=40) as r:
+                texts.append(_decode_bytes(r.read()))
+        except Exception:
+            texts.append(download(u))
+        used.append(u)
+    return texts, used
+
+
+def handler_github_latest(src):
+    """GitHub 仓库按文件版本号选择最新文件。
+
+    用于 ZYFXS/ZYFXS001 这类根目录平铺 11V/12V/.../17V 文件的仓库：
+    先尝试 GitHub contents API，受限时改解析仓库页面，按 file_pattern
+    第一个捕获组取最大整数，下载对应文件。
+    """
+    repo = src["repo"]
+    branch = src.get("branch", "main")
+    file_pattern = re.compile(src.get("file_pattern", r"^(\d+)V-"))
+
+    entries = []
+    api = f"https://api.github.com/repos/{repo}/contents/?ref={branch}"
+    try:
+        data = json.loads(download(api, timeout=30))
+        if isinstance(data, list):
+            entries = [(it.get("name", ""), it.get("download_url")) for it in data if it.get("type") == "file"]
+    except Exception:
+        entries = []
+
+    if not entries:
+        # API 限流/失败时，从仓库页面嵌入的 JSON 中取文件名
+        page = download(f"https://github.com/{repo}", timeout=40)
+        names = sorted(set(re.findall(r'"(?:name|path)":"([^"]+)"', page)))
+        entries = [(n, None) for n in names]
+
+    candidates = []
+    for fname, dl_url in entries:
+        m = file_pattern.match(fname)
+        if m:
+            try:
+                ver = int(m.group(1))
+            except (ValueError, IndexError):
+                ver = 0
+            candidates.append((ver, fname, dl_url))
+    if not candidates:
+        raise RuntimeError(f"{repo} 未找到匹配 {file_pattern.pattern} 的文件")
+    _, best_name, best_url = max(candidates, key=lambda x: x[0])
+    url = best_url or f"https://raw.githubusercontent.com/{repo}/{branch}/{quote(best_name, safe='@-._~')}"
+    return [download(url)], [url]
+
+
+def run_source_handler(src):
+    """执行 sources.json 中 handler 字段指定的处理器，返回 (texts, used_urls)。"""
+    name = src.get("handler")
+    if name == "freeclash":
+        return handler_freeclash(src)
+    if name == "github_latest":
+        return handler_github_latest(src)
+    raise RuntimeError(f"未知的 handler: {name}")
+
+
+def _collect_matches(page, base, pattern):
+    """按出现顺序收集所有不重复的匹配链接（支持相对路径，按 base 补全）。"""
+    found = []
+    for m in re.finditer(pattern, page):
+        u = urljoin(base, m.group(0))
+        if u not in found:
+            found.append(u)
+    return found
+
+
 def resolve_dynamic_sub(src):
     """动态订阅支持：当源配置 resolve_from 时，先抓发现页提取真实订阅链接。
 
     单跳：resolve_pattern 直接从发现页匹配订阅链接（如 deezertidal/yfamilys）。
     多跳：resolve_patterns 依次匹配下一页，最后一步得到订阅链接（如 datiya
     的 归档页 -> 最新文章页 -> uploads/日期-clash.yaml）。
-    返回 (最终源字典, 解析到的链接, 错误)。
+    resolve_all：对最后一跳收集全部去重后的链接，第一个放入 url，其余放入
+    _extra_urls，由主流程逐个抓取并合并（如 clash-meta 的 0..4 号订阅文件）。
+    返回 (最终源字典, 解析到的首个链接, 错误)。
     """
     discover = src.get("resolve_from")
     if not discover:
         return src, None, None
+    collect_all = bool(src.get("resolve_all"))
+
+    def finalize(urls):
+        resolved = dict(src)
+        resolved["url"] = urls[0]
+        for key in ("resolve_from", "resolve_pattern", "resolve_patterns"):
+            resolved.pop(key, None)
+        if collect_all and len(urls) > 1:
+            resolved["_extra_urls"] = urls[1:]
+        resolved["_resolved_via"] = discover
+        return resolved
 
     patterns = src.get("resolve_patterns")
     if patterns:
         page_url = discover
         real_url = None
+        all_urls = []
         for idx, pat in enumerate(patterns, 1):
             page, err = fetch_source({"url": page_url})
             if page is None:
                 return None, None, f"发现页抓取失败(步骤{idx}): {err}"
-            m = re.search(pat, page)
-            if not m:
-                return None, None, f"发现页未匹配(步骤{idx}): {page[:120]}"
-            real_url = urljoin(page_url, m.group(0))
+            last = idx == len(patterns)
+            if last and collect_all:
+                all_urls = _collect_matches(page, page_url, pat)
+                if not all_urls:
+                    return None, None, f"发现页未匹配(步骤{idx}): {page[:120]}"
+                real_url = all_urls[0]
+            else:
+                m = re.search(pat, page)
+                if not m:
+                    return None, None, f"发现页未匹配(步骤{idx}): {page[:120]}"
+                real_url = urljoin(page_url, m.group(0))
+                all_urls = [real_url]
             page_url = real_url
-        resolved = dict(src)
-        resolved["url"] = real_url
-        for key in ("resolve_from", "resolve_pattern", "resolve_patterns"):
-            resolved.pop(key, None)
-        resolved["_resolved_via"] = discover
-        return resolved, real_url, None
+        resolved = finalize(all_urls)
+        return resolved, resolved["url"], None
 
     pattern = src.get("resolve_pattern", r"https?://[^\s<>\"']+/subscribe/[A-Za-z0-9_-]{16,}")
     # 抓取发现页（仅用 discover 地址，不沿用原 url）
     page, err = fetch_source({"url": discover})
     if page is None:
         return None, None, f"发现页抓取失败: {err}"
+    if collect_all:
+        all_urls = _collect_matches(page, discover, pattern)
+        if not all_urls:
+            return None, None, f"发现页未匹配到订阅链接: {page[:120]}"
+        resolved = finalize(all_urls)
+        return resolved, resolved["url"], None
     m = re.search(pattern, page)
     if not m:
         return None, None, f"发现页未匹配到订阅链接: {page[:120]}"
     real_url = urljoin(discover, m.group(0))
-    resolved = dict(src)
-    resolved["url"] = real_url
-    resolved.pop("resolve_from", None)
-    resolved.pop("resolve_pattern", None)
-    resolved["_resolved_via"] = discover
+    resolved = finalize([real_url])
     return resolved, real_url, None
 
 
@@ -561,29 +707,73 @@ def main():
     for src in sources:
         name = src.get("name", src.get("url", "unknown"))
         print(f"[抓取] {name} ...", flush=True)
-        # 动态订阅：先解析发现页，拿到当前有效链接
-        if src.get("resolve_from"):
-            resolved, real_url, rerr = resolve_dynamic_sub(src)
-            if rerr:
-                print(f"  [失败] {rerr}", flush=True)
-                source_status.append({"name": name, "format": src.get("format", "raw"),
-                                      "status": "失败", "count": 0, "used_url": "", "error": rerr})
-                continue
-            print(f"  [动态] 发现页解析到链接: {real_url[:80]}", flush=True)
-            src = resolved
-        text, info = fetch_source(src)
-        if text is None:
-            print(f"  [失败] {info}", flush=True)
-            source_status.append({"name": name, "format": src.get("format", "raw"),
-                                  "status": "失败", "count": 0, "used_url": "", "error": info})
-            continue
-        used_url = info
         fmt_cfg = src.get("format", "auto")
-        records, used_fmt = extract_all(text, name, fmt_cfg)
+        texts = []
+        used_urls = []
+        err = None
+
+        if src.get("handler"):
+            try:
+                texts, used_urls = run_source_handler(src)
+            except Exception as e:
+                err = f"处理器 {src.get('handler')} 失败: {type(e).__name__}: {e}"
+                fb = src.get("fallback")
+                if fb:
+                    try:
+                        texts = [download(fb)]
+                        used_urls = [fb]
+                        err = None
+                    except Exception as e2:
+                        err = f"{err} | 回退失败: {type(e2).__name__}: {e2}"
+        else:
+            # 动态订阅：先解析发现页，拿到当前有效链接
+            if src.get("resolve_from"):
+                resolved, real_url, rerr = resolve_dynamic_sub(src)
+                if rerr:
+                    err = rerr
+                else:
+                    print(f"  [动态] 发现页解析到链接: {real_url[:100]}", flush=True)
+                    src = resolved
+            if not err:
+                extra = src.get("_extra_urls") or []
+                if extra:
+                    urls = [src["url"]] + list(extra)
+                    print(f"  [动态] 共 {len(urls)} 个链接待抓取", flush=True)
+                    errors = []
+                    for u in urls:
+                        try:
+                            texts.append(download(u))
+                            used_urls.append(u)
+                        except Exception as e:
+                            errors.append(f"{u}: {type(e).__name__}: {e}")
+                    if not texts:
+                        err = " | ".join(errors)
+                else:
+                    text, info = fetch_source(src)
+                    if text is None:
+                        err = info
+                    else:
+                        texts = [text]
+                        used_urls = [info]
+
+        if err or not texts:
+            print(f"  [失败] {err or '无内容'}", flush=True)
+            source_status.append({"name": name, "format": src.get("format", "raw"),
+                                  "status": "失败", "count": 0, "used_url": "", "error": err or "无内容"})
+            continue
+
+        records = []
+        fmts = []
+        for t in texts:
+            recs, used_fmt = extract_all(t, name, fmt_cfg)
+            records.extend(recs)
+            fmts.append(used_fmt)
         all_rows.extend(records)
         cnt = len(records)
-        print(f"  [成功] 格式={used_fmt}，有效 {cnt} 节点（来源 {used_url}）", flush=True)
-        source_status.append({"name": name, "format": used_fmt,
+        fmt_label = "+".join(sorted(set(fmts)))
+        used_url = "; ".join(used_urls)
+        print(f"  [成功] 格式={fmt_label}，有效 {cnt} 节点（来源 {used_url[:200]}）", flush=True)
+        source_status.append({"name": name, "format": fmt_label,
                               "status": "成功", "count": cnt, "used_url": used_url})
 
     if not all_rows:

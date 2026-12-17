@@ -8,11 +8,11 @@
 sources.json 配置的多个源
         │
         ▼
-逐个下载（raw 失败自动切 CDN 镜像）
+逐个下载（raw 失败自动切 CDN 镜像 / curl 回退）
         │
         ▼
 格式自动识别（明文 / base64 / clash YAML / JSON）→ 协议解析
-vmess / vless / trojan / ss / ssr / hysteria2(hy2)
+vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
         │
         ▼
 全局去重（协议+地址+端口）→ 统计 → 输出
@@ -42,13 +42,22 @@ python fetch.py
 
 `sources.json` 中的源由两部分组成：
 - 初始的公开 GitHub 配置仓库；
-- 从本机 v2rayN 订阅列表（`guiNDB.db` 的 `SubItem` 表）提取并通过连通性验证的订阅源（名称以 `local:` 开头）。
+- 从本机 v2rayN 订阅列表（`guiNDB.db` 的 `SubItem` 表）提取并通过连通性验证的订阅源。
 
-添加时已剔除连接失败的源。**注意**：若订阅链接含私人 key/token，加入公开仓库意味着该链接会被公开，请自行评估风险。部分订阅可能含时效性参数，失效后从配置中移除即可。
+每个源都带 `note` 字段，记录其对应的 GitHub 项目页面网址。添加时已剔除连接失败的源。**注意**：若订阅链接含私人 key/token，加入公开仓库意味着该链接会被公开，请自行评估风险。部分订阅可能含时效性参数，失效后从配置中移除即可。
 
 部分源站的原始订阅地址在某些网络环境下 SSL 握手失败，但其节点内容实际托管在关联 GitHub 仓库中，因此改由 GitHub raw / CDN 抓取（本地 Windows 环境受限，由云端 Actions 完成）：
-- `local:Jsnzkpg`：源站 `stymei.445569.xyz` 失效，改抓仓库 `Jsnzkpg/Jsnzkpg` 的 `Jsnzkpg` 文件（clash YAML，注意默认分支名即 `Jsnzkpg`）。由于该地址 raw 通道返回的是加密串、仅 jsDelivr 通道为明文，故直接使用 jsDelivr 地址；
-- `local:xrayfree`：源站 `www.xrayvip.com/free.txt` 在本地 SSL 失败，云端可直连，返回 base64 订阅。
+- `Jsnzkpg`：抓取仓库 `Jsnzkpg/Jsnzkpg` 的 `Jsnzkpg` 文件（clash YAML，注意默认分支名即 `Jsnzkpg`）。由于 raw 通道返回的是加密串、仅 jsDelivr 通道为明文，故直接使用 jsDelivr 地址，得 16 个 vless 节点；
+- `Jsnzkpg-stymei`：同一项目的源站 `https://stymei.445569.xyz/`，base64 订阅，得 237 个节点（含 15 个 anytls、12 条带 `sni` 或用户名的 `https://` 链接）。与 `Jsnzkpg` 的 16 个节点零重复，故两源并存；
+- `xrayfree`：源站 `www.xrayvip.com/free.txt` 在本地 SSL 失败，云端可直连，返回 base64 订阅；
+- `openrunner d`：`https://free.datiya.com/` 每日发布订阅。归档页与文章页均只给相对路径，故配置两跳动态发现，从 `/post/` 归档页找到最新文章，再从文章页提取当日 `.../uploads/YYYYMMDD-clash.yaml`。项目页见 `note`：`https://github.com/OpenRunner/clash-freenode`。
+
+以下源同样经 GitHub / 动态发现方式接入（本地以代理验证通过）：
+- `crashgfw-v2raya.net-d`：`v2raya.net` 文章页内嵌 JSON 接口 `/free-node-store/free-subscriptions.json`，再从中取 `ndxy.fn0821.xyz/nodes/<hash>` 订阅，配置两跳 `resolve_patterns`。注意该源每次取到的是当日 17 条链接中的**第一条**（每条内容都是同一批 43 个节点，仅顺序/密码字段不同）；
+- `clash-meta d`、`clashnode-d`：仓库 `README.md` 列出当日 `uploads/YYYY/MM/0..4-YYYYMMDD.txt` 共 5 个订阅文件，使用 `resolve_pattern` + `resolve_all: true` 抓取全部文件并合并（两仓库内容相同）；
+- `junjun266`：从仓库 `README.md` 提取最新 `sub.proxygo.org/v2ray.php?key=...` 订阅地址，`mirror` 设为 README 原文中的节点列表页做兜底；
+- `crossxx-labs d`：`freeclash.top/ui/free_clash` 有算术验证码（Cookie challenge）且订阅链接按日期轮换，由专用处理器 `handler: freeclash` 自动答题、取 `/ui/api/clash_subscriptions` 的三个订阅（Hysteria2 / V2Ray / SSR）并合并；
+- `ZYFXS`：仓库 `ZYFXS/ZYFXS001` 根目录平铺 11V~17V 等文件，由 `handler: github_latest` 通过 GitHub contents API（限流时回退解析仓库页面）选出编号最大的 `17V` 文件抓取。
 
 ## 自定义数据源
 
@@ -58,7 +67,13 @@ python fetch.py
 - `url`：原始地址（优先尝试）
 - `mirror`：镜像地址（url 失败时兜底，可选）
 - `format`：`auto`（自动识别，推荐）、`raw`、`base64`、`yaml`、`json`
-- `resolve_from` + `resolve_pattern`（可选，动态订阅）：先抓 `resolve_from` 发现页，用正则提取当前有效订阅链接再抓取。适用于订阅链接周期性失效的源（如 deezertidal/yfamilys：`https://yfamilys.com/subscribe` 每次给出新的动态链接）
+- `note`：该订阅对应的 GitHub 项目页面网址（备注用，不参与抓取）
+- `resolve_from` + `resolve_pattern`（可选，单跳动态订阅）：先抓 `resolve_from` 发现页，用正则提取当前有效订阅链接再抓取。适用于订阅链接周期性失效的源（如 deezertidal/yfamilys：`https://yfamilys.com/subscribe` 每次给出新的动态链接）
+- `resolve_from` + `resolve_patterns`（可选，多跳动态订阅）：按列表顺序逐跳抓取发现页并提取下一跳链接，最后一跳为实际订阅地址。支持相对路径（自动按当前页面补全域名），用于 `openrunner d` 这类"归档页 → 文章页 → 订阅文件"的站点
+- `resolve_all`（可选，布尔值）：配合 `resolve_pattern` / `resolve_patterns` 使用，收集最后一跳的所有去重链接逐个抓取并合并（如 clash-meta 的 0..4 号每日订阅）
+- `handler`（可选）：特殊抓取处理器。`freeclash` 处理算术验证 + 订阅 API；`github_latest` 按 `repo` / `branch` / `file_pattern` 选仓库中编号最大的文件
+- `fallback`（可选）：`handler` 失败时直接下载的兜底地址
+- `repo` / `branch` / `file_pattern`（`github_latest` 专用）：仓库、分支、文件名正则（第一个捕获组为版本号）
 
 保存后即可生效。GitHub Actions 会在下次运行时使用新配置。
 

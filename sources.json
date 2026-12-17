@@ -281,6 +281,62 @@
         "(?:https://free\\.datiya\\.com)?/uploads/\\d{8}-clash\\.yaml"
       ],
       "note": "https://github.com/OpenRunner/clash-freenode"
+    },
+    {
+      "name": "crashgfw-v2raya.net-d",
+      "url": "https://ndxy.fn0821.xyz/nodes/386ffa5a4c068dd897169f2dd811f046",
+      "format": "auto",
+      "resolve_from": "https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html",
+      "resolve_patterns": [
+        "https://www\\.v2raya\\.net/free-node-store/free-subscriptions\\.json",
+        "https://ndxy\\.fn0821\\.xyz/nodes/[0-9a-f]{16,}"
+      ],
+      "note": "https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html"
+    },
+    {
+      "name": "clash-meta d",
+      "url": "https://raw.githubusercontent.com/clash-meta/clash-meta.github.io/main/uploads/2026/12/0-20261212.txt",
+      "format": "auto",
+      "resolve_from": "https://raw.githubusercontent.com/clash-meta/clash-meta.github.io/main/README.md",
+      "resolve_pattern": "uploads/\\d{4}/\\d{2}/[0-4]-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/clash-meta/clash-meta.github.io"
+    },
+    {
+      "name": "junjun266",
+      "url": "https://sub.proxygo.org/v2ray.php?key=0156e9004412aadfddfee4b3d2fe7ab7",
+      "mirror": "https://raw.githubusercontent.com/junjun266/FreeProxyGo/main/README.md",
+      "format": "auto",
+      "resolve_from": "https://raw.githubusercontent.com/junjun266/FreeProxyGo/main/README.md",
+      "resolve_pattern": "https://sub\\.proxygo\\.org/v2ray\\.php\\?key=[A-Za-z0-9]+",
+      "note": "https://github.com/junjun266/FreeProxyGo"
+    },
+    {
+      "name": "clashnode-d",
+      "url": "https://raw.githubusercontent.com/clashnode/clashnode.github.io/main/uploads/2026/12/0-20261212.txt",
+      "format": "auto",
+      "resolve_from": "https://raw.githubusercontent.com/clashnode/clashnode.github.io/main/README.md",
+      "resolve_pattern": "uploads/\\d{4}/\\d{2}/[0-4]-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/clashnode/clashnode.github.io"
+    },
+    {
+      "name": "crossxx-labs d",
+      "url": "https://www.freeclash.top/ui/free_clash",
+      "format": "auto",
+      "handler": "freeclash",
+      "note": "https://www.freeclash.top/ui/free_clash"
+    },
+    {
+      "name": "ZYFXS",
+      "url": "https://raw.githubusercontent.com/ZYFXS/ZYFXS001/main/17V-youtube@ZYFXS",
+      "fallback": "https://raw.githubusercontent.com/ZYFXS/ZYFXS001/main/17V-youtube@ZYFXS",
+      "format": "auto",
+      "handler": "github_latest",
+      "repo": "ZYFXS/ZYFXS001",
+      "branch": "main",
+      "file_pattern": "^(\\d+)V-",
+      "note": "https://github.com/ZYFXS/ZYFXS001/"
     }
   ]
 }
