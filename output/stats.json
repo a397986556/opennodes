@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-17 12:23:57 UTC+8",
-  "total": 39419,
-  "unique": 11795,
+  "generated_at": "2026-12-17 12:49:23 UTC+8",
+  "total": 39518,
+  "unique": 11860,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
@@ -14,8 +14,8 @@
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6159,
-      "used_url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
+      "count": 6034,
+      "used_url": "https://cdn.jsdelivr.net/gh/ALIILAPRO/v2rayNG-Config@main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
@@ -147,7 +147,7 @@
       "name": "local:Au1rxx",
       "format": "base64",
       "status": "成功",
-      "count": 1919,
+      "count": 1923,
       "used_url": "https://gh-proxy.org/https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt"
     },
     {
@@ -261,32 +261,46 @@
       "status": "成功",
       "count": 12,
       "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/v2rayn.b64"
+    },
+    {
+      "name": "local:xyfqzy",
+      "format": "base64",
+      "status": "成功",
+      "count": 15,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt"
+    },
+    {
+      "name": "local:jichangx",
+      "format": "base64",
+      "status": "成功",
+      "count": 205,
+      "used_url": "https://gh-proxy.org/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt"
     }
   ],
   "protocols": {
-    "vless": 5958,
-    "vmess": 3469,
-    "ss": 1622,
+    "vless": 5955,
+    "vmess": 3470,
+    "ss": 1688,
     "trojan": 418,
-    "hysteria2": 315,
+    "hysteria2": 316,
     "ssr": 13
   },
   "regions": [
     [
       "其他/未知",
-      6024
+      6083
     ],
     [
       "美国",
-      1445
+      1444
     ],
     [
       "法国",
-      1353
+      1352
     ],
     [
       "德国",
-      638
+      639
     ],
     [
       "伊朗",
@@ -294,11 +308,11 @@
     ],
     [
       "荷兰",
-      292
+      294
     ],
     [
       "新加坡",
-      188
+      189
     ],
     [
       "加拿大",
@@ -306,7 +320,7 @@
     ],
     [
       "中国香港",
-      157
+      158
     ],
     [
       "日本",
@@ -318,7 +332,7 @@
     ],
     [
       "英国",
-      131
+      132
     ],
     [
       "芬兰",
@@ -330,7 +344,7 @@
     ],
     [
       "俄罗斯",
-      65
+      66
     ],
     [
       "韩国",
@@ -338,7 +352,7 @@
     ],
     [
       "瑞典",
-      49
+      50
     ],
     [
       "意大利",
@@ -486,10 +500,10 @@
     ]
   ],
   "networks": {
-    "ws": 4590,
-    "tcp": 3920,
-    "raw": 104,
-    "xhttp": 533,
+    "ws": 4591,
+    "tcp": 3925,
+    "raw": 99,
+    "xhttp": 530,
     "http": 15,
     "httpupgrade": 85,
     "none": 10,
@@ -497,18 +511,18 @@
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 2168,
+    "未标注": 2235,
     "tcp@soskeynets": 1,
     "tcp¬e=volt____network": 1,
     "hysteria2": 34
   },
   "tls": {
-    "tls": 4299,
-    "无/未标注": 3981,
+    "tls": 4302,
+    "无/未标注": 4048,
     "none": 1415,
     "auto": 1,
     "True": 1,
-    "reality": 2096,
+    "reality": 2091,
     "false": 2
   }
 }
