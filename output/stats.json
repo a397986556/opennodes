@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17 19:02:59 UTC+8",
-  "total": 43618,
+  "generated_at": "2026-12-17 19:04:44 UTC+8",
+  "total": 43637,
   "unique": 12387,
   "sources": [
     {
@@ -313,11 +313,10 @@
     },
     {
       "name": "openrunner d",
-      "format": "auto",
-      "status": "失败",
-      "count": 0,
-      "used_url": "",
-      "error": "发现页未匹配(步骤1): <!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta http-equiv=x-ua-compatible content=\"IE=edge,chrome=1\"><t"
+      "format": "yaml",
+      "status": "成功",
+      "count": 19,
+      "used_url": "https://free.datiya.com/uploads/20261217-clash.yaml"
     }
   ],
   "protocols": {
