@@ -204,6 +204,13 @@
       "name": "local:cbusifabcap",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/Z.txt",
       "format": "auto"
+    },
+    {
+      "name": "local:deezertidal",
+      "url": "https://yfamilys.com/subscribe",
+      "format": "auto",
+      "resolve_from": "https://yfamilys.com/subscribe",
+      "resolve_pattern": "https?://[^\\s<>\"']+/subscribe/[A-Za-z0-9_-]{16,}"
     }
   ]
 }
