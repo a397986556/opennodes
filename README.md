@@ -54,6 +54,7 @@ python fetch.py
 - `url`：原始地址（优先尝试）
 - `mirror`：镜像地址（url 失败时兜底，可选）
 - `format`：`auto`（自动识别，推荐）、`raw`、`base64`、`yaml`、`json`
+- `resolve_from` + `resolve_pattern`（可选，动态订阅）：先抓 `resolve_from` 发现页，用正则提取当前有效订阅链接再抓取。适用于订阅链接周期性失效的源（如 deezertidal/yfamilys：`https://yfamilys.com/subscribe` 每次给出新的动态链接）
 
 保存后即可生效。GitHub Actions 会在下次运行时使用新配置。
 
