@@ -790,9 +790,27 @@ def _proxy_delay(port, name, target, timeout_ms, http_timeout):
         return None, f"{type(e).__name__}: {str(e)[:100]}"
 
 
+def _sanitize_proxy(obj):
+    """递归剔除字段值中的 C0/C1 控制字符。
+
+    部分订阅把中文 path/host 双重 URL 编码，解码后会出现 0x81/0x90 等 C1 字节；
+    mihomo 以 YAML 解析配置时会直接报 "yaml: control characters are not allowed"
+    并拒绝整份配置（不属于逐 proxy 校验错误，无法按索引剔除）。在生成配置前
+    统一清洗，保证单个节点的脏字符不会拖垮全量测速。
+    """
+    if isinstance(obj, str):
+        return "".join(c for c in obj if ord(c) >= 0x20 and not (0x7f <= ord(c) <= 0x9f))
+    if isinstance(obj, dict):
+        return {k: _sanitize_proxy(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_proxy(v) for v in obj]
+    return obj
+
+
 def run_probe(binary, proxies, records_idx, target, timeout_ms, concurrency, log=print):
     """启动 mihomo 并并发测速。proxies: [(rec_idx, proxy_dict)]（proxy_dict 的 name 已按索引命名）。
     返回 {rec_idx: (delay_ms|None, error)}，或抛出 RuntimeError（内核无法启动）。"""
+    proxies = [(i, _sanitize_proxy(p)) for i, p in proxies]
     rundir = tempfile.mkdtemp(prefix="mihomo-run-")
     ctrl_port = _free_port()
     cfg = {
