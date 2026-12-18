@@ -1,13 +1,13 @@
 # 订阅源汇总
 
-- 生成时间：2026-12-18 16:11:08 UTC+8
-- 订阅数量：51（成功 51 / 失败 0）
+- 生成时间：2026-12-18 16:30:58 UTC+8
+- 订阅数量：51（成功 50 / 失败 1）
 - 说明：每行对应一个订阅；“订阅源地址”为本次运行实际抓取使用的地址（动态订阅为解析后的实时链接，多个地址以 `<br>` 分隔）。
 
 | # | 订阅名称 | 状态 | 格式 | 节点数 | 订阅源地址 | 备注 / 项目页 |
 |---:|---|---|---|---:|---|---|
-| 1 | ALIILAPRO/server.txt | 成功 | raw | 6481 | https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt | https://github.com/ALIILAPRO/v2rayNG-Config |
-| 2 | ALIILAPRO/sub.txt | 成功 | base64 | 6481 | https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt | https://github.com/ALIILAPRO/v2rayNG-Config |
+| 1 | ALIILAPRO/server.txt | 成功 | raw | 6483 | https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt | https://github.com/ALIILAPRO/v2rayNG-Config |
+| 2 | ALIILAPRO/sub.txt | 成功 | base64 | 6483 | https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt | https://github.com/ALIILAPRO/v2rayNG-Config |
 | 3 | 0xRadikal/Free-v2ray-Configs | 成功 | raw | 11538 | https://gh-proxy.com/https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt | https://github.com/0xRadikal/Free-v2ray-Configs |
 | 4 | Andrejewild/happ-v2rayng-configs | 成功 | raw | 20 | https://gh-proxy.com/https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/sub.txt | https://github.com/Andrejewild/happ-v2rayng-configs |
 | 5 | Pawdroid | 成功 | base64 | 20 | https://gh-proxy.com/https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub | https://github.com/Pawdroid/Free-servers |
@@ -46,12 +46,12 @@
 | 38 | xyfqzy | 成功 | base64 | 7 | https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt | https://github.com/xyfqzy/free-nodes |
 | 39 | jichangx | 成功 | base64 | 537 | https://gh-proxy.com/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt | https://github.com/jichangx/free-nodes |
 | 40 | cbusifabcap | 成功 | raw | 3653 | https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/Z.txt | https://github.com/cbusifabcap/daily_free_vpn |
-| 41 | deezertidal | 成功 | yaml | 46 | https://yfamilys.com/subscribe/KvC7HzO8NNuDCcFv30aOVi6phLBHRlmO | https://github.com/deezertidal/freevpn<br>发现页：https://yfamilys.com/subscribe |
+| 41 | deezertidal | 成功 | yaml | 46 | https://yfamilys.com/subscribe/d7NWzvPeKvoupDpV2Cdh7MS5S6h2k-q- | https://github.com/deezertidal/freevpn<br>发现页：https://yfamilys.com/subscribe |
 | 42 | xrayfree | 成功 | base64 | 116 | https://www.xrayvip.com/free.txt | https://github.com/xrayfree/free-ssr-ss-v2ray-vpn-clash |
 | 43 | Jsnzkpg | 成功 | yaml | 16 | https://cdn.jsdelivr.net/gh/Jsnzkpg/Jsnzkpg@Jsnzkpg/Jsnzkpg | https://github.com/Jsnzkpg/Jsnzkpg |
 | 44 | Jsnzkpg-stymei | 成功 | base64 | 320 | https://stymei.445569.xyz/ | https://github.com/Jsnzkpg/Jsnzkpg |
 | 45 | openrunner d | 成功 | yaml | 19 | https://free.datiya.com/uploads/20261218-clash.yaml | https://github.com/OpenRunner/clash-freenode<br>发现页：https://free.datiya.com/post/ |
-| 46 | crashgfw-v2raya.net-d | 成功 | base64 | 43 | https://ndxy.fn0821.xyz/nodes/386ffa5a4c068dd897169f2dd811f046 | https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html<br>发现页：https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html |
+| 46 | crashgfw-v2raya.net-d | 失败 | auto | 0 | https://ndxy.fn0821.xyz/nodes/386ffa5a4c068dd897169f2dd811f046 | https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html<br>发现页：https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html<br>错误：发现页未匹配(步骤1): \|浏览量:  ## [](https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html?_ts=1797582339844423#1-%E7%A8%B3%E8%81 |
 | 47 | clash-meta d | 成功 | base64+raw | 580 | https://gh-proxy.com/https://raw.githubusercontent.com/clash-meta/clash-meta.github.io/main/uploads/2026/12/0-20261212.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/clash-meta/clash-meta.github.io/main/uploads/2026/12/1-20261212.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/clash-meta/clash-meta.github.io/main/uploads/2026/12/2-20261212.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/clash-meta/clash-meta.github.io/main/uploads/2026/12/3-20261212.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/clash-meta/clash-meta.github.io/main/uploads/2026/12/4-20261212.txt | https://github.com/clash-meta/clash-meta.github.io<br>发现页：https://gh-proxy.com/https://raw.githubusercontent.com/clash-meta/clash-meta.github.io/main/README.md |
 | 48 | junjun266 | 成功 | base64 | 251 | https://sub.proxygo.org/v2ray.php?key=8955ccb8e97055dfd4bb2466138b18de | https://github.com/junjun266/FreeProxyGo<br>发现页：https://gh-proxy.com/https://raw.githubusercontent.com/junjun266/FreeProxyGo/main/README.md |
 | 49 | clashnode-d | 成功 | base64+raw | 580 | https://gh-proxy.com/https://raw.githubusercontent.com/clashnode/clashnode.github.io/main/uploads/2026/12/0-20261212.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/clashnode/clashnode.github.io/main/uploads/2026/12/1-20261212.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/clashnode/clashnode.github.io/main/uploads/2026/12/2-20261212.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/clashnode/clashnode.github.io/main/uploads/2026/12/3-20261212.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/clashnode/clashnode.github.io/main/uploads/2026/12/4-20261212.txt | https://github.com/clashnode/clashnode.github.io<br>发现页：https://gh-proxy.com/https://raw.githubusercontent.com/clashnode/clashnode.github.io/main/README.md |
