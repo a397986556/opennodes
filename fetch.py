@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 import ssl
 from collections import Counter
@@ -53,6 +54,23 @@ def via_gh_proxy(url):
         return GH_PROXY + url
     return url
 
+
+def _cache_buster():
+    """每次请求唯一的缓存击破值（毫秒时间戳 + 进程号后三位）。"""
+    return f"{int(time.time() * 1000)}{os.getpid() % 1000:03d}"
+
+
+def bust_cache(url):
+    """给抓取 URL 追加/替换每次请求唯一的 _ts 参数，迫使 CDN/反代缓存未命中并回源。
+    保留原 URL 已有的 query 参数；gh-proxy.com 包装地址的 _ts 位于最外层 query，
+    同样会使包装地址的缓存键变化并透传给内层地址。"""
+    if not url:
+        return url
+    parsed = urlparse(url)
+    params = [p for p in parsed.query.split("&") if p and not p.startswith("_ts=")]
+    params.append("_ts=" + _cache_buster())
+    return parsed._replace(query="&".join(params)).geturl()
+
 # ---------------- 下载 ----------------
 
 def _decode_bytes(data):
@@ -67,12 +85,17 @@ def _decode_bytes(data):
 
 def _download_urllib_ipv4(url, timeout=40):
     """强制 IPv4 下载。无 IPv6 出口的机器（如 GitHub Actions runner）上，
-    双栈域名若优先解析到 AAAA 会报 Errno 101 Network is unreachable。"""
+    双栈域名若优先解析到 AAAA 会报 Errno 101 Network is unreachable。
+    请求同时声明 no-cache，禁止中间缓存直接回放旧副本。"""
     import socket
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA,
+        "Cache-Control": "no-cache, no-store, max-age=0",
+        "Pragma": "no-cache",
+    })
     orig = socket.getaddrinfo
 
     def gai(host, port, family=0, type=0, proto=0, flags=0):
@@ -107,10 +130,14 @@ def _download_reader(url, timeout=60):
     return _strip_reader_wrapper(raw)
 
 
-def download(url, timeout=60, reader_fallback=False):
+def download(url, timeout=60, reader_fallback=False, fresh=False):
     """下载文本：优先 IPv4 直连（urllib），失败回退 curl -4，
     仍失败且 reader_fallback 为真时走 r.jina.ai 读代理。
-    经 gh-proxy.com 的大文件（xiaoji235 约 15MB）响应较慢，默认超时放宽到 60s。"""
+    经 gh-proxy.com 的大文件（xiaoji235 约 15MB）响应较慢，默认超时放宽到 60s。
+    fresh=True 用于订阅抓取：每次请求都在 URL 上附加唯一 _ts 并发送 no-cache 头，
+    确保不使用 CDN/反代/中间层的旧缓存，真正回源重新抓取。"""
+    if fresh:
+        url = bust_cache(url)
     try:
         return _download_urllib_ipv4(url, timeout=timeout)
     except Exception as first:
@@ -121,7 +148,9 @@ def download(url, timeout=60, reader_fallback=False):
                 result = subprocess.run(
                     [curl, "-4", "-k", "-L", "--connect-timeout", "15",
                      "--max-time", str(int(timeout)),
-                     "--retry", "1", "--retry-delay", "1", "-sS", "-A", UA, url],
+                     "--retry", "1", "--retry-delay", "1", "-sS", "-A", UA,
+                     "-H", "Cache-Control: no-cache, no-store, max-age=0",
+                     "-H", "Pragma: no-cache", url],
                     check=True, capture_output=True, timeout=timeout + 10,
                 )
                 if result.stdout:
@@ -151,7 +180,7 @@ def fetch_source(src):
         if not url:
             continue
         try:
-            text = download(url, reader_fallback=reader)
+            text = download(url, reader_fallback=reader, fresh=True)
             if text and len(text.strip()) > 0:
                 return text, url
             errors.append(f"{key}:空内容")
@@ -181,9 +210,11 @@ def handler_freeclash(src):
         urllib.request.HTTPCookieProcessor(jar),
         urllib.request.HTTPSHandler(context=ctx),
     )
-    opener.addheaders = [("User-Agent", UA), ("Accept", "*/*")]
+    opener.addheaders = [("User-Agent", UA), ("Accept", "*/*"),
+                         ("Cache-Control", "no-cache, no-store, max-age=0"),
+                         ("Pragma", "no-cache")]
 
-    with opener.open(page_url, timeout=40) as resp:
+    with opener.open(bust_cache(page_url), timeout=40) as resp:
         page = _decode_bytes(resp.read())
     m = re.search(r"(\d+)\s*([+\-*])\s*(\d+)\s*=\s*\?", page)
     if not m:
@@ -204,7 +235,7 @@ def handler_freeclash(src):
     with opener.open(req, timeout=40) as resp:
         resp.read()
 
-    api = origin + "/ui/api/clash_subscriptions"
+    api = bust_cache(origin + "/ui/api/clash_subscriptions")
     with opener.open(api, timeout=40) as resp:
         payload = json.loads(_decode_bytes(resp.read()))
     subs = payload.get("subscriptions", []) if isinstance(payload, dict) else []
@@ -215,10 +246,10 @@ def handler_freeclash(src):
     texts, used = [], []
     for u in urls:
         try:
-            with opener.open(u, timeout=40) as r:
+            with opener.open(bust_cache(u), timeout=40) as r:
                 texts.append(_decode_bytes(r.read()))
         except Exception:
-            texts.append(download(u))
+            texts.append(download(u, fresh=True))
         used.append(u)
     return texts, used
 
@@ -237,7 +268,7 @@ def handler_github_latest(src):
     entries = []
     api = via_gh_proxy(f"https://api.github.com/repos/{repo}/contents/?ref={branch}")
     try:
-        data = json.loads(download(api, timeout=30))
+        data = json.loads(download(api, timeout=30, fresh=True))
         if isinstance(data, list):
             entries = [(it.get("name", ""), it.get("download_url")) for it in data if it.get("type") == "file"]
     except Exception:
@@ -247,7 +278,7 @@ def handler_github_latest(src):
         # contents API 失败时改用 git trees API 列出根目录文件
         tree_api = via_gh_proxy(f"https://api.github.com/repos/{repo}/git/trees/{branch}")
         try:
-            data = json.loads(download(tree_api, timeout=30))
+            data = json.loads(download(tree_api, timeout=30, fresh=True))
             for it in data.get("tree", []):
                 if it.get("type") == "blob":
                     entries.append((it.get("path", ""), None))
@@ -268,7 +299,7 @@ def handler_github_latest(src):
     _, best_name, best_url = max(candidates, key=lambda x: x[0])
     url = via_gh_proxy(best_url) or via_gh_proxy(
         f"https://raw.githubusercontent.com/{repo}/{branch}/{quote(best_name, safe='@-._~')}")
-    return [download(url)], [url]
+    return [download(url, fresh=True)], [url]
 
 
 def run_source_handler(src):
@@ -1018,7 +1049,7 @@ def main():
                 fb = src.get("fallback")
                 if fb:
                     try:
-                        texts = [download(fb, reader_fallback=bool(src.get("reader_fallback")))]
+                        texts = [download(fb, reader_fallback=bool(src.get("reader_fallback")), fresh=True)]
                         used_urls = [fb]
                         err = None
                     except Exception as e2:
@@ -1041,7 +1072,7 @@ def main():
                     errors = []
                     for u in urls:
                         try:
-                            texts.append(download(u, reader_fallback=rf))
+                            texts.append(download(u, reader_fallback=rf, fresh=True))
                             used_urls.append(u)
                         except Exception as e:
                             errors.append(f"{u}: {type(e).__name__}: {e}")

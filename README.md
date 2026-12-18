@@ -8,7 +8,7 @@
 sources.json 配置的多个源
         │
         ▼
-逐个下载（GitHub 文件经 gh-proxy.com 代理；失败自动切 mirror / curl 回退）
+逐个下载（每次运行全部重新抓取，不读任何订阅缓存；GitHub 文件经 gh-proxy.com 代理；失败自动切 mirror / curl 回退）
         │
         ▼
 格式自动识别（明文 / base64 / clash YAML / JSON）→ 协议解析
@@ -100,6 +100,19 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `735754647`：订阅由 GitHub Actions 构建后发布在 GitHub Pages（`https://735754647.github.io/Free-Nodes/v2ray.txt`，内容不在仓库分支中），gh-proxy.com 不支持 `github.io` 域名（返回 404），保持直连；
 - `Jsnzkpg`：仓库里的 `Jsnzkpg` 文件本身是加密十六进制串，raw 通道（含 gh-proxy.com 代理）返回的均为密文，仅 jsDelivr 缓存返回明文 clash YAML，保持 jsDelivr 地址（16 个节点）。
 
+### 每次运行重新抓取（防缓存）
+
+程序本身不对订阅内容做任何本地持久化缓存：`fetch.py` 每次运行都会重新发起 HTTP 请求，逐个源抓取（不落盘缓存、不跳过未变化的源）。为避开中间 CDN / 反向代理的旧副本，所有订阅抓取请求（含发现页、`mirror`、`fallback`、`handler` 内部请求）都统一：
+
+- 在 URL 上附加每次请求唯一的 `_ts=<毫秒时间戳+pid>` 查询参数（`bust_cache()`），保留原有 query（如 `sub.proxygo.org/v2ray.php?key=...` 变为 `...?key=...&_ts=...`）；gh-proxy.com 包装地址的 `_ts` 位于最外层 query，缓存键随每次运行变化；
+- 通过 `download(..., fresh=True)` 发送 `Cache-Control: no-cache, no-store, max-age=0` 与 `Pragma: no-cache` 请求头（urllib 与 curl 回退一致；`r.jina.ai` 回退沿用已加 `_ts` 的地址）。
+
+说明与边界：
+- gh-proxy.com 为 Cloudflare + Fastly 的 60 秒短缓存，`_ts` 变化后实测 `CF-Cache-Status: MISS`、内层回源；
+- `stymei`（`max-age=900`）、`735754647`（GitHub Pages）、动态站点的发现页均随 `_ts` 变化绕开缓存；
+- `Jsnzkpg` 的 jsDelivr 地址响应头为 `Cache-Control: immutable, max-age=31536000` 且 jsDelivr 不按 query 区分缓存（实测带 `_ts` 仍返回同一边缘副本，`Age` 较大），每次运行仍会真实请求 jsDelivr，但内容刷新取决于 jsDelivr 自身的分支缓存周期，不受本程序控制；
+- 仅 `.mihomo/`（测速内核二进制）由 `actions/cache` 缓存，与订阅内容无关。
+
 部分源站的原始订阅地址在某些网络环境下 SSL 握手失败，但其节点内容实际托管在关联 GitHub 仓库中，因此改由 GitHub raw / CDN 抓取（本地 Windows 环境受限，由云端 Actions 完成）：
 - `Jsnzkpg`：抓取仓库 `Jsnzkpg/Jsnzkpg` 的 `Jsnzkpg` 文件（clash YAML，注意默认分支名即 `Jsnzkpg`）。由于 raw 通道返回的是加密串、仅 jsDelivr 通道为明文，故直接使用 jsDelivr 地址，得 16 个 vless 节点；
 - `Jsnzkpg-stymei`：同一项目的源站 `https://stymei.445569.xyz/`，base64 订阅，得 237 个节点（含 15 个 anytls、12 条带 `sni` 或用户名的 `https://` 链接）。与 `Jsnzkpg` 的 16 个节点零重复，故两源并存；
@@ -139,7 +152,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - **定时**：每天 UTC 02:00 / 08:00 / 14:00 / 20:00（北京时间 10 / 16 / 22 / 04 点）自动运行
 - **手动**：在仓库 Actions 页面点击 "Run workflow" 即可立即触发
 - **路径触发**：`fetch.py`、`latency.py`、`speedtest.py`、`sources.json`、workflow 自身变更推送时触发
-- **mihomo 缓存**：通过 `actions/cache` 缓存 `.mihomo/`，首次运行经 gh-proxy.com 下载约 22MB 的 mihomo v1.19.35 Linux 内核（curl 断点续传 + 重试），后续命中缓存直接复用
+- **mihomo 缓存**：通过 `actions/cache` 缓存 `.mihomo/`，首次运行经 gh-proxy.com 下载约 22MB 的 mihomo v1.19.35 Linux 内核（curl 断点续传 + 重试），后续命中缓存直接复用；该缓存仅包含测速内核，订阅内容每次运行全部重新抓取
 - **超时**：job `timeout-minutes: 60`（抓取 + 首次下载内核 + 全量延迟测速 + 可连通节点的下载速度测速）
 - 每次运行自动提交 `output/` 下的结果到仓库（含测速延迟/下载速度与 `stats.json` 的 `latency`、`speedtest` 汇总）
 
