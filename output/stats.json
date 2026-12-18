@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-18 19:04:01 UTC+8",
-  "total": 111958,
-  "unique": 30242,
+  "generated_at": "2026-12-18 19:13:46 UTC+8",
+  "total": 111227,
+  "unique": 30199,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
@@ -320,10 +320,11 @@
     },
     {
       "name": "crashgfw-v2raya.net-d",
-      "format": "base64",
-      "status": "成功",
-      "count": 731,
-      "used_url": "https://ndxy.fn0821.xyz/nodes/386ffa5a4c068dd897169f2dd811f046; https://ndxy.fn0821.xyz/nodes/224d2929bc8d3984781294f0c64b0e90; https://ndxy.fn0821.xyz/nodes/f117390cfc328f6b99e32f767bb5b509; https://ndxy.fn0821.xyz/nodes/d0e78af4ec70c1cdbeeddce2711ddf0e; https://ndxy.fn0821.xyz/nodes/c54080b7a379ebcea9059d11b350bb4a; https://ndxy.fn0821.xyz/nodes/d7aca629984d92373fda4364c2088705; https://ndxy.fn0821.xyz/nodes/2fe64bbfd1ce888a0ffd8574a6ffe12b; https://ndxy.fn0821.xyz/nodes/13776bd2d1991d5c4b5f16e14ae4f975; https://ndxy.fn0821.xyz/nodes/3f4754528b8431f67922696924ae5834; https://ndxy.fn0821.xyz/nodes/47d928bcb88620b79f3cdbcb57bf4479; https://ndxy.fn0821.xyz/nodes/923cb0bc53fb67b4a238ed4453b23506; https://ndxy.fn0821.xyz/nodes/0478ee7a08c02fe341121457afa28530; https://ndxy.fn0821.xyz/nodes/4c314acd6d94ecc944fb4c76848b81d8; https://ndxy.fn0821.xyz/nodes/2a71b4b14a20e5355f2da992aabfb871; https://ndxy.fn0821.xyz/nodes/9145d058980a325cec9d35a2ea7d06c2; https://ndxy.fn0821.xyz/nodes/940a5ab6c1f11bde5e545d1596a63914; https://ndxy.fn0821.xyz/nodes/728a0e9686552ec50b3e6bc8a61bf5f6"
+      "format": "auto",
+      "status": "失败",
+      "count": 0,
+      "used_url": "",
+      "error": "发现页抓取失败: url:RuntimeError:urllib(ipv4): <urlopen error [Errno 111] Connection refused> | curl: Command '['/usr/bin/curl', '-4', '-k', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://www.v2raya.net/free-node-store/free-subscriptions.json?_ts=1797592327343425']' returned non-zero exit status 7. | reader: HTTP Error 401: Unauthorized"
     },
     {
       "name": "clash-meta d",
@@ -363,10 +364,10 @@
   ],
   "protocols": {
     "vless": 20160,
-    "vmess": 4217,
+    "vmess": 4211,
     "ss": 3808,
-    "trojan": 1108,
-    "hysteria2": 385,
+    "trojan": 1101,
+    "hysteria2": 355,
     "http": 237,
     "socks": 91,
     "socks5": 77,
@@ -382,7 +383,7 @@
   "regions": [
     [
       "其他/未知",
-      23029
+      22986
     ],
     [
       "美国",
@@ -614,8 +615,8 @@
     ]
   ],
   "networks": {
-    "ws": 14933,
-    "tcp": 7223,
+    "ws": 14928,
+    "tcp": 7222,
     "xhttp": 1264,
     "http": 240,
     "httpupgrade": 266,
@@ -625,7 +626,7 @@
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 5069,
+    "未标注": 5032,
     "tuic": 6,
     "tcp@soskeynets": 1,
     "hysteria": 17,
@@ -645,8 +646,8 @@
     "w...": 1
   },
   "tls": {
-    "tls": 14428,
-    "无/未标注": 8364,
+    "tls": 14422,
+    "无/未标注": 8327,
     "none": 2604,
     "auto": 1,
     "True": 23,
@@ -662,44 +663,44 @@
     "url": "https://www.google.com/generate_204",
     "timeout_ms": 3000,
     "concurrency": 256,
-    "total": 30242,
-    "tested": 28488,
-    "ok": 4526,
-    "failed": 23962,
+    "total": 30199,
+    "tested": 28445,
+    "ok": 4508,
+    "failed": 23937,
     "skipped": 314,
-    "ok_rate": 15.9,
-    "min_ms": 28,
-    "median_ms": 358,
-    "avg_ms": 497,
-    "p90_ms": 914,
-    "max_ms": 2996,
+    "ok_rate": 15.8,
+    "min_ms": 11,
+    "median_ms": 272,
+    "avg_ms": 380,
+    "p90_ms": 901,
+    "max_ms": 2969,
     "engines": {
       "mihomo": {
         "url": "https://www.google.com/generate_204",
         "timeout_ms": 3000,
         "concurrency": 256,
-        "total": 28802,
-        "tested": 28488,
-        "ok": 4526,
-        "failed": 23962,
+        "total": 28759,
+        "tested": 28445,
+        "ok": 4508,
+        "failed": 23937,
         "skipped": 314,
-        "ok_rate": 15.9,
-        "min_ms": 28,
-        "median_ms": 358,
-        "avg_ms": 497,
-        "p90_ms": 914,
-        "max_ms": 2996
+        "ok_rate": 15.8,
+        "min_ms": 11,
+        "median_ms": 272,
+        "avg_ms": 380,
+        "p90_ms": 901,
+        "max_ms": 2969
       },
       "xray": {
         "engine": "xray",
         "target": "https://www.google.com/generate_204",
         "timeout_ms": 3000,
         "total": 1440,
-        "tested": 0,
+        "tested": 1331,
         "ok": 0,
         "failed": 0,
-        "skipped": 0,
-        "error": "xray 准备失败: RuntimeError: xray 下载失败: BadZipFile: File is not a zip file"
+        "skipped": 109,
+        "error": "RuntimeError: xray 未能启动: 252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525252525255D"
       }
     }
   },
