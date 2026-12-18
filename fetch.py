@@ -33,6 +33,7 @@ from urllib.parse import urlparse, parse_qs, unquote, urljoin, quote, urlencode
 
 import latency
 import speedtest
+import xray
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES_FILE = os.path.join(HERE, "sources.json")
@@ -409,7 +410,7 @@ def maybe_base64_decode(text):
     if not stripped:
         return text
     # 若已含明文协议头，直接返回
-    if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https)://", stripped[:500]):
+    if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https|hysteria|socks|socks5|tuic|tuic5|wireguard)://", stripped[:500]):
         return text
     # 去掉 URL-safe 与空白后尝试 base64 解码
     compact = re.sub(r"\s+", "", stripped)
@@ -417,7 +418,7 @@ def maybe_base64_decode(text):
     try:
         pad = "=" * (-len(compact) % 4)
         decoded = base64.b64decode(compact + pad).decode("utf-8", "replace")
-        if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https)://", decoded[:3000]):
+        if re.search(r"(vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https|hysteria|socks|socks5|tuic|tuic5|wireguard)://", decoded[:3000]):
             return decoded
     except Exception:
         pass
@@ -527,9 +528,11 @@ def parse_line(line, source_name):
             rec["port"]    = str(obj.get("port", ""))
             rec["network"] = str(obj.get("net", "") or "")
             rec["tls"]     = str(obj.get("tls", "") or "")
-        elif line.startswith(("vless://", "trojan://", "ss://", "ssr://", "hysteria2://", "hy2://", "anytls://", "https://")):
+        elif line.startswith(("vless://", "trojan://", "ss://", "ssr://", "hysteria2://", "hy2://", "anytls://", "https://",
+                              "hysteria://", "socks://", "socks5://", "socks4://", "tuic://", "tuic5://", "wireguard://")):
             proto = line.split("://", 1)[0]
-            rec["protocol"] = {"hy2": "hysteria2"}.get(proto, proto)
+            rec["protocol"] = {"hy2": "hysteria2", "socks5": "socks5", "socks4": "socks",
+                               "tuic5": "tuic"}.get(proto, proto)
             u = urlparse(line)
             rec["address"] = u.hostname or ""
             rec["port"]    = str(u.port or "")
@@ -541,10 +544,18 @@ def parse_line(line, source_name):
                 if not rec["port"]:
                     rec["port"] = "443"
                 rec["tls"] = "tls"
-            rec["network"] = q.get("type", [""])[0]
+            net = q.get("type", [""])[0]
+            rec["network"] = net or (rec["protocol"] if rec["protocol"] in
+                                     ("hysteria", "socks", "socks5", "tuic", "wireguard") else "")
             sec = q.get("security", [""])[0]
             rec["tls"] = sec or rec["tls"] or ("tls" if "tls" in u.query else "")
             rec["remark"] = unquote(u.fragment or "")
+            # 这些协议 mihomo 内核不支持，标记走 xray
+            if rec["protocol"] in ("hysteria", "socks", "socks5", "tuic", "wireguard"):
+                rec["_xray"] = True
+            # xhttp/kcp/xdrive 传输 mihomo 支持不佳，标记走 xray
+            if str(net).lower() in ("xhttp", "splithttp", "xdrive", "kcp"):
+                rec["_xray"] = True
         else:
             return None
     except Exception:
@@ -559,7 +570,7 @@ def parse_line(line, source_name):
 
 def extract_links(text):
     """从文本中抽取所有节点 URI（支持粘连、逗号、空白分隔）。"""
-    pattern = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https)://[^\s,]+")
+    pattern = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|https|hysteria|socks5|socks|tuic5|tuic|wireguard)://[^\s,]+")
     return pattern.findall(text)
 
 
@@ -827,8 +838,125 @@ def parse_json_nodes(text, source):
     return out
 
 
+_SINGBOX_TYPES = {"vmess", "vless", "shadowsocks", "trojan", "hysteria2", "tuic", "wireguard"}
+
+
+def is_singbox_json(text):
+    """识别 sing-box 配置：顶层含 outbounds/endpoints，元素为带 type+server_port 的 dict。"""
+    try:
+        obj = json.loads(text)
+    except Exception:
+        return False
+    if not isinstance(obj, dict):
+        return False
+    items = (obj.get("outbounds") or []) + (obj.get("endpoints") or [])
+    for it in items:
+        if isinstance(it, dict) and it.get("type") in _SINGBOX_TYPES:
+            return True
+    return False
+
+
+# singbox 里这些协议 Xray 内核不支持，转成 mihomo dict 交 mihomo 内核测速
+_SINGBOX_TO_MIHOMO = {"hysteria2", "tuic", "wireguard"}
+
+
+def _singbox_to_mihomo(raw, name):
+    """把 sing-box 的 hysteria2/tuic/wireguard outbound 转成 mihomo proxy dict。"""
+    typ = str(raw.get("type") or "").lower()
+    server = str(raw.get("server") or "").strip()
+    port = raw.get("server_port", "")
+    tls = raw.get("tls") or {}
+    p = {"name": name, "type": typ, "server": server, "port": port}
+    try:
+        p["port"] = int(port)
+    except Exception:
+        return None
+    if typ == "hysteria2":
+        if not raw.get("password"):
+            return None
+        p["password"] = str(raw["password"])
+        if isinstance(tls, dict):
+            p["skip-cert-verify"] = bool(tls.get("insecure"))
+            if tls.get("server_name"):
+                p["sni"] = str(tls["server_name"])
+            if tls.get("alpn"):
+                p["alpn"] = list(tls["alpn"])
+    elif typ == "tuic":
+        if not raw.get("uuid"):
+            return None
+        p["uuid"] = str(raw["uuid"])
+        if raw.get("password"):
+            p["password"] = str(raw["password"])
+        if isinstance(tls, dict):
+            p["alpn"] = list(tls.get("alpn") or ["h3"])
+            if tls.get("server_name"):
+                p["sni"] = str(tls["server_name"])
+    elif typ == "wireguard":
+        peers = raw.get("peers") or []
+        peer = peers[0] if isinstance(peers, list) and peers else {}
+        addr = raw.get("address") or []
+        p["ip"] = str(addr[0]).split("/")[0] if addr else "10.0.0.2"
+        if raw.get("private_key"):
+            p["private-key"] = str(raw["private_key"])
+        p["public-key"] = str(peer.get("public_key") or "")
+        # wireguard 的实际服务器是 peer.address
+        p["server"] = str(peer.get("address") or server)
+        try:
+            p["port"] = int(peer.get("port") or port)
+        except Exception:
+            pass
+    else:
+        return None
+    return p
+
+
+def parse_singbox_json(text, source):
+    """解析 sing-box 配置（outbounds + endpoints）为统一节点记录。
+    Xray 支持的协议走 xray；hysteria2/tuic/wireguard 转 mihomo dict 走 mihomo。"""
+    out = []
+    try:
+        obj = json.loads(text)
+    except Exception:
+        return out
+    proto_map = {"shadowsocks": "ss"}
+    for key in ("outbounds", "endpoints"):
+        for raw in (obj.get(key) or []):
+            if not isinstance(raw, dict):
+                continue
+            typ = str(raw.get("type") or "").lower()
+            if typ not in _SINGBOX_TYPES:
+                continue
+            if typ == "wireguard":
+                peers = raw.get("peers") or []
+                peer = peers[0] if isinstance(peers, list) and peers else (peers if isinstance(peers, dict) else {})
+                server = str(peer.get("address") or "").strip()
+                port = peer.get("port", "")
+            else:
+                server = str(raw.get("server") or "").strip()
+                port = raw.get("server_port", "")
+            if not server:
+                continue
+            proto = proto_map.get(typ, typ)
+            tls = raw.get("tls") or {}
+            tls_flag = "tls" if isinstance(tls, dict) and tls.get("enabled") else ""
+            rec = make_record(proto, raw.get("tag", ""), server, port, typ, tls_flag, source)
+            if not rec:
+                continue
+            if typ in _SINGBOX_TO_MIHOMO:
+                mihomo = _singbox_to_mihomo(raw, f"sb-{raw.get('tag', '')}")
+                if mihomo:
+                    rec["_yaml_proxy"] = mihomo
+                else:
+                    continue
+            else:
+                rec["_singbox"] = raw
+                rec["_xray"] = True
+            out.append(rec)
+    return out
+
+
 def extract_all(text, source, fmt="auto"):
-    """统一抽取：返回 (records, used_format)。自动识别 URI/base64/yaml/json。"""
+    """统一抽取：返回 (records, used_format)。自动识别 URI/base64/yaml/json/singbox。"""
     if fmt == "base64":
         text = maybe_base64_decode(text)
     elif fmt == "auto":
@@ -842,7 +970,7 @@ def extract_all(text, source, fmt="auto"):
             elif re.search(r"^\s*(port|mixed-port|proxies|proxy-groups):", text, re.M):
                 fmt = "yaml"
             elif head.lstrip().startswith(("[", "{")):
-                fmt = "json"
+                fmt = "singbox" if is_singbox_json(text) else "json"
             else:
                 fmt = "raw"
         else:
@@ -858,7 +986,16 @@ def extract_all(text, source, fmt="auto"):
                 # parse_line 返回的 link 已包含 vmess 尾部粘连修复，不能再用原始 link 覆盖
                 records.append(rec)
     elif fmt == "json":
-        records = parse_json_nodes(text, source)
+        if is_singbox_json(text):
+            records = parse_singbox_json(text, source)
+        else:
+            records = parse_json_nodes(text, source)
+        for link in extract_links(text):
+            rec = parse_line(link, source)
+            if rec:
+                records.append(rec)
+    elif fmt == "singbox":
+        records = parse_singbox_json(text, source)
         for link in extract_links(text):
             rec = parse_line(link, source)
             if rec:
@@ -871,7 +1008,7 @@ def extract_all(text, source, fmt="auto"):
     return records, fmt
 
 
-NODE_RE = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls)://|https://[^\s]+[?&]sni=")
+NODE_RE = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls|hysteria|socks5|socks|tuic5|tuic|wireguard)://|https://[^\s]+[?&]sni=")
 
 
 # ---------------- 报告 ----------------
@@ -931,12 +1068,16 @@ def build_report(rows, stats, generated_at):
     lat_tested = lat.get("tested", 0)
     if lat.get("error"):
         lat_info = f"延迟测速未完成：{lat['error']}"
-    elif lat_tested:
+    elif lat_tested or (lat.get("engines") or {}).get("xray", {}).get("total"):
         med = lat.get("median_ms")
         med_txt = f"，中位 {med}ms" if med is not None else ""
-        lat_info = (f"延迟测速：经 mihomo 访问 {lat.get('url', '')}（超时 {lat.get('timeout_ms', 0)}ms），"
-                    f"可连通 {lat_ok}/{lat_tested}（{lat.get('ok_rate', 0)}%），"
-                    f"平均 {lat.get('avg_ms', '-')}ms{med_txt}，P90 {lat.get('p90_ms', '-')}ms")
+        engines = lat.get("engines") or {}
+        mih = engines.get("mihomo") or {}
+        xry = engines.get("xray") or {}
+        eng_txt = (f"（mihomo {mih.get('ok', 0)}/{mih.get('total', 0)}"
+                   f"，xray {xry.get('ok', 0)}/{xry.get('total', 0)}）") if engines else ""
+        lat_info = (f"延迟测速：经 mihomo + xray 双内核访问 {lat.get('url', '')}（超时 {lat.get('timeout_ms', 0)}ms），"
+                    f"可连通 {lat_ok}/{lat_tested}{eng_txt}，平均 {lat.get('avg_ms', '-')}ms{med_txt}，P90 {lat.get('p90_ms', '-')}ms")
     else:
         lat_info = "延迟测速：无可用测试节点"
     spd = stats.get("speedtest") or {}
@@ -1214,13 +1355,30 @@ def main():
     networks = Counter((r["network"] or "未标注") for r in unique)
     tlsmap = Counter((r["tls"] or "无/未标注") for r in unique)
 
-    # 延迟测速：经 mihomo 内核访问 https://www.google.com/generate_204（毫秒）
-    print("\n[测速] 开始延迟测速 ...", flush=True)
-    latency_summary = latency.measure(unique, download, log=lambda msg, **kw: print(msg, flush=True))
-    # 下载速度测速：仅对延迟可连通的节点，经 mihomo 从 cachefly 下载 512KB 分段测量下载速率（KB/s）
-    print("\n[测速] 开始下载速度测速 ...", flush=True)
-    speed_summary = speedtest.measure_speed(unique, download, log=lambda msg, **kw: print(msg, flush=True))
-    # 剔除内部字段（_yaml_proxy / _delay_err / _speed_err），保留 delay 与 speed（不可测为 null）
+    # 延迟测速分两路：
+    #   - xhttp/kcp/xdrive 传输、以及 singbox 中 xray 可承载的节点 -> xray 内核
+    #   - 其余（含 hysteria2/tuic/wireguard/ssr 等 xray 不支持的协议） -> mihomo 内核
+    # 两个 measure 直接写回同一 rec 对象的 delay 字段。
+    print("\n[测速] 开始延迟测速（mihomo + xray 双内核）...", flush=True)
+    xray_idx = {i for i, r in enumerate(unique) if xray.needs_xray(r) and xray.xray_supported(r)}
+    xray_rows = [unique[i] for i in sorted(xray_idx)]
+    mihomo_rows = [r for i, r in enumerate(unique) if i not in xray_idx]
+    print(f"  [分工] xray {len(xray_rows)} 个 / mihomo {len(mihomo_rows)} 个", flush=True)
+    latency_summary = latency.measure(mihomo_rows, download, log=lambda msg, **kw: print(msg, flush=True))
+    xray_summary = {"engine": "xray", "total": 0, "tested": 0, "ok": 0, "skipped": 0}
+    if xray_rows:
+        xray_summary = xray.measure(xray_rows, download, log=lambda msg, **kw: print(msg, flush=True))
+    # 汇总两路延迟（stats 中单列 xray_latency，latency 仅统计 mihomo 部分）
+    total_lat = latency_summary.get("total", 0) + xray_summary.get("total", 0)
+    ok_lat = latency_summary.get("ok", 0) + xray_summary.get("ok", 0)
+    latency_combined = dict(latency_summary)
+    latency_combined["total"] = total_lat
+    latency_combined["ok"] = ok_lat
+    latency_combined["engines"] = {"mihomo": latency_summary, "xray": xray_summary}
+    # 下载速度测速：按需启用。当前先注释掉，仅保留延迟可连通判断。
+    # speed_summary = speedtest.measure_speed(unique, download, log=lambda msg, **kw: print(msg, flush=True))
+    speed_summary = {"status": "已注释（本轮不测速）", "total": 0, "tested": 0, "ok": 0}
+    # 剔除内部字段（_yaml_proxy / _singbox / _xray / _delay_err / _xray_err 等），保留 delay
     public_rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in unique]
 
     tz = timezone(timedelta(hours=8))
@@ -1235,18 +1393,18 @@ def main():
         "regions": regions.most_common(),
         "networks": {str(k): v for k, v in networks.items()},
         "tls": {str(k): v for k, v in tlsmap.items()},
-        "latency": latency_summary,
+        "latency": latency_combined,
         "speedtest": speed_summary,
     }
 
     # 输出 JSON（保留 link、delay、speed，供导入/测速结果使用）
     with open(os.path.join(OUT_DIR, "nodes.json"), "w", encoding="utf-8") as f:
         json.dump(public_rows, f, ensure_ascii=False, indent=1)
-    # 输出订阅文本（去重后的节点链接，可直接导入客户端）
-    # 仅写出来源为 Clash YAML 等没有 URI 链接的记录不输出，避免在订阅文件里产生空行
+    # 输出订阅文本：仅保留延迟可连通的节点链接（延迟测速成功且可导入）
+    # 无 URI 链接的记录（Clash YAML 来源）无法写入订阅文本，同样跳过。
     with open(os.path.join(OUT_DIR, "nodes.txt"), "w", encoding="utf-8") as f:
         for r in public_rows:
-            if r.get("link"):
+            if r.get("link") and isinstance(r.get("delay"), (int, float)):
                 f.write(r["link"] + "\n")
     # 输出 CSV
     with open(os.path.join(OUT_DIR, "nodes.csv"), "w", encoding="utf-8-sig", newline="") as f:
@@ -1271,16 +1429,10 @@ def main():
     print(f"抓取 {len(all_rows)} 条 → 去重 {len(unique)} 条")
     print(f"协议: {stats['protocols']}")
     print(f"地区 TOP5: {stats['regions'][:5]}")
-    if latency_summary.get("error"):
-        print(f"延迟测速: 未完成（{latency_summary['error']}）")
-    else:
-        print(f"延迟测速: 可连通 {latency_summary.get('ok', 0)}/{latency_summary.get('tested', 0)}"
-              f"（{latency_summary.get('ok_rate', 0)}%），中位 {latency_summary.get('median_ms')}ms")
-    if speed_summary.get("error"):
-        print(f"速度测速: 未完成（{speed_summary['error']}）")
-    else:
-        print(f"速度测速: 成功 {speed_summary.get('ok', 0)}/{speed_summary.get('tested', 0)}"
-              f"（{speed_summary.get('ok_rate', 0)}%），中位 {speed_summary.get('median_kbps')} KB/s")
+    print(f"延迟测速: 可连通 {ok_lat}/{total_lat}（mihomo {latency_summary.get('ok', 0)}"
+          f"+ xray {xray_summary.get('ok', 0)}）")
+    print(f"下载测速: 已注释（本轮不执行）")
+    print(f"nodes.txt 可连通节点: {sum(1 for r in public_rows if r.get('link') and isinstance(r.get('delay'), (int, float)))}")
     print(f"输出目录: {OUT_DIR}")
 
 

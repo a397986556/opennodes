@@ -1,6 +1,6 @@
 # 代理节点聚合器
 
-定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计、真实测速（延迟 + 下载速度），并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖（测速使用 mihomo 内核，由脚本自动下载）。
+定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计、真实延迟测速，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖（延迟测速使用 mihomo + xray 双内核，由脚本自动下载；下载速度测速当前已注释停用）。
 
 ## 工作原理
 
@@ -11,28 +11,31 @@ sources.json 配置的多个源
 逐个下载（每次运行全部重新抓取，不读任何订阅缓存；GitHub 文件经 gh-proxy.com 代理；失败自动切 mirror / curl 回退）
         │
         ▼
-格式自动识别（明文 / base64 / clash YAML / JSON）→ 协议解析
+格式自动识别（明文 / base64 / clash YAML / JSON / sing-box JSON）→ 协议解析
 vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
+/ hysteria(v1) / socks / socks5 / tuic / wireguard（sing-box）
         │
         ▼
 全局去重（协议+地址+端口）
         │
         ▼
-延迟测速：mihomo 内核并发访问 https://www.google.com/generate_204（超时 3000ms）
+延迟测速（双内核分流）：
+  · xhttp / kcp / xdrive 传输，及 sing-box 中 vmess/vless/ss/trojan → Xray 内核
+  · 其余协议（含 hysteria2/tuic/wireguard/ssr 等）→ mihomo 内核
+  并发访问 https://www.google.com/generate_204（超时 3000ms）
         │
         ▼
-下载速度测速：仅对可连通节点，经 mihomo 从 https://cachefly.cachefly.net/50mb.test
-下载 512KB 分段，计算下载速率（KB/s）
+下载速度测速：已注释停用（本轮不执行）
         │
         ▼
-统计 → 输出
+统计 → 输出（nodes.txt 仅含延迟可连通节点；其余产物保留全量）
 ```
 
 ## 输出文件（output/）
 
 | 文件 | 说明 |
 |---|---|
-| `nodes.txt` | 去重后的节点链接，可直接导入 v2rayNG / NekoBox 等客户端（仅写出有 URI 链接的记录，Clash YAML 中无链接的代理不写入，避免出现空行） |
+| `nodes.txt` | **仅含延迟测速可连通的节点链接**（`delay` 非空），可直接导入 v2rayNG / NekoBox 等客户端；无 URI 链接的记录（Clash YAML / sing-box 来源）不写入，避免出现空行 |
 | `nodes.json` | 完整结构化数据（含来源、地区、传输、安全层、`delay`、`speed` 等字段） |
 | `nodes.csv` | 表格版（含“延迟(ms)”“速度(KB/s)”列），Excel 可直接打开 |
 | `stats.json` | 每次抓取的统计、数据源健康状态与 `latency`、`speedtest` 测速汇总 |
@@ -45,16 +48,19 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 
 ### 延迟字段（delay）
 
-- 含义：经 mihomo(Clash.Meta) 内核访问 `https://www.google.com/generate_204` 的实测延迟，单位毫秒（整数）。
+- 含义：经 mihomo(Clash.Meta) 或 Xray 内核访问 `https://www.google.com/generate_204` 的实测延迟，单位毫秒（整数）。xhttp/kcp/xdrive 传输及 sing-box 中 xray 可承载的节点由 Xray 内核测速，其余由 mihomo 内核测速。
 - `nodes.json`：`delay` 为整数毫秒；无法连通（超时/握手失败）或无法转换为测速配置的节点为 `null`。
 - `nodes.csv`：“延迟(ms)”列，超时/不可测为空白。
-- `stats.json` 的 `latency` 汇总字段：`url`、`timeout_ms`、`concurrency`、`total`、`tested`（成功转换为测速配置的数量）、`ok`（可连通数量）、`failed`、`skipped`（无法转换/缺少必要信息，如不支持的 vless 后量子加密、非法密码、无主机信息的遗留链接）、`ok_rate`（%）、`min_ms`、`median_ms`、`avg_ms`、`p90_ms`、`max_ms`；下载或启动 mihomo 失败时含 `error` 字段，`delay` 全为 `null`。
-- 测速由 `latency.py` 完成：把所有节点一次性写入 mihomo 的 `proxies` 配置，启动本地内核（随机控制端口，仅监听 127.0.0.1），通过 REST API `/proxies/{name}/delay` 并发（256）测速；配置校验（`mihomo -t`）若报个别 proxy 非法，会自动按索引剔除后重试。
-- Clash YAML 源的节点会把原始 YAML 映射保存在内部字段 `_yaml_proxy` 中供测速转换，写出 `nodes.json` 前剔除所有下划线开头的内部字段。
+- `stats.json` 的 `latency` 汇总字段：`url`、`timeout_ms`、`total`（两路合计）、`ok`（两路合计可连通）、`engines.mihomo` / `engines.xray`（各自独立的 `total`/`tested`/`ok`/`skipped`/`median_ms` 等）；mihomo 部分另含 `concurrency`、`failed`、`ok_rate`、`min_ms`、`avg_ms`、`p90_ms`、`max_ms`。内核准备失败时对应引擎含 `error` 字段。
+- mihomo 部分由 `latency.py` 完成：把所有节点一次性写入 mihomo 的 `proxies` 配置，启动本地内核（随机控制端口，仅监听 127.0.0.1），通过 REST API `/proxies/{name}/delay` 并发（256）测速；配置校验（`mihomo -t`）若报个别 proxy 非法，会自动按索引剔除后重试。
+- Xray 部分由 `xray.py` 完成：把节点转成 Xray outbound（支持 xhttp/kcp/xdrive 传输及 sing-box 的 vmess/vless/ss/trojan），为每个节点分配一个本地 socks5 入站端口并按 routing 绑定到对应出站，用本地 socks5 客户端并发访问 `generate_204` 测延迟。Xray 内核固定 v25.10.15（同时支持 xhttp 与 `allowInsecure`），经 gh-proxy.com 下载并缓存到 `.xray/`。
+- Clash YAML 源的节点会把原始映射存于 `_yaml_proxy`，sing-box 源存于 `_singbox`（xray 可承载）或转成 `_yaml_proxy`（hysteria2/tuic/wireguard 交 mihomo）；写出 `nodes.json` 前剔除所有下划线开头的内部字段。
 
 ### 下载速度字段（speed）
 
-- 含义：仅对延迟可连通（`delay` 非空）的节点，经 mihomo 内核从 `https://cachefly.cachefly.net/50mb.test` 下载 512KB 分段（HTTP Range `0-524287`）测得的下载速率，单位 KB/s（整数）。
+> **当前状态：下载速度测速已在 `fetch.py` 主流程中注释停用**（`speedtest.py` 代码保留，可随时恢复）。`stats.json` 的 `speedtest` 段记为 `{"status":"已注释（本轮不测速）", ...}`，所有节点 `speed` 为 `null`。
+
+- 含义（恢复后）：仅对延迟可连通（`delay` 非空）的节点，经 mihomo 内核从 `https://cachefly.cachefly.net/50mb.test` 下载 512KB 分段（HTTP Range `0-524287`）测得的下载速率，单位 KB/s（整数）。
 - 口径：`下载字节数 / (总耗时 - 首字节时间)`，排除建连、TLS 握手与首字节等待；curl `-r` 限定 512KB、`--max-filesize 4MB` 防止服务端忽略 Range 时下载整个大文件。
 - 成功条件：HTTP 200/206 且收到了数据；若 10 秒内未下完 512KB（curl `--max-time 10` 超时），只要有至少 0.5 秒的稳定传输，就按已传输字节计算速度（记为“部分下载”，仍算成功）；连接失败/无数据/非 200/206 则为 `null`。
 - `nodes.json`：`speed` 为整数 KB/s；未进入速度测速（延迟未通过）或测速失败为 `null`。
@@ -70,17 +76,19 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 python fetch.py
 ```
 
-产物写入 `output/` 目录。测速需要 mihomo 内核，脚本会自动经 `gh-proxy.com` 下载对应平台的官方发布（Linux/macOS `.gz`、Windows `.zip`）到 `.mihomo/` 并缓存；也可以指定本地已有内核跳过下载：
+产物写入 `output/` 目录。延迟测速需要 mihomo 与 xray 两个内核，脚本会自动经 `gh-proxy.com` 下载对应平台的官方发布并缓存（mihomo → `.mihomo/`、xray → `.xray/`）；也可以指定本地已有内核跳过下载：
 
 ```bash
-# Windows 示例：使用本机 v2rayN 自带的 mihomo
+# Windows 示例：使用本机 v2rayN 自带的内核
 set MIHOMO_BIN=D:\path\to\mihomo.exe
+set XRAY_BIN=D:\path\to\xray.exe
 python fetch.py
 ```
 
 可调整的环境变量：
-- `MIHOMO_BIN`：指定现成的 mihomo 可执行文件（最高优先级）；
-- `MIHOMO_VERSION`：指定版本（默认查询最新 release，workflow 中固定为 `1.19.35` 以命中缓存）；
+- `MIHOMO_BIN` / `XRAY_BIN`：指定现成的可执行文件（最高优先级）；
+- `MIHOMO_VERSION`：mihomo 版本（默认查询最新 release，workflow 中固定为 `1.19.35`）；
+- `XRAY_VERSION`：xray 版本（默认 `25.10.15`，兼顾 xhttp/kcp 支持与 `allowInsecure`；v26+ 移除了 `allowInsecure`，不建议使用）；
 - `latency.py` 可单独运行抽样验证：`python latency.py [节点数上限]`（读取 `output/nodes.json` 的前 N 条并打印测速汇总）；
 - `speedtest.py` 可单独运行抽样验证：`python speedtest.py [节点数上限] [每节点字节数] [超时秒]`（优先取 `delay` 非空的节点测下载速度并打印汇总）。
 
@@ -149,10 +157,18 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 | `ermaozi` / `ermaozi01` | `subscribe/v2ray.txt` | `subscribe/clash.yml` | YAML 版含 v2ray 订阅未收录的节点 |
 | `peasoft` / `chengaopan` | `list.txt` | `list.meta.yml` | README 列出的 Clash Meta 订阅 |
 | `awesome-vpn` | `all` | `clash.yaml` | README 列出的 Clash 订阅 |
-| `Au1rxx` | `output/v2ray-base64.txt` | `output/clash.yaml`、`output/all-verified/v2ray-base64-0001..0011.txt` | 主订阅是全量已验证库的 top 子集；11 个分片合计 4,338 个唯一节点（较当前全网多 1,196 个）。`singbox.json` 本项目解析器不支持，不接入 |
+| `Au1rxx` | `output/v2ray-base64.txt` | `output/clash.yaml`、`output/all-verified/v2ray-base64-0001..0011.txt`、`output/singbox.json` | 主订阅是全量已验证库的 top 子集；11 个分片合计 4,338 个唯一节点。`singbox.json` 经 `xray.py` 的 sing-box 解析器接入（1988 个 outbound + 15 个 wireguard endpoint），其中 vmess/vless/ss/trojan 走 xray 内核测速，hysteria2/tuic/wireguard 转 mihomo dict 测速 |
 | `Leon406` | `sub/share/hysteria2` | `sub/share/vless`、`sub/share/a11` | README 项目生成内容列出的三份订阅，当前原配置只取 hysteria2 5 个节点 |
 
-未纳入的候选：纯子集或同一批节点的不同格式（如 `ZYFXS` 的 `18C`、`xituimao` 的 `clash_all.yaml`、`v2raynnodes` 的 `nodes/*` 旧静态文件、`0xRadikal` / `ishalumi` / `DaBao-Lee` / `snakem982` 等的其它格式文件）、非节点文件（`ripaojiedian` 的 `dy.json` 等），以及解析器不支持的协议（Hysteria v1、socks:// 等仅存在于 YAML，会进入 `nodes.json`/测速但不写入 `nodes.txt`）。
+未纳入的候选：纯子集或同一批节点的不同格式（如 `ZYFXS` 的 `18C`、`xituimao` 的 `clash_all.yaml`、`v2raynnodes` 的 `nodes/*` 旧静态文件、`0xRadikal` / `ishalumi` / `DaBao-Lee` / `snakem982` 等的其它格式文件）、非节点文件（`ripaojiedian` 的 `dy.json` 等）。
+
+### 非常规协议与换核心解析
+
+此前解析器不识别的协议现已支持：`hysteria://`(v1)、`socks://`/`socks5://`、`tuic://`、`wireguard://`，以及 sing-box JSON 配置（`outbounds`/`endpoints`）。测速按内核能力分流：
+
+- **Xray 内核**（v25.10.15）：xhttp / kcp / xdrive 传输（mihomo 对这些传输可连通率极低，如 xhttp 仅约 2%），以及 sing-box 的 vmess/vless/shadowsocks/trojan。
+- **mihomo 内核**：hysteria(v1) / hysteria2 / tuic / wireguard / ssr 等 Xray 原生不支持的协议（sing-box 的这三类会转成 mihomo proxy dict）。Xray 原生仅支持 vmess/vless/trojan/shadowsocks/socks/http，已由本地内核实测确认。
+- 无 URI 链接的来源（Clash YAML / sing-box）只进入 `nodes.json` / `nodes.csv` / 报告，**不写入 `nodes.txt`**（订阅文本仅收可导入的 URI）。
 
 `Re0XIAOPA` 原 `url` 固定在 2026-12-14 的 gh-pages 提交（299 节点），现改为持续更新的 `gh-pages/api/nodes.json`（302 节点，较旧快照多 78 个新节点）；`main/public/api/nodes.json` 反而停留在 2026-09-11，未采用。
 
@@ -183,9 +199,9 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - **定时**：每天 UTC 02:00 / 08:00 / 14:00 / 20:00（北京时间 10 / 16 / 22 / 04 点）自动运行
 - **手动**：在仓库 Actions 页面点击 "Run workflow" 即可立即触发
 - **路径触发**：`fetch.py`、`latency.py`、`speedtest.py`、`sources.json`、workflow 自身变更推送时触发
-- **mihomo 缓存**：通过 `actions/cache` 缓存 `.mihomo/`，首次运行经 gh-proxy.com 下载约 22MB 的 mihomo v1.19.35 Linux 内核（curl 断点续传 + 重试），后续命中缓存直接复用；该缓存仅包含测速内核，订阅内容每次运行全部重新抓取
-- **超时**：job `timeout-minutes: 60`（抓取 + 首次下载内核 + 全量延迟测速 + 可连通节点的下载速度测速）
-- 每次运行自动提交 `output/` 下的结果到仓库（含测速延迟/下载速度与 `stats.json` 的 `latency`、`speedtest` 汇总）
+- **测速内核缓存**：通过 `actions/cache` 缓存 `.mihomo/`（约 22MB，v1.19.35）与 `.xray/`（约 20MB，v25.10.15），首次运行经 gh-proxy.com 下载，后续命中缓存直接复用；缓存仅含内核，订阅内容每次运行全部重新抓取
+- **超时**：job `timeout-minutes: 60`（抓取 + 首次下载内核 + 双内核全量延迟测速；下载速度测速已停用）
+- 每次运行自动提交 `output/` 下的结果到仓库（`nodes.txt` 仅含可连通节点，其余产物全量；`stats.json` 的 `latency` 含 `engines.mihomo` / `engines.xray` 分内核汇总）
 
 如需修改频率，编辑 workflow 中的 `cron` 表达式。
 
