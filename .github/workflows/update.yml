@@ -10,6 +10,7 @@ on:
     paths:
       - 'fetch.py'
       - 'latency.py'
+      - 'speedtest.py'
       - 'sources.json'
       - '.github/workflows/update.yml'
 
@@ -23,7 +24,7 @@ concurrency:
 jobs:
   aggregate:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
@@ -51,7 +52,7 @@ jobs:
           python - <<'PY' >> $GITHUB_STEP_SUMMARY
           import json
           s = json.load(open('output/stats.json', encoding='utf-8'))
-          slim = {k: s.get(k) for k in ('generated_at', 'total', 'unique', 'protocols', 'latency')}
+          slim = {k: s.get(k) for k in ('generated_at', 'total', 'unique', 'protocols', 'latency', 'speedtest')}
           print(json.dumps(slim, ensure_ascii=False, indent=2))
           PY
           echo '```' >> $GITHUB_STEP_SUMMARY

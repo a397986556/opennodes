@@ -31,6 +31,7 @@ from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse, parse_qs, unquote, urljoin, quote, urlencode
 
 import latency
+import speedtest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES_FILE = os.path.join(HERE, "sources.json")
@@ -815,7 +816,7 @@ def build_report(rows, stats, generated_at):
         return json.dumps(obj, ensure_ascii=False)
 
     slim = [
-        {k: r.get(k) for k in ("protocol", "region", "remark", "address", "port", "network", "tls", "source", "delay")}
+        {k: r.get(k) for k in ("protocol", "region", "remark", "address", "port", "network", "tls", "source", "delay", "speed")}
         for r in rows
     ]
     lat = stats.get("latency") or {}
@@ -831,6 +832,22 @@ def build_report(rows, stats, generated_at):
                     f"平均 {lat.get('avg_ms', '-')}ms{med_txt}，P90 {lat.get('p90_ms', '-')}ms")
     else:
         lat_info = "延迟测速：无可用测试节点"
+    spd = stats.get("speedtest") or {}
+    spd_ok = spd.get("ok", 0)
+    spd_tested = spd.get("tested", 0)
+    if spd.get("error"):
+        spd_info = f"下载速度测速未完成：{spd['error']}"
+    elif spd_tested:
+        med = spd.get("median_kbps")
+        med_txt = f"，中位 {med} KB/s" if med is not None else ""
+        spd_info = (f"下载速度测速：经 mihomo 从 {spd.get('url', '')} 下载 {int(spd.get('range_bytes', 0)) // 1024}KB 分段"
+                    f"（超时 {spd.get('timeout_s', 0)}s），成功 {spd_ok}/{spd_tested}（{spd.get('ok_rate', 0)}%），"
+                    f"平均 {spd.get('avg_kbps', '-')} KB/s{med_txt}，P90 {spd.get('p90_kbps', '-')} KB/s")
+    elif not lat_ok:
+        spd_info = "下载速度测速：无可连通节点"
+    else:
+        spd_info = "下载速度测速：未执行"
+    info_line = lat_info + "<br>" + spd_info
     src_rows = "".join(
         f"<tr><td>{s['name']}</td><td>{s.get('format','raw')}</td>"
         f"<td>{s['status']}</td><td>{s.get('count',0)}</td>"
@@ -849,7 +866,8 @@ def build_report(rows, stats, generated_at):
     html = html.replace("__SRCNUM__", str(len(stats["sources"])))
     html = html.replace("__REGIONNUM__", str(len(stats["regions"])))
     html = html.replace("__LATOK__", str(lat_ok))
-    html = html.replace("__LATINFO__", lat_info)
+    html = html.replace("__SPEEDOK__", str(spd_ok))
+    html = html.replace("__LATINFO__", info_line)
     html = html.replace("__DATA__", js(slim))
     html = html.replace("__PROTO__", js(stats["protocols"]))
     html = html.replace("__REGIONS__", js(stats["regions"][:10]))
@@ -874,7 +892,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .wrap{max-width:1200px;margin:0 auto}
   h1{font-size:26px;margin-bottom:6px}
   .sub{color:var(--sub);font-size:13px;margin-bottom:26px}
-  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+  .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:24px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
   .card .num{font-size:30px;font-weight:700;color:var(--accent)}
   .card .lbl{color:var(--sub);font-size:12px;margin-top:6px}
@@ -907,6 +925,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="card"><div class="num" id="c3">__SRCNUM__</div><div class="lbl">数据源数量</div></div>
     <div class="card"><div class="num" id="c4">__REGIONNUM__</div><div class="lbl">覆盖国家/地区</div></div>
     <div class="card"><div class="num" id="c5">__LATOK__</div><div class="lbl">可连通节点（延迟实测）</div></div>
+    <div class="card"><div class="num" id="c6">__SPEEDOK__</div><div class="lbl">速度实测成功（下载测速）</div></div>
   </div>
 
   <div class="grid">
@@ -932,10 +951,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span id="cnt" class="note"></span>
       </div>
       <div class="scroll">
-        <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>延迟(ms)</th><th>来源</th></tr></thead>
+        <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>延迟(ms)</th><th>速度(KB/s)</th><th>来源</th></tr></thead>
         <tbody id="tbody"></tbody></table>
       </div>
-      <div class="note">默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo 访问 https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速。完整数据见 nodes.csv / nodes.json。</div>
+      <div class="note">默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo 访问 https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速；速度为经 mihomo 从 https://cachefly.cachefly.net/50mb.test 下载 512KB 分段的实测下载速率（KB/s），“—”表示未测或失败。完整数据见 nodes.csv / nodes.json。</div>
     </div>
     <div class="panel">
       <h2>地区分布（全部）</h2>
@@ -962,7 +981,7 @@ function render(limit=300){
   const q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fr=document.getElementById('fr').value;
   const list=DATA.filter(r=>(!q||[r.address,r.port,r.remark,r.network,r.source].join(' ').toLowerCase().includes(q))&&(!fp||r.protocol===fp)&&(!fr||r.region===fr));
   document.getElementById('cnt').textContent=`匹配 ${list.length}，显示 ${Math.min(limit,list.length)}`;
-  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.delay==null?'—':r.delay}</td><td>${r.source}</td></tr>`).join('');
+  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.delay==null?'—':r.delay}</td><td>${r.speed==null?'—':r.speed}</td><td>${r.source}</td></tr>`).join('');
 }
 ['q','fp','fr'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>render()));
 render();
@@ -1078,7 +1097,10 @@ def main():
     # 延迟测速：经 mihomo 内核访问 https://www.google.com/generate_204（毫秒）
     print("\n[测速] 开始延迟测速 ...", flush=True)
     latency_summary = latency.measure(unique, download, log=lambda msg, **kw: print(msg, flush=True))
-    # 剔除内部字段（_yaml_proxy / _delay_err），保留 delay（超时或不可测为 null）
+    # 下载速度测速：仅对延迟可连通的节点，经 mihomo 从 cachefly 下载 512KB 分段测量下载速率（KB/s）
+    print("\n[测速] 开始下载速度测速 ...", flush=True)
+    speed_summary = speedtest.measure_speed(unique, download, log=lambda msg, **kw: print(msg, flush=True))
+    # 剔除内部字段（_yaml_proxy / _delay_err / _speed_err），保留 delay 与 speed（不可测为 null）
     public_rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in unique]
 
     tz = timezone(timedelta(hours=8))
@@ -1094,9 +1116,10 @@ def main():
         "networks": {str(k): v for k, v in networks.items()},
         "tls": {str(k): v for k, v in tlsmap.items()},
         "latency": latency_summary,
+        "speedtest": speed_summary,
     }
 
-    # 输出 JSON（保留 link 与 delay，供导入/测速结果使用）
+    # 输出 JSON（保留 link、delay、speed，供导入/测速结果使用）
     with open(os.path.join(OUT_DIR, "nodes.json"), "w", encoding="utf-8") as f:
         json.dump(public_rows, f, ensure_ascii=False, indent=1)
     # 输出订阅文本（去重后的节点链接，可直接导入客户端）
@@ -1106,10 +1129,11 @@ def main():
     # 输出 CSV
     with open(os.path.join(OUT_DIR, "nodes.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["协议", "地区", "备注", "地址", "端口", "传输", "安全层", "延迟(ms)", "来源", "链接"])
+        w.writerow(["协议", "地区", "备注", "地址", "端口", "传输", "安全层", "延迟(ms)", "速度(KB/s)", "来源", "链接"])
         for r in public_rows:
             w.writerow([r["protocol"], r["region"], r["remark"], r["address"], r["port"],
                         r["network"], r["tls"], r.get("delay") if r.get("delay") is not None else "",
+                        r.get("speed") if r.get("speed") is not None else "",
                         r["source"], r["link"]])
     # 统计
     with open(os.path.join(OUT_DIR, "stats.json"), "w", encoding="utf-8") as f:
@@ -1127,6 +1151,11 @@ def main():
     else:
         print(f"延迟测速: 可连通 {latency_summary.get('ok', 0)}/{latency_summary.get('tested', 0)}"
               f"（{latency_summary.get('ok_rate', 0)}%），中位 {latency_summary.get('median_ms')}ms")
+    if speed_summary.get("error"):
+        print(f"速度测速: 未完成（{speed_summary['error']}）")
+    else:
+        print(f"速度测速: 成功 {speed_summary.get('ok', 0)}/{speed_summary.get('tested', 0)}"
+              f"（{speed_summary.get('ok_rate', 0)}%），中位 {speed_summary.get('median_kbps')} KB/s")
     print(f"输出目录: {OUT_DIR}")
 
 
