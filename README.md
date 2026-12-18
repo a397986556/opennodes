@@ -36,7 +36,12 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 | `nodes.json` | 完整结构化数据（含来源、地区、传输、安全层、`delay`、`speed` 等字段） |
 | `nodes.csv` | 表格版（含“延迟(ms)”“速度(KB/s)”列），Excel 可直接打开 |
 | `stats.json` | 每次抓取的统计、数据源健康状态与 `latency`、`speedtest` 测速汇总 |
+| `sources_summary.md` | 订阅源汇总表：每个订阅的名称、状态、格式、节点数、本次实际使用的订阅源地址、备注/项目页（动态订阅附发现页） |
 | `report.html` | 可视化报告：协议/地区/传输/TLS 图表 + 含延迟与速度列的可搜索筛选节点表 |
+
+### 解析容错（vmess 尾部粘连修复）
+
+部分公开订阅会把下一行的协议前缀粘在 vmess base64 末尾（如 `...In0=vless`、`...In0=ss`），这类链接在 v2rayN 等客户端导入时会因 Base64 解码失败被静默跳过。`fetch.py` 的 `_b64json_clean()` 会对解码失败的 vmess 链接从尾部逐字符回退重试，并用 `json.JSONDecoder.raw_decode()` 只取其中第一个完整 JSON 对象，再重新编码为标准 Base64 作为该节点的 `link` 输出（`nodes.txt` / `nodes.json` / `nodes.csv` 均为修复后的链接；本就规范的链接不做改动）。
 
 ### 延迟字段（delay）
 

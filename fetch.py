@@ -426,19 +426,51 @@ def maybe_base64_decode(text):
 
 # ---------------- 解析 ----------------
 
-def b64json(s):
-    """vmess 的 base64 JSON 解码，带尾部粘连容错。返回 dict 或 None。"""
-    s = s.strip().replace("-", "+").replace("_", "/")
-    for cut in range(0, 10):
+def _b64json_clean(s):
+    """解码 vmess 的 base64 JSON，并修复尾部的行粘连（如 `...In0=vless`、`...In0=ss`）。
+
+    部分公开订阅把下一行的协议名粘在 vmess base64 末尾：多出来的字符会破坏
+    base64 的 4 字符分组或 padding，导致严格解码失败（v2rayN 等客户端会直接
+    跳过该节点）。这里从尾部逐字符回退尝试解码，再只取其中第一个完整 JSON
+    对象，并把该对象重新编码为规范 base64，用于修正输出链接。
+
+    返回 (obj, clean_b64)；无法解析时返回 (None, None)。
+    """
+    s = (s or "").strip().replace("-", "+").replace("_", "/").replace(" ", "")
+    if not s:
+        return None, None
+    max_cut = min(len(s) - 1, 24)
+    for cut in range(0, max_cut + 1):
         cand = s[: len(s) - cut] if cut else s
+        cand = cand.rstrip("=")
+        if not cand:
+            continue
+        pad = "=" * (-len(cand) % 4)
+        raw = None
         try:
-            pad = "=" * (-len(cand) % 4)
-            obj = json.loads(base64.b64decode(cand + pad).decode("utf-8", "replace"))
-            if isinstance(obj, dict):
-                return obj
+            raw = base64.b64decode(cand + pad, validate=True)
+        except Exception:
+            try:
+                raw = base64.b64decode(cand + pad)
+            except Exception:
+                raw = None
+        if not raw:
+            continue
+        try:
+            text = raw.decode("utf-8").lstrip()
+            obj, end = json.JSONDecoder().raw_decode(text)
         except Exception:
             continue
-    return None
+        if not isinstance(obj, dict):
+            continue
+        clean = base64.b64encode(text[:end].encode("utf-8")).decode("ascii")
+        return obj, clean
+    return None, None
+
+
+def b64json(s):
+    """vmess 的 base64 JSON 解码，带尾部粘连容错。返回 dict 或 None。"""
+    return _b64json_clean(s)[0]
 
 
 FLAG_MAP = {
@@ -481,9 +513,14 @@ def parse_line(line, source_name):
     }
     try:
         if line.startswith("vmess://"):
-            obj = b64json(line[len("vmess://"):])
+            body = line[len("vmess://"):]
+            obj, clean_b64 = _b64json_clean(body)
             if not obj:
                 return None
+            # 尾部粘连修复后重新生成规范 base64 链接（客户端可正常导入）
+            if clean_b64 and clean_b64 != body.strip():
+                line = "vmess://" + clean_b64
+                rec["link"] = line
             rec["protocol"] = "vmess"
             rec["remark"]  = str(obj.get("ps", ""))
             rec["address"] = str(obj.get("add", ""))
@@ -818,20 +855,18 @@ def extract_all(text, source, fmt="auto"):
         for link in extract_links(text):
             rec = parse_line(link, source)
             if rec:
-                rec["link"] = link
+                # parse_line 返回的 link 已包含 vmess 尾部粘连修复，不能再用原始 link 覆盖
                 records.append(rec)
     elif fmt == "json":
         records = parse_json_nodes(text, source)
         for link in extract_links(text):
             rec = parse_line(link, source)
             if rec:
-                rec["link"] = link
                 records.append(rec)
     else:
         for link in extract_links(text):
             rec = parse_line(link, source)
             if rec:
-                rec["link"] = link
                 records.append(rec)
     return records, fmt
 
@@ -840,6 +875,47 @@ NODE_RE = re.compile(r"(?:vmess|vless|trojan|ss|ssr|hysteria2|hy2|anytls)://|htt
 
 
 # ---------------- 报告 ----------------
+
+def build_sources_summary(sources_cfg, stats, generated_at):
+    """生成“订阅源汇总”Markdown：每个订阅的名称、状态、节点数、本次实际订阅源地址与备注。"""
+    cfg_by_name = {}
+    for src in sources_cfg or []:
+        cfg_by_name[src.get("name") or src.get("url", "unknown")] = src
+
+    def esc(v):
+        return str(v or "").replace("|", "\\|").replace("\r", " ").replace("\n", " ").strip()
+
+    st_list = stats.get("sources") or []
+    ok = sum(1 for s in st_list if s.get("status") == "成功")
+    lines = [
+        "# 订阅源汇总",
+        "",
+        f"- 生成时间：{generated_at}",
+        f"- 订阅数量：{len(st_list)}（成功 {ok} / 失败 {len(st_list) - ok}）",
+        "- 说明：每行对应一个订阅；“订阅源地址”为本次运行实际抓取使用的地址（动态订阅为解析后的实时链接，多个地址以 `<br>` 分隔）。",
+        "",
+        "| # | 订阅名称 | 状态 | 格式 | 节点数 | 订阅源地址 | 备注 / 项目页 |",
+        "|---:|---|---|---|---:|---|---|",
+    ]
+    for i, s in enumerate(st_list, 1):
+        name = s.get("name", "")
+        cfg = cfg_by_name.get(name, {})
+        used = s.get("used_url") or cfg.get("url", "")
+        used_md = "<br>".join(esc(u) for u in str(used).split("; ") if u.strip())
+        remark_parts = []
+        note = cfg.get("note", "")
+        if note:
+            remark_parts.append(esc(note))
+        if cfg.get("resolve_from"):
+            remark_parts.append("发现页：" + esc(cfg.get("resolve_from")))
+        if s.get("status") == "失败" and s.get("error"):
+            remark_parts.append("错误：" + esc(s.get("error")))
+        lines.append(
+            f"| {i} | {esc(name)} | {esc(s.get('status', ''))} | {esc(s.get('format', ''))} | "
+            f"{s.get('count', 0)} | {used_md} | {'<br>'.join(remark_parts)} |"
+        )
+    return "\n".join(lines) + "\n"
+
 
 def build_report(rows, stats, generated_at):
     """生成自包含 HTML 报告（数据内嵌，无外部数据请求；Chart.js 走 CDN）。"""
@@ -1172,6 +1248,9 @@ def main():
     # 报告
     with open(os.path.join(OUT_DIR, "report.html"), "w", encoding="utf-8") as f:
         f.write(build_report(public_rows, stats, generated_at))
+    # 订阅源汇总（每个订阅的订阅源地址一览）
+    with open(os.path.join(OUT_DIR, "sources_summary.md"), "w", encoding="utf-8") as f:
+        f.write(build_sources_summary(sources, stats, generated_at))
 
     print("\n=== 完成 ===")
     print(f"抓取 {len(all_rows)} 条 → 去重 {len(unique)} 条")
