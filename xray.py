@@ -116,6 +116,20 @@ def _clean(s):
     return "".join(c for c in str(s or "") if ord(c) >= 0x20 and not (0x7f <= ord(c) <= 0x9f))
 
 
+_UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+def _valid_uuid(v):
+    """校验标准 UUID；非法（如被畸形 URL 编码污染的超长串）会被 Xray 拒绝并拖垮整个配置。"""
+    return bool(v) and len(str(v)) <= 64 and bool(_UUID_RE.match(str(v).strip()))
+
+
+def _clean_field(v, maxlen=512):
+    """限制字段长度并剔除控制字符，防止单个畸形节点导致 Xray 启动失败。"""
+    s = _clean(v)
+    return s[:maxlen]
+
+
 # ---------------- 传输层 -> Xray streamSettings ----------------
 
 def _apply_tls(ob, sni, insecure=True, alpn=None, fp=None):
@@ -208,7 +222,7 @@ def outbound_from_uri(rec, name):
             server = str(obj.get("add") or "").strip()
             port = _to_port(obj.get("port"))
             uid = str(obj.get("id") or "").strip()
-            if not _valid_host(server) or not port or not uid:
+            if not _valid_host(server) or not port or not _valid_uuid(uid):
                 return None
             ob = {"tag": name, "protocol": "vmess", "settings": {"vnext": [{
                 "address": server, "port": port, "users": [{
@@ -230,7 +244,7 @@ def outbound_from_uri(rec, name):
             server = u.hostname or ""
             port = _to_port(u.port, 443)
             uid = unquote(u.username or "")
-            if not _valid_host(server) or not port or not uid:
+            if not _valid_host(server) or not port or not _valid_uuid(uid):
                 return None
             ob = {"tag": name, "protocol": "vless", "settings": {"vnext": [{
                 "address": server, "port": port, "users": [{
@@ -355,11 +369,11 @@ def outbound_from_uri(rec, name):
             server = u.hostname or ""; port = _to_port(u.port, 443)
             uid = unquote(u.username or "") or _q1(q, "uuid")
             pw = unquote(u.password or "") or _q1(q, "password")
-            if not _valid_host(server) or not port or not uid:
+            if not _valid_host(server) or not port or not _valid_uuid(uid):
                 return None
             svr = {"uuid": uid, "address": server, "port": port}
             if pw:
-                svr["password"] = pw
+                svr["password"] = _clean_field(pw)
             if _q1(q, "congestion_control"):
                 svr["congestion_control"] = _q1(q, "congestion_control")
             ob = {"tag": name, "protocol": "tuic", "settings": {"servers": [svr]}}
@@ -395,7 +409,7 @@ def outbound_from_singbox(raw, name):
     port = _to_port(raw.get("server_port"))
     try:
         if typ in ("vmess", "vless"):
-            if not _valid_host(server) or not port or not raw.get("uuid"):
+            if not _valid_host(server) or not port or not _valid_uuid(raw.get("uuid")):
                 return None
             users = [{"id": str(raw["uuid"])}]
             if typ == "vless":
@@ -439,11 +453,11 @@ def outbound_from_singbox(raw, name):
                     _apply_tls(ob, tls.get("server_name") or server, alpn=tls.get("alpn"))
                 return ob
             if typ == "tuic":
-                if not raw.get("uuid"):
+                if not _valid_uuid(raw.get("uuid")):
                     return None
                 svr = {"uuid": str(raw["uuid"]), "address": server, "port": port}
                 if raw.get("password"):
-                    svr["password"] = str(raw["password"])
+                    svr["password"] = _clean_field(raw["password"])
                 ob = {"tag": name, "protocol": "tuic", "settings": {"servers": [svr]}}
                 tls = raw.get("tls") or {}
                 if isinstance(tls, dict) and tls.get("enabled"):
@@ -697,12 +711,9 @@ def _probe_port(port, target_host, target_port, timeout_s):
 
 # ---------------- 测速引擎 ----------------
 
-def run_probe(binary, proxy_map, target_host, target_port, timeout_ms, concurrency, log=print):
-    """proxy_map: {index: outbound_dict}（outbound.tag 已设为 n{index}）。
-    返回 {index: (delay_ms|None, error)}。"""
-    if not proxy_map:
-        return {}
-    rundir = tempfile.mkdtemp(prefix="xray-run-")
+def _build_config(proxy_map, rundir):
+    """生成 xray 配置：每个节点一个本地 socks5 入站端口，routing 绑定到对应出站。
+    返回 (cfg, cfg_path, port_of)。"""
     port_of = {}
     used_ports = set()
     inbounds = []
@@ -727,24 +738,85 @@ def run_probe(binary, proxy_map, target_host, target_port, timeout_ms, concurren
     cfg_path = os.path.join(rundir, "config.json")
     with open(cfg_path, "w", encoding="utf-8") as f:
         json.dump(_clean_obj(cfg), f, ensure_ascii=False)
-    log_file = open(os.path.join(rundir, "xray.log"), "wb")
-    proc = subprocess.Popen([binary, "-c", cfg_path], stdout=log_file,
-                            stderr=subprocess.STDOUT, cwd=rundir)
+    return cfg, cfg_path, port_of
+
+
+def run_probe(binary, proxy_map, target_host, target_port, timeout_ms, concurrency, log=print):
+    """proxy_map: {index: outbound_dict}（outbound.tag 已设为 n{index}）。
+    返回 {index: (delay_ms|None, error)}。"""
+    if not proxy_map:
+        return {}
+    rundir = tempfile.mkdtemp(prefix="xray-run-")
+    active = dict(proxy_map)  # 可能被逐个剔除坏节点
+    dropped = {}
+    log_path = os.path.join(rundir, "xray.log")
+    proc = None
+    log_file = None
+    port_of = {}
+    cfg_path = os.path.join(rundir, "config.json")
     results = {}
+    # 启动校验：若某个 outbound 非法导致内核退出，从日志提取 tag 剔除后重试。
+    for attempt in range(40):
+        _cfg, cfg_path, port_of = _build_config(active, rundir)
+        if log_file:
+            try: log_file.close()
+            except Exception: pass
+        log_file = open(log_path, "wb")
+        proc = subprocess.Popen([binary, "-c", cfg_path], stdout=log_file,
+                                stderr=subprocess.STDOUT, cwd=rundir)
+        # 等待最多 6 秒确认内核是否稳定运行（大配置加载稍慢）
+        stable = False
+        for _w in range(12):
+            time.sleep(0.5)
+            if proc.poll() is None:
+                stable = True
+                # 再观察一次，确保不是延迟退出
+                continue
+            else:
+                stable = False
+                break
+        if stable and proc.poll() is None:
+            break  # 启动成功
+        # 启动失败：解析坏 outbound tag
+        log_file.flush()
+        tail = open(log_path, "rb").read()[-4000:].decode("utf-8", "replace")
+        m = re.search(r"(?:outbound config with tag|build outbound handler[^\n]*?tag)\s+(n\d{5})", tail)
+        if not m:
+            m = re.search(r"\b(n\d{5})\b", tail)
+        tag = m.group(1) if m else None
+        if tag and tag in [ob["tag"] for ob in active.values()]:
+            bad_idx = next(i for i, ob in active.items() if ob["tag"] == tag)
+            dropped[bad_idx] = f"配置校验失败: {tag}"
+            del active[bad_idx]
+            log(f"  [xray] 剔除非法节点 {tag}（累计 {len(dropped)}）", flush=True)
+            try: proc.wait(timeout=3)
+            except Exception:
+                try: proc.kill()
+                except Exception: pass
+            continue
+        # 无法定位坏节点，整体失败
+        try:
+            proc.wait(timeout=3)
+        except Exception:
+            try: proc.kill()
+            except Exception: pass
+        raise RuntimeError(f"xray 未能启动: {tail.strip()[-400:]}")
+    else:
+        raise RuntimeError("xray 配置多次校验仍未通过")
+    if not active:
+        return {i: (None, "全部节点配置非法") for i in proxy_map}
     try:
-        time.sleep(1.2)
-        if proc.poll() is not None:
-            tail = open(os.path.join(rundir, "xray.log"), "rb").read()[-800:].decode("utf-8", "replace")
-            raise RuntimeError(f"xray 未能启动: {tail.strip()[-400:]}")
         timeout_s = timeout_ms / 1000.0 + 4
-        total = len(proxy_map)
+        total = len(active)
+        if dropped:
+            log(f"  [xray] 配置校验共剔除 {len(dropped)} 个非法节点，不参与测速", flush=True)
         log(f"  [xray] 开始测速 {total} 个节点（并发 {concurrency}，超时 {timeout_ms}ms）...", flush=True)
         t0 = time.time()
         done = 0
         last_report = 0
         with ThreadPoolExecutor(max_workers=concurrency) as ex:
             futs = {ex.submit(_probe_port, port_of[idx], target_host, target_port, timeout_s): idx
-                    for idx in proxy_map}
+                    for idx in active}
             for fut in as_completed(futs):
                 idx = futs[fut]
                 try:
@@ -756,6 +828,8 @@ def run_probe(binary, proxy_map, target_host, target_port, timeout_ms, concurren
                     last_report = done
                     ok_n = sum(1 for d, _ in results.values() if d is not None)
                     log(f"  [xray] 进度 {done}/{total}，可连通 {ok_n}，用时 {time.time()-t0:.1f}s", flush=True)
+        for idx, err in dropped.items():
+            results[idx] = (None, err)
         return results
     finally:
         try:
