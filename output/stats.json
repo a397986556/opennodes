@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-18 14:24:16 UTC+8",
-  "total": 52549,
-  "unique": 13747,
+  "generated_at": "2026-12-18 15:19:27 UTC+8",
+  "total": 52619,
+  "unique": 13797,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 6457,
+      "count": 6460,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 6457,
+      "count": 6460,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 11461,
+      "count": 11484,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -147,7 +147,7 @@
       "name": "Au1rxx",
       "format": "base64",
       "status": "成功",
-      "count": 1955,
+      "count": 1953,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/okX5ciiww-Z0Am6whEuo9-Ans227rcGS"
+      "used_url": "https://yfamilys.com/subscribe/6xTEklvTpS8HHmGwCMM50H7NzH9lnzN3"
     },
     {
       "name": "xrayfree",
@@ -320,11 +320,10 @@
     },
     {
       "name": "crashgfw-v2raya.net-d",
-      "format": "auto",
-      "status": "失败",
-      "count": 0,
-      "used_url": "",
-      "error": "发现页未匹配(步骤1): |浏览量:\n\n## [](https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html#1-%E7%A8%B3%E8%81%94%E4%BA%91 \"1. 稳联云\""
+      "format": "base64",
+      "status": "成功",
+      "count": 43,
+      "used_url": "https://ndxy.fn0821.xyz/nodes/386ffa5a4c068dd897169f2dd811f046"
     },
     {
       "name": "clash-meta d",
@@ -363,11 +362,11 @@
     }
   ],
   "protocols": {
-    "vless": 6516,
-    "vmess": 3985,
-    "ss": 2393,
-    "trojan": 441,
-    "hysteria2": 329,
+    "vless": 6517,
+    "vmess": 3991,
+    "ss": 2399,
+    "trojan": 448,
+    "hysteria2": 359,
     "anytls": 42,
     "https": 23,
     "ssr": 18
@@ -375,11 +374,11 @@
   "regions": [
     [
       "其他/未知",
-      6915
+      6968
     ],
     [
       "美国",
-      1927
+      1917
     ],
     [
       "法国",
@@ -387,11 +386,11 @@
     ],
     [
       "德国",
-      724
+      725
     ],
     [
       "荷兰",
-      354
+      358
     ],
     [
       "伊朗",
@@ -399,7 +398,7 @@
     ],
     [
       "英国",
-      237
+      239
     ],
     [
       "新加坡",
@@ -407,7 +406,7 @@
     ],
     [
       "加拿大",
-      191
+      190
     ],
     [
       "日本",
@@ -419,7 +418,7 @@
     ],
     [
       "土耳其",
-      144
+      145
     ],
     [
       "芬兰",
@@ -470,11 +469,11 @@
       30
     ],
     [
-      "乌克兰",
-      28
+      "阿联酋",
+      27
     ],
     [
-      "阿联酋",
+      "乌克兰",
       27
     ],
     [
@@ -482,12 +481,12 @@
       23
     ],
     [
-      "奥地利",
+      "巴西",
       21
     ],
     [
-      "巴西",
-      20
+      "奥地利",
+      21
     ],
     [
       "挪威",
@@ -607,18 +606,18 @@
     ]
   ],
   "networks": {
-    "ws": 4783,
-    "tcp": 4821,
+    "ws": 4788,
+    "tcp": 4829,
     "xhttp": 553,
     "http": 17,
     "httpupgrade": 92,
-    "raw": 94,
+    "raw": 91,
     "none": 10,
-    "grpc": 343,
+    "grpc": 344,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 2979,
+    "未标注": 3018,
     "tcp@soskeynets": 1,
     "tcp¬e=volt____network": 1,
     "hysteria2": 42,
@@ -627,12 +626,12 @@
     "ssr": 4
   },
   "tls": {
-    "tls": 5060,
-    "无/未标注": 4766,
+    "tls": 5063,
+    "无/未标注": 4809,
     "none": 1422,
     "auto": 1,
     "True": 1,
-    "reality": 2455,
+    "reality": 2459,
     "false": 1,
     "true": 41
   },
@@ -640,34 +639,34 @@
     "url": "https://www.google.com/generate_204",
     "timeout_ms": 3000,
     "concurrency": 256,
-    "total": 13747,
-    "tested": 13520,
-    "ok": 2802,
-    "failed": 10718,
+    "total": 13797,
+    "tested": 13570,
+    "ok": 2818,
+    "failed": 10752,
     "skipped": 227,
-    "ok_rate": 20.7,
-    "min_ms": 25,
-    "median_ms": 472,
-    "avg_ms": 516,
-    "p90_ms": 901,
-    "max_ms": 2976
+    "ok_rate": 20.8,
+    "min_ms": 24,
+    "median_ms": 322,
+    "avg_ms": 450,
+    "p90_ms": 982,
+    "max_ms": 2992
   },
   "speedtest": {
     "url": "https://cachefly.cachefly.net/50mb.test",
     "range_bytes": 524288,
     "timeout_s": 10,
     "concurrency": 32,
-    "total": 13747,
-    "eligible": 2802,
-    "tested": 2802,
-    "ok": 2621,
-    "failed": 181,
+    "total": 13797,
+    "eligible": 2818,
+    "tested": 2818,
+    "ok": 2629,
+    "failed": 189,
     "skipped": 0,
-    "ok_rate": 93.5,
-    "min_kbps": 6,
-    "median_kbps": 871,
-    "avg_kbps": 1398,
-    "p90_kbps": 2502,
-    "max_kbps": 9783
+    "ok_rate": 93.3,
+    "min_kbps": 3,
+    "median_kbps": 1389,
+    "avg_kbps": 2470,
+    "p90_kbps": 5419,
+    "max_kbps": 10240
   }
 }
