@@ -35,12 +35,24 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 
 | 文件 | 说明 |
 |---|---|
-| `nodes.txt` | **仅含延迟测速可连通的节点链接**（`delay` 非空），可直接导入 v2rayNG / NekoBox 等客户端；无 URI 链接的记录（Clash YAML / sing-box 来源）不写入，避免出现空行 |
+| `nodes.txt` | **仅含延迟测速可连通的节点链接**（`delay` 非空），通用标准格式，可直接导入 v2rayNG / NekoBox / Clash / sing-box 等客户端；无 URI 链接的记录（Clash YAML / sing-box 来源）不写入，避免出现空行 |
+| `nodes_v2rayn.txt` | **V2RayN 专用订阅**：内容与 `nodes.txt` 相同，但 `xhttp/kcp/xdrive/splithttp` 节点改写为 V2RayN 内部链接（`v2rayn://`，携带 `CoreType=Xray`），导入后节点配置项的「核心」直接显示 Xray。V2RayN 支持该格式与普通链接混合导入；其他客户端请继续用 `nodes.txt` |
 | `nodes.json` | 完整结构化数据（含来源、地区、传输、安全层、`delay`、`speed` 等字段） |
 | `nodes.csv` | 表格版（含“延迟(ms)”“速度(KB/s)”列），Excel 可直接打开 |
 | `stats.json` | 每次抓取的统计、数据源健康状态与 `latency`、`speedtest` 测速汇总 |
 | `sources_summary.md` | 订阅源汇总表：每个订阅的名称、状态、格式、节点数、本次实际使用的订阅源地址、备注/项目页（动态订阅附发现页） |
 | `report.html` | 可视化报告：协议/地区/传输/TLS 图表 + 含延迟与速度列的可搜索筛选节点表 |
+
+### V2RayN 专用订阅与核心预设（xhttp/kcp/xdrive）
+
+V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `sing_box`）。**标准分享链接（vmess://、vless:// 等）不携带核心字段，导入后该选项为空白**；只有 V2RayN 私有的 `v2rayn://` 内部链接能在 JSON 中通过 `CoreType` 预设核心（`ECoreType.Xray = 2`）。
+
+`xhttp` / `kcp` / `xdrive`（含 `splithttp`，Xray 中以 xhttp 承载）传输在 V2RayN 中若用 `sing_box` 核心往往无法连接，需走 Xray。`v2raynlink.py` 把这些节点的标准链接解析为 V2RayN `ProfileItem` 结构（`ConfigVersion=4`、`CoreType=2`、完整的 `ProtoExtra` / `TransportExtra` 字段），再以 url-safe Base64 编码成 `v2rayn://{type}/{base64}`。依据 V2RayN 8.0.6 源码（`InnerFmt.cs` / `ConfigDbHandler.cs`），其支持标准链接与内部链接**混合导入**，因此：
+
+- **`nodes_v2rayn.txt`**：V2RayN 用户使用。特殊节点为内部链接、导入即显示 Xray 核心；其余节点保持标准链接。
+- **`nodes.txt`**：保持通用标准格式，v2rayNG / NekoBox / Clash / sing-box 等其他客户端继续使用（它们会跳过不支持的 `v2rayn://` 链接，故两者不可互换）。
+
+两者均只含延迟可连通节点，行数一一对应；报告 `report.html` 的「兼容性」列对需 Xray 核心的节点作了标注。
 
 ### 解析容错（vmess 尾部粘连修复）
 

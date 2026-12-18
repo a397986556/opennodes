@@ -12,6 +12,7 @@ on:
       - 'latency.py'
       - 'xray.py'
       - 'speedtest.py'
+      - 'v2raynlink.py'
       - 'sources.json'
       - '.github/workflows/update.yml'
 

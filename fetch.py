@@ -34,6 +34,7 @@ from urllib.parse import urlparse, parse_qs, unquote, urljoin, quote, urlencode
 import latency
 import speedtest
 import xray
+import v2raynlink
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES_FILE = os.path.join(HERE, "sources.json")
@@ -1207,7 +1208,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>延迟(ms)</th><th>速度(KB/s)</th><th>兼容性</th><th>来源</th></tr></thead>
         <tbody id="tbody"></tbody></table>
       </div>
-      <div class="note">默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo / Xray 双内核访问 https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速；速度为经 mihomo 从 https://cachefly.cachefly.net/50mb.test 下载 512KB 分段的实测下载速率（KB/s），“—”表示未测或失败。兼容性列标注<span class="warn">需 Xray 核心</span>的节点（xhttp/kcp/xdrive/splithttp 传输）由 Xray 内核测速，V2RayN 无法为单个节点切换内核，导入后可能无法连接，建议改用支持这些传输的客户端（如 Xray 核心 / NekoBox 等）。完整数据见 nodes.csv / nodes.json。</div>
+      <div class="note">默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo / Xray 双内核访问 https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速；速度为经 mihomo 从 https://cachefly.cachefly.net/50mb.test 下载 512KB 分段的实测下载速率（KB/s），“—”表示未测或失败。兼容性列标注<span class="warn">需 Xray 核心</span>的节点（xhttp/kcp/xdrive/splithttp 传输）由 Xray 内核测速；V2RayN 用户请改用 <b>nodes_v2rayn.txt</b> 订阅，这些节点已预设 Xray 核心（导入后配置项核心显示 Xray），其余客户端继续使用 nodes.txt。完整数据见 nodes.csv / nodes.json。</div>
     </div>
     <div class="panel">
       <h2>地区分布（全部）</h2>
@@ -1234,7 +1235,7 @@ function render(limit=300){
   const q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fr=document.getElementById('fr').value;
   const list=DATA.filter(r=>(!q||[r.address,r.port,r.remark,r.network,r.source].join(' ').toLowerCase().includes(q))&&(!fp||r.protocol===fp)&&(!fr||r.region===fr));
   document.getElementById('cnt').textContent=`匹配 ${list.length}，显示 ${Math.min(limit,list.length)}`;
-  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.delay==null?'—':r.delay}</td><td>${r.speed==null?'—':r.speed}</td><td>${r.compat?`<span class="warn" title="由 Xray 内核测速，V2RayN 可能无法连接">${r.compat}</span>`:''}</td><td>${r.source}</td></tr>`).join('');
+  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.delay==null?'—':r.delay}</td><td>${r.speed==null?'—':r.speed}</td><td>${r.compat?`<span class="warn" title="需 Xray 核心；用 nodes_v2rayn.txt 导入 V2RayN 会自动预设 Xray">${r.compat}</span>`:''}</td><td>${r.source}</td></tr>`).join('');
 }
 ['q','fp','fr'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>render()));
 render();
@@ -1410,6 +1411,21 @@ def main():
         for r in public_rows:
             if r.get("link") and isinstance(r.get("delay"), (int, float)):
                 f.write(r["link"] + "\n")
+    # 输出 V2RayN 专用订阅：xhttp/kcp/xdrive/splithttp 节点改写为 v2rayn:// 内部链接
+    # （携带 CoreType=Xray），使导入后节点配置项的核心选项直接显示 Xray；其余节点保持标准链接。
+    # V2RayN 支持标准链接与内部链接混合导入；其他客户端请继续使用 nodes.txt。
+    v2rayn_count = 0
+    with open(os.path.join(OUT_DIR, "nodes_v2rayn.txt"), "w", encoding="utf-8") as f:
+        for r in public_rows:
+            if not (r.get("link") and isinstance(r.get("delay"), (int, float))):
+                continue
+            link = r["link"]
+            if v2raynlink.needs_xray_link(r.get("network")):
+                inner = v2raynlink.to_v2rayn_link(link)
+                if inner:
+                    link = inner
+                    v2rayn_count += 1
+            f.write(link + "\n")
     # 输出 CSV
     with open(os.path.join(OUT_DIR, "nodes.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
@@ -1439,6 +1455,7 @@ def main():
           f"（可测 {speed_summary.get('eligible', 0)}，失败 {speed_summary.get('failed', 0)}）"
           f"{'；错误: ' + speed_summary['error'] if speed_summary.get('error') else ''}")
     print(f"nodes.txt 可连通节点: {sum(1 for r in public_rows if r.get('link') and isinstance(r.get('delay'), (int, float)))}")
+    print(f"nodes_v2rayn.txt 预设 Xray 核心的 Xray-only 节点: {v2rayn_count}")
     print(f"输出目录: {OUT_DIR}")
 
 
