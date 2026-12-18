@@ -1140,18 +1140,31 @@ def main():
                     print(f"  [动态] 发现页解析到链接: {real_url[:100]}", flush=True)
                     src = resolved
             if not err:
-                extra = src.get("_extra_urls") or []
+                # 多订阅地址：动态解析的 _extra_urls + 配置里静态声明的 extra_urls（如仓库内多个独立订阅文件）
+                extra = list(src.get("_extra_urls") or [])
+                for u in src.get("extra_urls") or []:
+                    if u and u not in extra:
+                        extra.append(u)
                 rf = bool(src.get("reader_fallback"))
                 if extra:
-                    urls = [src["url"]] + list(extra)
-                    print(f"  [动态] 共 {len(urls)} 个链接待抓取", flush=True)
+                    urls = [src["url"]] + [u for u in extra if u != src["url"]]
+                    print(f"  [多地址] 共 {len(urls)} 个链接待抓取", flush=True)
                     errors = []
                     for u in urls:
                         try:
-                            texts.append(download(u, reader_fallback=rf, fresh=True))
-                            used_urls.append(u)
+                            t = download(u, reader_fallback=rf, fresh=True)
                         except Exception as e:
                             errors.append(f"{u}: {type(e).__name__}: {e}")
+                            continue
+                        if t and t.strip():
+                            texts.append(t)
+                            used_urls.append(u)
+                        else:
+                            errors.append(f"{u}:空内容")
+                    if errors:
+                        print(f"  [警告] {len(errors)} 个地址抓取失败", flush=True)
+                        for e in errors:
+                            print(f"    - {e[:240]}", flush=True)
                     if not texts:
                         err = " | ".join(errors)
                 else:
@@ -1230,9 +1243,11 @@ def main():
     with open(os.path.join(OUT_DIR, "nodes.json"), "w", encoding="utf-8") as f:
         json.dump(public_rows, f, ensure_ascii=False, indent=1)
     # 输出订阅文本（去重后的节点链接，可直接导入客户端）
+    # 仅写出来源为 Clash YAML 等没有 URI 链接的记录不输出，避免在订阅文件里产生空行
     with open(os.path.join(OUT_DIR, "nodes.txt"), "w", encoding="utf-8") as f:
         for r in public_rows:
-            f.write(r["link"] + "\n")
+            if r.get("link"):
+                f.write(r["link"] + "\n")
     # 输出 CSV
     with open(os.path.join(OUT_DIR, "nodes.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)

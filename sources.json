@@ -44,6 +44,9 @@
     {
       "name": "Barabama",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.yaml"
+      ],
       "format": "auto",
       "note": "https://github.com/Barabama/FreeNodes"
     },
@@ -56,6 +59,9 @@
     {
       "name": "ermaozi01",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi01/free_clash_vpn/refs/heads/main/subscribe/v2ray.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi01/free_clash_vpn/refs/heads/main/subscribe/clash.yml"
+      ],
       "format": "auto",
       "note": "https://github.com/ermaozi01/free_clash_vpn"
     },
@@ -74,6 +80,9 @@
     {
       "name": "chengaopan",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.meta.yml"
+      ],
       "format": "auto",
       "note": "https://github.com/chengaopan/AutoMergePublicNodes"
     },
@@ -98,12 +107,20 @@
     {
       "name": "kooker",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/kooker.jp.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/byxiaoxi.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/all.yaml"
+      ],
       "format": "auto",
       "note": "https://github.com/kooker/FreeSubsCheck"
     },
     {
       "name": "shaoyouvip",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/base64.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/all.yaml"
+      ],
       "format": "auto",
       "note": "https://github.com/shaoyouvip/free"
     },
@@ -116,6 +133,9 @@
     {
       "name": "awesome-vpn",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/awesome-vpn/awesome-vpn/master/all",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/awesome-vpn/awesome-vpn/master/clash.yaml"
+      ],
       "format": "auto",
       "note": "https://github.com/awesome-vpn/awesome-vpn"
     },
@@ -128,12 +148,29 @@
     {
       "name": "Au1rxx",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/clash.yaml",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0001.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0002.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0003.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0004.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0005.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0006.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0007.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0008.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0009.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0010.txt",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0011.txt"
+      ],
       "format": "auto",
       "note": "https://github.com/Au1rxx/free-vpn-subscriptions"
     },
     {
       "name": "ermaozi",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi/get_subscribe/refs/heads/main/subscribe/v2ray.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi/get_subscribe/refs/heads/main/subscribe/clash.yml"
+      ],
       "format": "auto",
       "note": "https://github.com/ermaozi/get_subscribe"
     },
@@ -146,6 +183,9 @@
     {
       "name": "zhuhaiuk",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/clash_config.yaml"
+      ],
       "format": "auto",
       "note": "https://github.com/zhuhaiuk/free-nodes"
     },
@@ -157,19 +197,32 @@
     },
     {
       "name": "Re0XIAOPA",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Re0XIAOPA/AutoScrapeFreeNodes/3ae25693630ec571f46f0bd8aaf9a07a2c64da01/api/nodes.json",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Re0XIAOPA/AutoScrapeFreeNodes/gh-pages/api/nodes.json",
       "format": "auto",
       "note": "https://github.com/Re0XIAOPA/AutoScrapeFreeNodes"
     },
     {
       "name": "peasoft",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.meta.yml"
+      ],
       "format": "auto",
       "note": "https://github.com/peasoft/NoMoreWalls"
     },
     {
       "name": "ts-sf",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/v2",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/addition/v2_1",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/addition/v2_2",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/addition/v2_3",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/addition/v2_4",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/addition/v2_5",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/addition/v2_6",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/addition/v2_7",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/ts-sf/fly/main/addition/v2_8"
+      ],
       "format": "auto",
       "note": "https://github.com/ts-sf/fly"
     },
@@ -181,19 +234,26 @@
     },
     {
       "name": "dongchengjie",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dongchengjie/airport/main/subs/merged/tested_within_hysteria2.yaml",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dongchengjie/airport/main/subs/merged/tested_within.yaml",
       "format": "auto",
       "note": "https://github.com/dongchengjie/airport"
     },
     {
       "name": "735754647",
       "url": "https://735754647.github.io/Free-Nodes/v2ray.txt",
+      "extra_urls": [
+        "https://735754647.github.io/Free-Nodes/clash.yaml"
+      ],
       "format": "auto",
       "note": "https://github.com/735754647/Free-Nodes"
     },
     {
       "name": "Leon406",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Leon406/SubCrawler/master/sub/share/hysteria2",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/a11"
+      ],
       "format": "auto",
       "note": "https://github.com/Leon406/SubCrawler"
     },
@@ -224,6 +284,9 @@
     {
       "name": "lemonnova",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/v2rayn.b64",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/nodes.yaml"
+      ],
       "format": "auto",
       "note": "https://github.com/lemonnova/free-clash-nodes"
     },
@@ -242,6 +305,9 @@
     {
       "name": "cbusifabcap",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/Z.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/sub/mihomo.yml"
+      ],
       "format": "auto",
       "note": "https://github.com/cbusifabcap/daily_free_vpn"
     },

@@ -32,7 +32,7 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 
 | 文件 | 说明 |
 |---|---|
-| `nodes.txt` | 去重后的节点链接，可直接导入 v2rayNG / NekoBox 等客户端 |
+| `nodes.txt` | 去重后的节点链接，可直接导入 v2rayNG / NekoBox 等客户端（仅写出有 URI 链接的记录，Clash YAML 中无链接的代理不写入，避免出现空行） |
 | `nodes.json` | 完整结构化数据（含来源、地区、传输、安全层、`delay`、`speed` 等字段） |
 | `nodes.csv` | 表格版（含“延迟(ms)”“速度(KB/s)”列），Excel 可直接打开 |
 | `stats.json` | 每次抓取的统计、数据源健康状态与 `latency`、`speedtest` 测速汇总 |
@@ -129,7 +129,32 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `clash-meta d`、`clashnode-d`：仓库 `README.md` 列出当日 `uploads/YYYY/MM/0..4-YYYYMMDD.txt` 共 5 个订阅文件，使用 `resolve_pattern` + `resolve_all: true` 抓取全部文件并合并（两仓库内容相同）；
 - `junjun266`：从仓库 `README.md`（经 gh-proxy.com）提取最新 `sub.proxygo.org/v2ray.php?key=...` 订阅地址，`mirror` 设为 README 原文中的节点列表页做兜底；
 - `crossxx-labs d`：`freeclash.top/ui/free_clash` 有算术验证码（Cookie challenge）且订阅链接按日期轮换，由专用处理器 `handler: freeclash` 自动答题、取 `/ui/api/clash_subscriptions` 的三个订阅（Hysteria2 / V2Ray / SSR）并合并；
-- `ZYFXS`：仓库 `ZYFXS/ZYFXS001` 根目录平铺 11V~17V 等文件，由 `handler: github_latest` 通过 GitHub contents API（经 gh-proxy.com，失败时回退 git trees API）选出编号最大的 `17V` 文件抓取。
+- `ZYFXS`：仓库 `ZYFXS/ZYFXS001` 根目录平铺 11V~17V 等文件，由 `handler: github_latest` 通过 GitHub contents API（经 gh-proxy.com，失败时回退 git trees API）选出编号最大的 `V` 文件（当前 `18V---youtube@ZYFXS`）抓取。
+
+### 同一项目的多个订阅文件（extra_urls）
+
+不少项目同时发布多个订阅文件（全量/分类、不同协议、不同格式），且各文件的节点集并不完全重合。对这类源在 `sources.json` 中用 `extra_urls` 列出其余文件，主流程把主 `url` 与所有 `extra_urls` 逐个重新抓取后合并，再进入全局去重；单个地址失败只告警，不影响其余地址：
+
+| 源 | 主订阅 | 追加订阅 | 说明 |
+|---|---|---|---|
+| `kooker` | `base64.txt` | `kooker.jp.txt`、`byxiaoxi.txt`、`all.yaml` | 仓库同时发布全量 Clash 配置与两个分发订阅 |
+| `shaoyouvip` | `base64.txt` | `all.yaml` | YAML 中含 base64 订阅未覆盖的协议节点 |
+| `zhuhaiuk` | `nodes.txt` | `clash_config.yaml` | README 明示的两个订阅地址 |
+| `ts-sf` | `v2` | `addition/v2_1` … `v2_8` | 主文件 + 8 个分片，README 只列主文件 |
+| `dongchengjie` | `subs/merged/tested_within.yaml`（原为 `tested_within_hysteria2.yaml`） | — | 改用合并总集，覆盖按协议拆分的所有文件 |
+| `735754647` | `v2ray.txt` | `clash.yaml` | 项目页列出三份订阅；`v2ray.txt` 与 `v2ray-raw.txt` 内容相同，`clash.yaml` 另含 Hysteria2/TUIC 等节点 |
+| `Barabama` | `nodes/merged.txt` | `nodes/merged.yaml` | 同批发布，YAML 版含 http/socks5 等额外节点 |
+| `lemonnova` | `sub/v2rayn.b64` | `sub/nodes.yaml` | README 列出多个订阅，`nodes.yaml` 是完整实测清单 |
+| `cbusifabcap` | `Z.txt` | `sub/mihomo.yml` | README 列出多个客户端订阅 |
+| `ermaozi` / `ermaozi01` | `subscribe/v2ray.txt` | `subscribe/clash.yml` | YAML 版含 v2ray 订阅未收录的节点 |
+| `peasoft` / `chengaopan` | `list.txt` | `list.meta.yml` | README 列出的 Clash Meta 订阅 |
+| `awesome-vpn` | `all` | `clash.yaml` | README 列出的 Clash 订阅 |
+| `Au1rxx` | `output/v2ray-base64.txt` | `output/clash.yaml`、`output/all-verified/v2ray-base64-0001..0011.txt` | 主订阅是全量已验证库的 top 子集；11 个分片合计 4,338 个唯一节点（较当前全网多 1,196 个）。`singbox.json` 本项目解析器不支持，不接入 |
+| `Leon406` | `sub/share/hysteria2` | `sub/share/vless`、`sub/share/a11` | README 项目生成内容列出的三份订阅，当前原配置只取 hysteria2 5 个节点 |
+
+未纳入的候选：纯子集或同一批节点的不同格式（如 `ZYFXS` 的 `18C`、`xituimao` 的 `clash_all.yaml`、`v2raynnodes` 的 `nodes/*` 旧静态文件、`0xRadikal` / `ishalumi` / `DaBao-Lee` / `snakem982` 等的其它格式文件）、非节点文件（`ripaojiedian` 的 `dy.json` 等），以及解析器不支持的协议（Hysteria v1、socks:// 等仅存在于 YAML，会进入 `nodes.json`/测速但不写入 `nodes.txt`）。
+
+`Re0XIAOPA` 原 `url` 固定在 2026-12-14 的 gh-pages 提交（299 节点），现改为持续更新的 `gh-pages/api/nodes.json`（302 节点，较旧快照多 78 个新节点）；`main/public/api/nodes.json` 反而停留在 2026-09-11，未采用。
 
 ## 自定义数据源
 
@@ -138,6 +163,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `name`：显示名称
 - `url`：原始地址（优先尝试）
 - `mirror`：镜像地址（url 失败时兜底，可选）
+- `extra_urls`（可选，字符串数组）：同一项目的其它订阅文件地址，与主 `url` 逐个抓取后合并、全局去重；单个地址失败只告警
 - `format`：`auto`（自动识别，推荐）、`raw`、`base64`、`yaml`、`json`
 - `note`：该订阅对应的 GitHub 项目页面网址（备注用，不参与抓取）
 - `resolve_from` + `resolve_pattern`（可选，单跳动态订阅）：先抓 `resolve_from` 发现页，用正则提取当前有效订阅链接再抓取。适用于订阅链接周期性失效的源（如 deezertidal/yfamilys：`https://yfamilys.com/subscribe` 每次给出新的动态链接）
