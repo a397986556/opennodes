@@ -534,18 +534,17 @@ def to_outbound(rec, name):
 # ---------------- Xray 二进制 ----------------
 
 def _platform_asset(version):
+    """Xray 官方 release 资产命名（与 mihomo 不同）：统一用 64 / arm64-v8a 后缀。"""
     system = platform.system().lower()
     machine = platform.machine().lower()
-    arch = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}.get(machine)
-    if not arch:
-        return None
-    ext = "zip"
+    is_arm = machine in ("aarch64", "arm64")
+    suffix = "arm64-v8a" if is_arm else "64"
     if system == "linux":
-        return f"Xray-linux-{arch}.zip"
+        return f"Xray-linux-{suffix}.zip"
     if system == "darwin":
-        return f"Xray-macos-{arch}.zip"
+        return f"Xray-macos-{suffix}.zip"
     if system == "windows":
-        return f"Xray-windows-{arch}.zip"
+        return f"Xray-windows-{suffix}.zip"
     return None
 
 
@@ -585,23 +584,60 @@ def ensure_xray(workdir, download, log=print):
 
 
 def _download_bytes(download, url, workdir, log):
+    """下载二进制 zip。不能用文本 download()（它按 utf-8/latin-1 解码会破坏二进制），
+    改用 curl/urllib 直接取 bytes（与 latency.py 的 mihomo 下载一致）。"""
     import zipfile
     import io
+    import shutil
     os.makedirs(workdir, exist_ok=True)
-    last_err = None
-    for attempt in range(3):
-        try:
-            data = download(url, timeout=180)
-            if isinstance(data, str):
-                data = data.encode("utf-8")
-            zf = zipfile.ZipFile(io.BytesIO(data))
-            zf.extractall(workdir)
-            return
-        except Exception as e:
-            last_err = e
-            log(f"  [xray] 下载失败（第 {attempt+1} 次）: {type(e).__name__}: {e}", flush=True)
-            time.sleep(2)
-    raise RuntimeError(f"xray 下载失败: {type(last_err).__name__}: {last_err}")
+    errors = []
+    payload = None
+    curl = shutil.which("curl")
+    tmpdir = tempfile.mkdtemp(prefix="xray-dl-")
+    part = os.path.join(tmpdir, "payload.bin")
+    try:
+        if curl:
+            for attempt in range(3):
+                try:
+                    if os.path.isfile(part):
+                        os.remove(part)
+                    cmd = [curl, "-4", "-k", "-L", "--connect-timeout", "20",
+                           "--max-time", "240", "--retry", "2", "--retry-delay", "3",
+                           "-sS", "-A", "Mozilla/5.0 (ProxyAggregator xray)",
+                           "-o", part, url]
+                    res = subprocess.run(cmd, capture_output=True, timeout=300)
+                    if res.returncode == 0 and os.path.isfile(part) and os.path.getsize(part) > 1000000:
+                        payload = open(part, "rb").read()
+                        if payload[:2] == b"PK":
+                            break
+                        errors.append(f"curl#{attempt+1}: 响应非 zip（head={payload[:20]!r}）")
+                        payload = None
+                    else:
+                        err = (res.stderr or b"").decode("utf-8", "replace").strip()
+                        sz = os.path.getsize(part) if os.path.isfile(part) else -1
+                        errors.append(f"curl#{attempt+1} rc={res.returncode} size={sz}: {err[-160:]}")
+                except Exception as e:
+                    errors.append(f"curl#{attempt+1}: {type(e).__name__}: {e}")
+        if payload is None:
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ProxyAggregator xray)"})
+            try:
+                with urllib.request.urlopen(req, timeout=240, context=ctx) as r:
+                    data = r.read()
+                if data[:2] == b"PK":
+                    payload = data
+                else:
+                    errors.append(f"urllib: 响应非 zip（head={data[:20]!r}）")
+            except Exception as e:
+                errors.append(f"urllib: {type(e).__name__}: {e}")
+        if not payload:
+            raise RuntimeError(" | ".join(errors) or "空响应")
+        zf = zipfile.ZipFile(io.BytesIO(payload))
+        zf.extractall(workdir)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 def _free_port():
