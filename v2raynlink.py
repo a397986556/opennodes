@@ -23,17 +23,25 @@ V2RayN 内部链接的 JSON 中携带 CoreType 字段才是官方支持的方式
 """
 
 import base64
+import ipaddress
 import json
 import re
 from urllib.parse import urlsplit, parse_qs, unquote
 
-# 需要走 Xray 内部链接的传输
+# 需要走 Xray 内部链接的传输（sing-box 不支持这些传输）
 XRAY_TRANSPORTS = {"xhttp", "splithttp", "kcp", "xdrive"}
 
 # EConfigType
 CONFIG_TYPE = {"vmess": 1, "vless": 5, "trojan": 6}
-# ECoreType.Xray
+# ECoreType：Xray=2, sing_box=24（见 2dust/v2rayN Enums/ECoreType.cs @ 8.0.6）
 CORE_XRAY = 2
+CORE_SINGBOX = 24
+
+# InsecureNodeChecker.IsInsecure 的私有域名后缀私白名单
+PRIVATE_DOMAINS = ["lan", "localdomain", "example", "invalid", "localhost", "test",
+                   "local", "home.arpa", "internal"]
+# sing-box 支持非 raw 传输的协议（NodeValidator.ValidateSingboxTransport）
+SINGBOX_TRANSPORT_PROTOCOLS = {"vmess", "vless", "trojan", "ss"}
 
 # Global.VmessSecurities / Global.Flows / Global.XhttpMode / Global.Networks
 VMESS_SECURITIES = {"aes-128-gcm", "chacha20-poly1305", "auto", "none", "zero"}
@@ -88,14 +96,17 @@ def _clean_text(s):
     return re.sub(r"[\x00-\x1f<>]", "", str(s or ""))
 
 
-def build_profile(link):
-    """解析分享链接 -> V2RayN ProfileItem dict；失败返回 None。"""
+def build_profile(link, core_type=CORE_XRAY):
+    """解析分享链接 -> V2RayN ProfileItem dict；失败返回 None。
+
+    core_type: 预设的核心（默认 Xray=2）；对命中不安全检查的节点传 CORE_SINGBOX=24。
+    """
     link = (link or "").strip()
     proto_extra = {}
     transport = {}
     rec = {
         "ConfigVersion": 4,
-        "CoreType": CORE_XRAY,
+        "CoreType": core_type,
         "Remarks": "",
         "Address": "",
         "Port": 0,
@@ -234,9 +245,9 @@ def build_profile(link):
     return rec
 
 
-def to_v2rayn_link(link):
-    """分享链接 -> v2rayn:// 内部链接（预设 Xray 核心）；失败返回 None。"""
-    rec = build_profile(link)
+def to_v2rayn_link(link, core_type=CORE_XRAY):
+    """分享链接 -> v2rayn:// 内部链接（可指定核心）；失败返回 None。"""
+    rec = build_profile(link, core_type=core_type)
     if not rec:
         return None
     try:
@@ -250,3 +261,68 @@ def to_v2rayn_link(link):
 
 def needs_xray_link(network):
     return str(network or "").lower() in XRAY_TRANSPORTS
+
+
+def _is_public_address(host):
+    """复现 InsecureNodeChecker 对「公网地址」的判定。"""
+    if not host:
+        return False
+    host = str(host).strip().strip("[]")
+    try:
+        addr = ipaddress.ip_address(host)
+        # 169.254.x.x 亦视为非公网
+        if addr.version == 4:
+            b = addr.packed
+            if b[0] == 169 and b[1] == 254:
+                return False
+        return not addr.is_private and not addr.is_loopback and not addr.is_link_local
+    except ValueError:
+        domain = host.rstrip(".").lower()
+        if "." not in domain:
+            return False
+        return not any(domain == s or domain.endswith("." + s) for s in PRIVATE_DOMAINS)
+
+
+def needs_singbox_link(node):
+    """判定节点是否被 V2RayN 8.0.6 的 InsecureNodeChecker 视为不安全。
+
+    当节点走 Xray 核心且满足：ConfigType ∈ {VLESS, Trojan}、非 TLS/REALITY、
+    VLESS 加密为 none/空、地址为公网时，V2RayN 拒绝启动内核。
+    该检查仅对 Xray 核心生效，故此类节点改用 sing_box 核心（CoreType=24）
+    即可正常启动（前提：sing-box 支持其协议与传输）。
+
+    严格复现源码：ServiceLib/Handler/Builder/InsecureNodeChecker.cs @ 8.0.6。
+    """
+    link = node.get("link") if isinstance(node, dict) else node
+    if not link or str(link).startswith("v2rayn://"):
+        return False
+    rec = build_profile(link)
+    if not rec:
+        return False
+    ct = rec.get("ConfigType")
+    # 仅 VLESS(5) / Trojan(6) 受检查
+    if ct not in (CONFIG_TYPE["vless"], CONFIG_TYPE["trojan"]):
+        return False
+    # 有 TLS / REALITY 则安全，不受检查
+    if rec.get("StreamSecurity") in ("tls", "reality"):
+        return False
+    # VLESS 有非空且非 none 的加密则安全
+    if ct == CONFIG_TYPE["vless"]:
+        try:
+            pe = json.loads(rec.get("ProtoExtra") or "{}")
+        except Exception:
+            pe = {}
+        enc = (pe.get("VlessEncryption") or "").strip().lower()
+        if enc and enc != "none":
+            return False
+    # 地址必须是公网
+    if not _is_public_address(rec.get("Address")):
+        return False
+    # 必须 sing-box 支持该协议与传输，否则预设 sing_box 也无意义
+    net = rec.get("Network")
+    if net in ("xhttp", "kcp", "xdrive"):
+        return False
+    proto = {1: "vmess", 5: "vless", 6: "trojan"}.get(ct)
+    if proto not in SINGBOX_TRANSPORT_PROTOCOLS and net != "raw":
+        return False
+    return True

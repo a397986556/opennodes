@@ -36,20 +36,23 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 | 文件 | 说明 |
 |---|---|
 | `nodes.txt` | **仅含延迟测速可连通的节点链接**（`delay` 非空），通用标准格式，可直接导入 v2rayNG / NekoBox / Clash / sing-box 等客户端；无 URI 链接的记录（Clash YAML / sing-box 来源）不写入，避免出现空行 |
-| `nodes_v2rayn.txt` | **V2RayN 专用订阅**：内容与 `nodes.txt` 相同，但 `xhttp/kcp/xdrive/splithttp` 节点改写为 V2RayN 内部链接（`v2rayn://`，携带 `CoreType=Xray`），导入后节点配置项的「核心」直接显示 Xray。V2RayN 支持该格式与普通链接混合导入；其他客户端请继续用 `nodes.txt` |
+| `nodes_v2rayn.txt` | **V2RayN 专用订阅**：内容与 `nodes.txt` 相同，但两类节点改写为 V2RayN 内部链接（`v2rayn://`，携带 `CoreType`）：① `xhttp/kcp/xdrive/splithttp` 预设 Xray；② 命中 V2RayN 8.0.6 不安全检查的节点（VLESS/Trojan + 公网 + 无 TLS/REALITY/加密）预设 sing_box，避免「运行 Core 失败」。导入后节点配置项的「核心」直接显示对应内核。V2RayN 支持该格式与普通链接混合导入；其他客户端请继续用 `nodes.txt` |
 | `nodes.json` | 完整结构化数据（含来源、地区、传输、安全层、`delay`、`speed` 等字段） |
 | `nodes.csv` | 表格版（含“延迟(ms)”“速度(KB/s)”列），Excel 可直接打开 |
 | `stats.json` | 每次抓取的统计、数据源健康状态与 `latency`、`speedtest` 测速汇总 |
 | `sources_summary.md` | 订阅源汇总表：每个订阅的名称、状态、格式、节点数、本次实际使用的订阅源地址、备注/项目页（动态订阅附发现页） |
 | `report.html` | 可视化报告：协议/地区/传输/TLS 图表 + 含延迟与速度列的可搜索筛选节点表 |
 
-### V2RayN 专用订阅与核心预设（xhttp/kcp/xdrive）
+### V2RayN 专用订阅与核心预设
 
-V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `sing_box`）。**标准分享链接（vmess://、vless:// 等）不携带核心字段，导入后该选项为空白**；只有 V2RayN 私有的 `v2rayn://` 内部链接能在 JSON 中通过 `CoreType` 预设核心（`ECoreType.Xray = 2`）。
+V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `sing_box`）。**标准分享链接（vmess://、vless:// 等）不携带核心字段，导入后该选项为空白**；只有 V2RayN 私有的 `v2rayn://` 内部链接能在 JSON 中通过 `CoreType` 预设核心（`ECoreType.Xray = 2`、`sing_box = 24`）。`v2raynlink.py` 把需预设核心的节点标准链接解析为 V2RayN `ProfileItem` 结构（`ConfigVersion=4`、指定 `CoreType`、完整的 `ProtoExtra` / `TransportExtra` 字段），再以 url-safe Base64 编码成 `v2rayn://{type}/{base64}`。依据 V2RayN 8.0.6 源码（`InnerFmt.cs` / `ConfigDbHandler.cs`），其支持标准链接与内部链接**混合导入**。
 
-`xhttp` / `kcp` / `xdrive`（含 `splithttp`，Xray 中以 xhttp 承载）传输在 V2RayN 中若用 `sing_box` 核心往往无法连接，需走 Xray。`v2raynlink.py` 把这些节点的标准链接解析为 V2RayN `ProfileItem` 结构（`ConfigVersion=4`、`CoreType=2`、完整的 `ProtoExtra` / `TransportExtra` 字段），再以 url-safe Base64 编码成 `v2rayn://{type}/{base64}`。依据 V2RayN 8.0.6 源码（`InnerFmt.cs` / `ConfigDbHandler.cs`），其支持标准链接与内部链接**混合导入**，因此：
+预设核心分两类：
 
-- **`nodes_v2rayn.txt`**：V2RayN 用户使用。特殊节点为内部链接、导入即显示 Xray 核心；其余节点保持标准链接。
+1. **预设 Xray（`CoreType=2`）**：`xhttp` / `kcp` / `xdrive`（含 `splithttp`，Xray 中以 xhttp 承载）传输，sing-box 不支持，必须走 Xray。
+2. **预设 sing_box（`CoreType=24`）**：命中 V2RayN 8.0.6 `InsecureNodeChecker` 的节点。源码 `InsecureNodeChecker.cs` 规定：走 Xray 核心且为 VLESS/Trojan、连接公网地址、未启用 TLS/REALITY 且 VLESS 加密为 none/空时，判定为不安全配置并拒绝启动（界面显示「运行 Core 失败」）。**该检查仅对 Xray 核心生效**，故此类节点（本订阅中多为 vless/ws、vless/httpupgrade）改用 sing_box 核心即可正常启动，且 sing-box 支持其协议与传输。
+
+- **`nodes_v2rayn.txt`**：V2RayN 用户使用。上述两类节点为内部链接、导入即显示对应核心；其余节点保持标准链接。
 - **`nodes.txt`**：保持通用标准格式，v2rayNG / NekoBox / Clash / sing-box 等其他客户端继续使用（它们会跳过不支持的 `v2rayn://` 链接，故两者不可互换）。
 
 两者均只含延迟可连通节点，行数一一对应；报告 `report.html` 的「兼容性」列对需 Xray 核心的节点作了标注。

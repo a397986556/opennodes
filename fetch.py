@@ -1411,20 +1411,29 @@ def main():
         for r in public_rows:
             if r.get("link") and isinstance(r.get("delay"), (int, float)):
                 f.write(r["link"] + "\n")
-    # 输出 V2RayN 专用订阅：xhttp/kcp/xdrive/splithttp 节点改写为 v2rayn:// 内部链接
-    # （携带 CoreType=Xray），使导入后节点配置项的核心选项直接显示 Xray；其余节点保持标准链接。
+    # 输出 V2RayN 专用订阅：需预设核心的节点改写为 v2rayn:// 内部链接，其余保持标准链接。
+    #   (1) xhttp/kcp/xdrive/splithttp：sing-box 不支持，预设 Xray(CoreType=2)；
+    #   (2) 命中 InsecureNodeChecker 的节点（VLESS/Trojan + 公网 + 无 TLS/REALITY/加密）：
+    #       V2RayN 8.0.6 会拒绝此类节点走 Xray（"运行 Core 失败"），改预设
+    #       sing_box(CoreType=24) 即可正常启动。该检查仅对 Xray 生效。
     # V2RayN 支持标准链接与内部链接混合导入；其他客户端请继续使用 nodes.txt。
     v2rayn_count = 0
+    singbox_count = 0
     with open(os.path.join(OUT_DIR, "nodes_v2rayn.txt"), "w", encoding="utf-8") as f:
         for r in public_rows:
             if not (r.get("link") and isinstance(r.get("delay"), (int, float))):
                 continue
             link = r["link"]
             if v2raynlink.needs_xray_link(r.get("network")):
-                inner = v2raynlink.to_v2rayn_link(link)
+                inner = v2raynlink.to_v2rayn_link(link, core_type=v2raynlink.CORE_XRAY)
                 if inner:
                     link = inner
                     v2rayn_count += 1
+            elif v2raynlink.needs_singbox_link(r):
+                inner = v2raynlink.to_v2rayn_link(link, core_type=v2raynlink.CORE_SINGBOX)
+                if inner:
+                    link = inner
+                    singbox_count += 1
             f.write(link + "\n")
     # 输出 CSV
     with open(os.path.join(OUT_DIR, "nodes.csv"), "w", encoding="utf-8-sig", newline="") as f:
@@ -1456,6 +1465,7 @@ def main():
           f"{'；错误: ' + speed_summary['error'] if speed_summary.get('error') else ''}")
     print(f"nodes.txt 可连通节点: {sum(1 for r in public_rows if r.get('link') and isinstance(r.get('delay'), (int, float)))}")
     print(f"nodes_v2rayn.txt 预设 Xray 核心的 Xray-only 节点: {v2rayn_count}")
+    print(f"nodes_v2rayn.txt 预设 sing_box 核心（避开不安全检查）的节点: {singbox_count}")
     print(f"输出目录: {OUT_DIR}")
 
 
