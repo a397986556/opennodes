@@ -286,11 +286,8 @@
       "name": "crashgfw-v2raya.net-d",
       "url": "https://ndxy.fn0821.xyz/nodes/386ffa5a4c068dd897169f2dd811f046",
       "format": "auto",
-      "resolve_from": "https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html",
-      "resolve_patterns": [
-        "https://www\\.v2raya\\.net/free-node-store/free-subscriptions\\.json",
-        "https://ndxy\\.fn0821\\.xyz/nodes/[0-9a-f]{16,}"
-      ],
+      "resolve_from": "https://www.v2raya.net/free-node-store/free-subscriptions.json",
+      "resolve_pattern": "https://ndxy\\.fn0821\\.xyz/nodes/[0-9a-f]{16,}",
       "resolve_all": true,
       "note": "https://www.v2raya.net/free-nodes/free-v2ray-node-subscriptions.html",
       "reader_fallback": true

@@ -125,7 +125,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `openrunner d`：`https://free.datiya.com/` 每日发布订阅。归档页与文章页均只给相对路径，故配置两跳动态发现，从 `/post/` 归档页找到最新文章，再从文章页提取当日 `.../uploads/YYYYMMDD-clash.yaml`。项目页见 `note`：`https://github.com/OpenRunner/clash-freenode`。
 
 以下源同样经 GitHub / 动态发现方式接入（本地以代理验证通过，云端 Actions 已核验 5 个成功，`crashgfw-v2raya.net-d` 因订阅主机 `ndxy.fn0821.xyz` 双栈（含 AAAA）在无 IPv6 出口的 runner 上不可达，已加 IPv4 强制 + `reader_fallback` 读代理回退）：
-- `crashgfw-v2raya.net-d`：`v2raya.net` 文章页内嵌 JSON 接口 `/free-node-store/free-subscriptions.json`，其中列有当日全部 17 条 `ndxy.fn0821.xyz/nodes/<hash>` 订阅地址；配置两跳 `resolve_patterns` + `resolve_all: true`，逐条抓取全部 17 个订阅地址并合并。这 17 份订阅内容为同一批 43 个节点（仅顺序/密码字段不同），全局去重后仍为 43 个节点，但 `stats.json` 的 `used_url` 与 `sources_summary.md` 会完整列出全部 17 个订阅源地址；
+- `crashgfw-v2raya.net-d`：`v2raya.net` 文章页 `/free-nodes/free-v2ray-node-subscriptions.html` 的订阅列表由前端脚本请求 JSON 接口 `/free-node-store/free-subscriptions.json` 渲染，页面 HTML 源码里并没有订阅地址（且读代理回退得到的 Markdown 也不含该脚本与列表）。因此 `resolve_from` 直接指向该 JSON 接口，用 `resolve_pattern` 匹配其中当日全部 17 条 `ndxy.fn0821.xyz/nodes/<hash>` 订阅地址，并配合 `resolve_all: true` 逐条抓取、合并。这 17 份订阅内容为同一批 43 个节点（仅顺序/密码字段不同），全局去重后仍为 43 个节点，但 `stats.json` 的 `used_url` 与 `sources_summary.md` 会完整列出全部 17 个订阅源地址；
 - `clash-meta d`、`clashnode-d`：仓库 `README.md` 列出当日 `uploads/YYYY/MM/0..4-YYYYMMDD.txt` 共 5 个订阅文件，使用 `resolve_pattern` + `resolve_all: true` 抓取全部文件并合并（两仓库内容相同）；
 - `junjun266`：从仓库 `README.md`（经 gh-proxy.com）提取最新 `sub.proxygo.org/v2ray.php?key=...` 订阅地址，`mirror` 设为 README 原文中的节点列表页做兜底；
 - `crossxx-labs d`：`freeclash.top/ui/free_clash` 有算术验证码（Cookie challenge）且订阅链接按日期轮换，由专用处理器 `handler: freeclash` 自动答题、取 `/ui/api/clash_subscriptions` 的三个订阅（Hysteria2 / V2Ray / SSR）并合并；
