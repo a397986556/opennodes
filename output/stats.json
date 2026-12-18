@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-18 18:15:26 UTC+8",
-  "total": 108800,
-  "unique": 30036,
+  "generated_at": "2026-12-18 18:27:27 UTC+8",
+  "total": 109554,
+  "unique": 30079,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
@@ -49,7 +49,7 @@
       "name": "Barabama",
       "format": "raw+yaml",
       "status": "成功",
-      "count": 4994,
+      "count": 5748,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.txt; https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.yaml"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/pLPsnMyj4M-iJTQw3fg9CgVs4UN7Ax77"
+      "used_url": "https://yfamilys.com/subscribe/iDAbg7hABAPE1MRy39q7o6SEkU8lOBJN"
     },
     {
       "name": "xrayfree",
@@ -362,13 +362,13 @@
     }
   ],
   "protocols": {
-    "vless": 20223,
-    "vmess": 4189,
-    "ss": 3636,
+    "vless": 20234,
+    "vmess": 4216,
+    "ss": 3640,
     "trojan": 1140,
     "hysteria2": 384,
     "http": 237,
-    "socks5": 76,
+    "socks5": 77,
     "anytls": 48,
     "wireguard": 40,
     "https": 24,
@@ -381,23 +381,23 @@
   "regions": [
     [
       "其他/未知",
-      22955
+      22902
     ],
     [
       "美国",
-      1892
+      1936
     ],
     [
       "法国",
-      1364
+      1376
     ],
     [
       "德国",
-      744
+      745
     ],
     [
       "荷兰",
-      367
+      372
     ],
     [
       "伊朗",
@@ -405,15 +405,15 @@
     ],
     [
       "新加坡",
-      267
+      277
     ],
     [
       "英国",
-      236
+      240
     ],
     [
       "加拿大",
-      219
+      222
     ],
     [
       "日本",
@@ -421,7 +421,7 @@
     ],
     [
       "中国香港",
-      192
+      191
     ],
     [
       "土耳其",
@@ -433,59 +433,59 @@
     ],
     [
       "罗马尼亚",
-      115
+      114
     ],
     [
       "波兰",
-      78
-    ],
-    [
-      "韩国",
-      76
+      83
     ],
     [
       "俄罗斯",
       76
     ],
     [
-      "瑞典",
-      59
+      "韩国",
+      75
     ],
     [
       "意大利",
-      56
+      61
+    ],
+    [
+      "瑞典",
+      60
     ],
     [
       "泰国",
-      49
+      50
     ],
     [
       "西班牙",
-      46
+      50
     ],
     [
       "瑞士",
-      41
+      45
     ],
     [
       "中国台湾",
-      40
+      41
     ],
     [
       "比利时",
-      33
+      35
     ],
     [
       "印度",
-      32
-    ],
-    [
-      "阿联酋",
-      25
+      31
     ],
     [
       "奥地利",
       24
+    ],
+    [
+      "阿联酋",
+      23
     ],
     [
       "乌克兰",
@@ -493,7 +493,7 @@
     ],
     [
       "巴西",
-      21
+      20
     ],
     [
       "澳大利亚",
@@ -509,11 +509,11 @@
     ],
     [
       "越南",
-      14
+      13
     ],
     [
       "哈萨克斯坦",
-      14
+      13
     ],
     [
       "爱尔兰",
@@ -524,15 +524,15 @@
       10
     ],
     [
+      "捷克",
+      10
+    ],
+    [
       "墨西哥",
       9
     ],
     [
       "丹麦",
-      9
-    ],
-    [
-      "捷克",
       9
     ],
     [
@@ -568,6 +568,10 @@
       2
     ],
     [
+      "新西兰",
+      2
+    ],
+    [
       "摩洛哥",
       2
     ],
@@ -588,15 +592,15 @@
       1
     ],
     [
-      "新西兰",
-      1
-    ],
-    [
       "斯里兰卡",
       1
     ],
     [
       "厄瓜多尔",
+      1
+    ],
+    [
+      "埃及",
       1
     ],
     [
@@ -609,29 +613,29 @@
     ]
   ],
   "networks": {
-    "ws": 14975,
-    "tcp": 7228,
-    "xhttp": 1281,
-    "http": 238,
+    "ws": 15006,
+    "tcp": 7253,
+    "xhttp": 1271,
+    "http": 240,
     "httpupgrade": 267,
     "raw": 119,
     "none": 11,
-    "grpc": 777,
+    "grpc": 769,
     "udp": 1,
     "tcp#\\u0001f3a190@oneclickvpnkeys": 1,
     "tcp,udp": 1,
-    "未标注": 4894,
+    "未标注": 4905,
     "tcp@soskeynets": 1,
     "hysteria": 12,
-    "socks5": 70,
-    "vless": 8,
-    "trojan": 4,
-    "anytls": 2,
+    "socks5": 71,
+    "vless": 3,
+    "trojan": 2,
     "hysteria2": 50,
-    "ss": 34,
     "tcp¬e=volt____network": 1,
     "wireguard": 40,
     "tuic": 6,
+    "ss": 33,
+    "anytls": 1,
     "mieru": 1,
     "ssr": 5,
     "kcp": 1,
@@ -639,14 +643,14 @@
     "w...": 1
   },
   "tls": {
-    "tls": 14477,
-    "无/未标注": 8122,
-    "none": 2573,
+    "tls": 14487,
+    "无/未标注": 8131,
+    "none": 2608,
     "auto": 1,
-    "True": 25,
-    "reality": 3396,
+    "True": 23,
+    "reality": 3393,
     "false": 2,
-    "true": 1432,
+    "true": 1426,
     "...": 3,
     "tls...": 1,
     "non...": 2,
@@ -656,23 +660,34 @@
     "url": "https://www.google.com/generate_204",
     "timeout_ms": 3000,
     "concurrency": 256,
-    "total": 30036,
-    "tested": 29698,
-    "ok": 0,
-    "failed": 0,
-    "skipped": 338,
-    "error": "RuntimeError: mihomo 配置校验失败: time=\"2026-12-18T10:15:26.735221012Z\" level=error msg=\"yaml: control characters are not allowed\""
+    "total": 30079,
+    "tested": 29743,
+    "ok": 4428,
+    "failed": 25315,
+    "skipped": 336,
+    "ok_rate": 14.9,
+    "min_ms": 18,
+    "median_ms": 322,
+    "avg_ms": 424,
+    "p90_ms": 912,
+    "max_ms": 2995
   },
   "speedtest": {
     "url": "https://cachefly.cachefly.net/50mb.test",
     "range_bytes": 524288,
     "timeout_s": 10,
     "concurrency": 32,
-    "total": 30036,
-    "eligible": 0,
-    "tested": 0,
-    "ok": 0,
-    "failed": 0,
-    "skipped": 0
+    "total": 30079,
+    "eligible": 4428,
+    "tested": 4428,
+    "ok": 4124,
+    "failed": 304,
+    "skipped": 0,
+    "ok_rate": 93.1,
+    "min_kbps": 4,
+    "median_kbps": 1497,
+    "avg_kbps": 2890,
+    "p90_kbps": 6505,
+    "max_kbps": 10240
   }
 }
