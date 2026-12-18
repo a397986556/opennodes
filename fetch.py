@@ -1059,10 +1059,14 @@ def build_report(rows, stats, generated_at):
     def js(obj):
         return json.dumps(obj, ensure_ascii=False)
 
-    slim = [
-        {k: r.get(k) for k in ("protocol", "region", "remark", "address", "port", "network", "tls", "source", "delay", "speed")}
-        for r in rows
-    ]
+    # 这些传输由 Xray 内核测速；V2RayN 无法为单个节点切换核心，客户端可能连不上。
+    xray_only_nets = {"xhttp", "splithttp", "xdrive", "kcp"}
+    slim = []
+    for r in rows:
+        item = {k: r.get(k) for k in ("protocol", "region", "remark", "address", "port", "network", "tls", "source", "delay", "speed")}
+        net = str(r.get("network") or "").lower()
+        item["compat"] = ("需 Xray 核心" if net in xray_only_nets else "")
+        slim.append(item)
     lat = stats.get("latency") or {}
     lat_ok = lat.get("ok", 0)
     lat_tested = lat.get("tested", 0)
@@ -1153,6 +1157,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   th{color:var(--sub);position:sticky;top:0;background:var(--card)}
   td.url{color:var(--sub);word-break:break-all;max-width:420px}
   .ok{color:var(--accent)}.err{color:#ff7b72}
+  .warn{color:#d29922}
   .toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
   .toolbar input,.toolbar select{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
   .toolbar input{flex:1;min-width:180px}
@@ -1199,10 +1204,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span id="cnt" class="note"></span>
       </div>
       <div class="scroll">
-        <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>延迟(ms)</th><th>速度(KB/s)</th><th>来源</th></tr></thead>
+        <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>延迟(ms)</th><th>速度(KB/s)</th><th>兼容性</th><th>来源</th></tr></thead>
         <tbody id="tbody"></tbody></table>
       </div>
-      <div class="note">默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo 访问 https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速；速度为经 mihomo 从 https://cachefly.cachefly.net/50mb.test 下载 512KB 分段的实测下载速率（KB/s），“—”表示未测或失败。完整数据见 nodes.csv / nodes.json。</div>
+      <div class="note">默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo / Xray 双内核访问 https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速；速度为经 mihomo 从 https://cachefly.cachefly.net/50mb.test 下载 512KB 分段的实测下载速率（KB/s），“—”表示未测或失败。兼容性列标注<span class="warn">需 Xray 核心</span>的节点（xhttp/kcp/xdrive/splithttp 传输）由 Xray 内核测速，V2RayN 无法为单个节点切换内核，导入后可能无法连接，建议改用支持这些传输的客户端（如 Xray 核心 / NekoBox 等）。完整数据见 nodes.csv / nodes.json。</div>
     </div>
     <div class="panel">
       <h2>地区分布（全部）</h2>
@@ -1229,7 +1234,7 @@ function render(limit=300){
   const q=document.getElementById('q').value.toLowerCase(),fp=document.getElementById('fp').value,fr=document.getElementById('fr').value;
   const list=DATA.filter(r=>(!q||[r.address,r.port,r.remark,r.network,r.source].join(' ').toLowerCase().includes(q))&&(!fp||r.protocol===fp)&&(!fr||r.region===fr));
   document.getElementById('cnt').textContent=`匹配 ${list.length}，显示 ${Math.min(limit,list.length)}`;
-  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.delay==null?'—':r.delay}</td><td>${r.speed==null?'—':r.speed}</td><td>${r.source}</td></tr>`).join('');
+  tbody.innerHTML=list.slice(0,limit).map((r,i)=>`<tr><td>${i+1}</td><td>${r.protocol}</td><td>${r.region}</td><td>${r.address}</td><td>${r.port}</td><td>${r.network}</td><td>${r.tls}</td><td>${r.delay==null?'—':r.delay}</td><td>${r.speed==null?'—':r.speed}</td><td>${r.compat?`<span class="warn" title="由 Xray 内核测速，V2RayN 可能无法连接">${r.compat}</span>`:''}</td><td>${r.source}</td></tr>`).join('');
 }
 ['q','fp','fr'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>render()));
 render();
@@ -1375,9 +1380,8 @@ def main():
     latency_combined["total"] = total_lat
     latency_combined["ok"] = ok_lat
     latency_combined["engines"] = {"mihomo": latency_summary, "xray": xray_summary}
-    # 下载速度测速：按需启用。当前先注释掉，仅保留延迟可连通判断。
-    # speed_summary = speedtest.measure_speed(unique, download, log=lambda msg, **kw: print(msg, flush=True))
-    speed_summary = {"status": "已注释（本轮不测速）", "total": 0, "tested": 0, "ok": 0}
+    # 下载速度测速：仅对延迟可连通的节点测速（结果写回每条记录的 speed 字段）。
+    speed_summary = speedtest.measure_speed(unique, download, log=lambda msg, **kw: print(msg, flush=True))
     # 剔除内部字段（_yaml_proxy / _singbox / _xray / _delay_err / _xray_err 等），保留 delay
     public_rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in unique]
 
@@ -1431,7 +1435,9 @@ def main():
     print(f"地区 TOP5: {stats['regions'][:5]}")
     print(f"延迟测速: 可连通 {ok_lat}/{total_lat}（mihomo {latency_summary.get('ok', 0)}"
           f"+ xray {xray_summary.get('ok', 0)}）")
-    print(f"下载测速: 已注释（本轮不执行）")
+    print(f"下载测速: 成功 {speed_summary.get('ok', 0)}/{speed_summary.get('tested', 0)}"
+          f"（可测 {speed_summary.get('eligible', 0)}，失败 {speed_summary.get('failed', 0)}）"
+          f"{'；错误: ' + speed_summary['error'] if speed_summary.get('error') else ''}")
     print(f"nodes.txt 可连通节点: {sum(1 for r in public_rows if r.get('link') and isinstance(r.get('delay'), (int, float)))}")
     print(f"输出目录: {OUT_DIR}")
 

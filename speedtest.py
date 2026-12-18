@@ -95,8 +95,14 @@ def _speed_one(port, target, range_bytes, timeout_s):
         "-w", "%{http_code}|%{size_download}|%{time_total}|%{time_starttransfer}",
         target,
     ]
+    # Windows Schannel 在本地无 CA 吊销列表时会以 CRYPT_E_REVOCATION_OFFLINE
+    # 拒绝握手；此开关仅 Windows 版 curl 支持，务必只在 Windows 追加，避免
+    # Linux/OpenSSL 版 curl 报 unknown option 破坏云端 runner。
+    if os.name == "nt":
+        args.insert(2, "--ssl-no-revoke")
     try:
-        res = subprocess.run(args, capture_output=True, text=True, timeout=timeout_s + 20)
+        res = subprocess.run(args, capture_output=True, text=True,
+                             errors="replace", timeout=timeout_s + 20)
     except subprocess.TimeoutExpired:
         return None, 0, 0.0, f"curl 执行超时（{timeout_s + 20}s）"
     except Exception as e:

@@ -1,6 +1,6 @@
 # 代理节点聚合器
 
-定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计、真实延迟测速，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖（延迟测速使用 mihomo + xray 双内核，由脚本自动下载；下载速度测速当前已注释停用）。
+定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计、真实延迟测速与下载速度测速，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖（延迟测速使用 mihomo + xray 双内核，由脚本自动下载；下载速度测速使用 mihomo）。
 
 ## 工作原理
 
@@ -25,10 +25,10 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
   并发访问 https://www.google.com/generate_204（超时 3000ms）
         │
         ▼
-下载速度测速：已注释停用（本轮不执行）
+下载速度测速：对延迟可连通节点，经 mihomo 下载 512KB 分段实测速率（KB/s）
         │
         ▼
-统计 → 输出（nodes.txt 仅含延迟可连通节点；其余产物保留全量）
+统计 → 输出（nodes.txt 仅含延迟可连通节点；报告标注需 Xray 核心的节点；其余产物保留全量）
 ```
 
 ## 输出文件（output/）
@@ -58,9 +58,9 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 
 ### 下载速度字段（speed）
 
-> **当前状态：下载速度测速已在 `fetch.py` 主流程中注释停用**（`speedtest.py` 代码保留，可随时恢复）。`stats.json` 的 `speedtest` 段记为 `{"status":"已注释（本轮不测速）", ...}`，所有节点 `speed` 为 `null`。
+> **当前状态：下载速度测速已恢复启用**（`fetch.py` 主流程调用 `speedtest.measure_speed`），仅对延迟可连通节点测速。`stats.json` 的 `speedtest` 段含 `eligible`/`tested`/`ok`/失败统计与速度分布。
 
-- 含义（恢复后）：仅对延迟可连通（`delay` 非空）的节点，经 mihomo 内核从 `https://cachefly.cachefly.net/50mb.test` 下载 512KB 分段（HTTP Range `0-524287`）测得的下载速率，单位 KB/s（整数）。
+- 含义：仅对延迟可连通（`delay` 非空）的节点，经 mihomo 内核从 `https://cachefly.cachefly.net/50mb.test` 下载 512KB 分段（HTTP Range `0-524287`）测得的下载速率，单位 KB/s（整数）。
 - 口径：`下载字节数 / (总耗时 - 首字节时间)`，排除建连、TLS 握手与首字节等待；curl `-r` 限定 512KB、`--max-filesize 4MB` 防止服务端忽略 Range 时下载整个大文件。
 - 成功条件：HTTP 200/206 且收到了数据；若 10 秒内未下完 512KB（curl `--max-time 10` 超时），只要有至少 0.5 秒的稳定传输，就按已传输字节计算速度（记为“部分下载”，仍算成功）；连接失败/无数据/非 200/206 则为 `null`。
 - `nodes.json`：`speed` 为整数 KB/s；未进入速度测速（延迟未通过）或测速失败为 `null`。
@@ -200,7 +200,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - **手动**：在仓库 Actions 页面点击 "Run workflow" 即可立即触发
 - **路径触发**：`fetch.py`、`latency.py`、`speedtest.py`、`sources.json`、workflow 自身变更推送时触发
 - **测速内核缓存**：通过 `actions/cache` 缓存 `.mihomo/`（约 22MB，v1.19.35）与 `.xray/`（约 20MB，v25.10.15），首次运行经 gh-proxy.com 下载，后续命中缓存直接复用；缓存仅含内核，订阅内容每次运行全部重新抓取
-- **超时**：job `timeout-minutes: 60`（抓取 + 首次下载内核 + 双内核全量延迟测速；下载速度测速已停用）
+- **超时**：job `timeout-minutes: 90`（抓取 + 首次下载内核 + 双内核全量延迟测速 + 可连通节点下载速度测速）
 - 每次运行自动提交 `output/` 下的结果到仓库（`nodes.txt` 仅含可连通节点，其余产物全量；`stats.json` 的 `latency` 含 `engines.mihomo` / `engines.xray` 分内核汇总）
 
 如需修改频率，编辑 workflow 中的 `cron` 表达式。
