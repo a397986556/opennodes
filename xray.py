@@ -532,6 +532,25 @@ def xray_supported(rec):
     return proto in _XRAY_PROTOCOLS
 
 
+def _ensure_reality_utls(ob):
+    """确保 REALITY 客户端 outbound 携带合法 uTLS 指纹。
+
+    Xray 内核要求 security=reality 的 outbound 必须设置
+    realitySettings.fingerprint，否则启动即 FATAL:
+    "uTLS is required by reality client"，并导致整批 Xray 测速全部失败。
+    分享链接常省略 fp 参数或给出非法值，这里统一兜底为 chrome。
+    """
+    ss = ob.get("streamSettings")
+    if not isinstance(ss, dict) or ss.get("security") != "reality":
+        return
+    rs = ss.get("realitySettings")
+    if not isinstance(rs, dict):
+        return
+    fp = str(rs.get("fingerprint") or "").strip().lower()
+    if fp not in _FINGERPRINTS:
+        rs["fingerprint"] = "chrome"
+
+
 def to_outbound(rec, name):
     """统一入口：优先 sing-box 原始 dict，其次 URI。
     对 xray 不支持的协议返回 None（交回 mihomo）。"""
@@ -541,8 +560,12 @@ def to_outbound(rec, name):
     if isinstance(raw, dict):
         ob = outbound_from_singbox(raw, name)
         if ob:
+            _ensure_reality_utls(ob)
             return ob
-    return outbound_from_uri(rec, name)
+    ob = outbound_from_uri(rec, name)
+    if ob:
+        _ensure_reality_utls(ob)
+    return ob
 
 
 # ---------------- Xray 二进制 ----------------
@@ -784,6 +807,18 @@ def run_probe(binary, proxy_map, target_host, target_port, timeout_ms, concurren
         if not m:
             m = re.search(r"\b(n\d{5})\b", tail)
         tag = m.group(1) if m else None
+        # 部分启动期 FATAL 只给出 outbound 数组下标（如
+        # "initialize outbound[0]: uTLS is required by reality client"），不含 tag。
+        # outbounds 顺序为 sorted(proxy_map) 后追加 direct，据此把下标映射回 tag。
+        if not tag:
+            mi = re.search(r"initialize outbound\[(\d+)\]", tail)
+            if mi:
+                pos = int(mi.group(1))
+                order = sorted(active)
+                if pos < len(order):
+                    cand = active[order[pos]]["tag"]
+                    if cand not in [ob["tag"] for ob in list(active.values())[-1:]]:
+                        tag = cand
         if tag and tag in [ob["tag"] for ob in active.values()]:
             bad_idx = next(i for i, ob in active.items() if ob["tag"] == tag)
             dropped[bad_idx] = f"配置校验失败: {tag}"

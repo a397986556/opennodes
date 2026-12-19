@@ -49,6 +49,8 @@ FLOWS = {"", "xtls-rprx-vision", "xtls-rprx-vision-udp443"}
 XHTTP_MODES = {"auto", "packet-up", "stream-up", "stream-one"}
 NETWORKS = {"raw", "xhttp", "kcp", "grpc", "ws", "httpupgrade", "xdrive"}
 KCP_HEADER_TYPES = {"srtp", "utp", "wechat-video", "dtls", "wireguard", "dns"}
+# Xray / V2RayN 认可的 uTLS 指纹（REALITY 客户端必填）
+FINGERPRINTS = {"chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random"}
 
 
 def _q1(q, key, default=""):
@@ -238,6 +240,14 @@ def build_profile(link, core_type=CORE_XRAY):
                          "GrpcMode": _q1(q, "mode") or "gun"}
     else:
         return None
+
+    # REALITY 客户端必须携带合法 uTLS 指纹，否则 Xray 内核启动即 FATAL:
+    # "uTLS is required by reality client"。分享链接常省略 fp 参数或给出非法值，
+    # 统一兜底为 chrome（与测速端 _ensure_reality_utls 保持一致）。
+    if rec.get("StreamSecurity") == "reality" or rec.get("PublicKey"):
+        fp = str(rec.get("Fingerprint") or "").strip().lower()
+        if fp not in FINGERPRINTS:
+            rec["Fingerprint"] = "chrome"
 
     # V2RayN 的 ProtoExtra / TransportExtra 是 JSON 字符串字段
     rec["ProtoExtra"] = json.dumps(proto_extra, ensure_ascii=False, separators=(",", ":"))
