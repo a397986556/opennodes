@@ -31,8 +31,9 @@ from urllib.parse import urlsplit, parse_qs, unquote
 # 需要走 Xray 内部链接的传输（sing-box 不支持这些传输）
 XRAY_TRANSPORTS = {"xhttp", "splithttp", "kcp", "xdrive"}
 
-# EConfigType
-CONFIG_TYPE = {"vmess": 1, "vless": 5, "trojan": 6}
+# EConfigType（2dust/v2rayN Enums/EConfigType.cs @ 8.0.6）
+# 注意：Hysteria(v1) 与 SSR 在该版本无对应枚举，V2RayN 不支持，无法生成内部链接。
+CONFIG_TYPE = {"vmess": 1, "vless": 5, "trojan": 6, "tuic": 8, "anytls": 11}
 # ECoreType：Xray=2, sing_box=24（见 2dust/v2rayN Enums/ECoreType.cs @ 8.0.6）
 CORE_XRAY = 2
 CORE_SINGBOX = 24
@@ -241,6 +242,43 @@ def build_profile(link, core_type=CORE_XRAY):
             transport = {"GrpcAuthority": _q1(q, "authority"),
                          "GrpcServiceName": _q1(q, "serviceName"),
                          "GrpcMode": _q1(q, "mode") or "gun"}
+
+    elif link.startswith(("anytls://", "tuic://")):
+        # sing-box 专用协议：Xray 不支持（Global.XraySupportConfigType 不含二者），
+        # 必须预设 sing_box(CoreType=24) 才能启动。两种核心均只接受 raw 传输。
+        u = urlsplit(link)
+        q = parse_qs(u.query, keep_blank_values=True)
+        addr = u.hostname or ""
+        port = _int(u.port, 443)
+        raw_user = unquote(u.username or "")
+        if not addr or not port:
+            return None
+        is_anytls = link.startswith("anytls://")
+        rec["ConfigType"] = CONFIG_TYPE["anytls"] if is_anytls else CONFIG_TYPE["tuic"]
+        rec["Address"], rec["Port"] = addr, port
+        rec["Remarks"] = _clean_text(unquote(u.fragment or ""))
+        rec["Network"] = "raw"
+        rec["StreamSecurity"] = _norm_sec(_q1(q, "security") or "tls")
+        rec["Sni"] = _clean_text(_q1(q, "sni") or _q1(q, "peer"))
+        rec["Alpn"] = _clean_text(_q1(q, "alpn"))
+        rec["Fingerprint"] = _clean_text(_q1(q, "fp"))
+        rec["PublicKey"] = _clean_text(_q1(q, "pbk"))
+        rec["ShortId"] = _clean_text(_q1(q, "sid"))
+        rec["SpiderX"] = _clean_text(_q1(q, "spx"))
+        if is_anytls:
+            rec["Password"] = raw_user
+            if _q1(q, "insecure").lower() in ("1", "true"):
+                rec["AllowInsecure"] = "true"
+        else:
+            # tuic 的 userinfo 为 uuid:password；urlsplit 已按首个 ':' 拆成 username/password，
+            # password 里若还有 ':' 会完整保留在 u.password 中（与 V2RayN Split(':',2) 一致）。
+            rec["Username"] = raw_user
+            rec["Password"] = unquote(u.password or "")
+            if _q1(q, "allow_insecure").lower() in ("1", "true"):
+                rec["AllowInsecure"] = "true"
+            proto_extra = {"CongestionControl": _q1(q, "congestion_control")}
+        if not rec["Password"]:
+            return None
     else:
         return None
 
@@ -266,7 +304,7 @@ def to_v2rayn_link(link, core_type=CORE_XRAY):
     try:
         json_str = json.dumps(rec, ensure_ascii=False, separators=(",", ":"))
         encoded = base64.urlsafe_b64encode(json_str.encode("utf-8")).decode("ascii").rstrip("=")
-        ct = {1: "vmess", 5: "vless", 6: "trojan"}.get(rec["ConfigType"], "vless")
+        ct = {1: "vmess", 5: "vless", 6: "trojan", 8: "tuic", 11: "anytls"}.get(rec["ConfigType"], "vless")
         return f"v2rayn://{ct}/{encoded}"
     except Exception:
         return None
@@ -274,6 +312,13 @@ def to_v2rayn_link(link, core_type=CORE_XRAY):
 
 def needs_xray_link(network):
     return str(network or "").lower() in XRAY_TRANSPORTS
+
+
+def needs_singbox_protocol_link(link):
+    """anytls/tuic 是 sing-box 专用协议：Xray 的 XraySupportConfigType 不含二者，
+    标准链接导入后默认走 Xray 会「运行 core 失败」。必须转 sing_box 内部链接。"""
+    s = str(link or "").lower()
+    return s.startswith(("anytls://", "tuic://"))
 
 
 def _is_public_address(host):

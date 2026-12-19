@@ -1484,6 +1484,12 @@ def main():
                 if inner:
                     link = inner
                     v2rayn_count += 1
+            elif v2raynlink.needs_singbox_protocol_link(link):
+                # anytls/tuic：sing-box 专用协议，Xray 不支持，预设 sing_box 核心
+                inner = v2raynlink.to_v2rayn_link(link, core_type=v2raynlink.CORE_SINGBOX)
+                if inner:
+                    link = inner
+                    singbox_count += 1
             elif v2raynlink.needs_singbox_link(r):
                 inner = v2raynlink.to_v2rayn_link(link, core_type=v2raynlink.CORE_SINGBOX)
                 if inner:
