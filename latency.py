@@ -34,6 +34,16 @@ DEFAULT_TIMEOUT_MS = 3000
 DEFAULT_CONCURRENCY = 256
 MIHOMO_REPO = "MetaCubeX/mihomo"
 GH_PROXY = "https://gh-proxy.com/"
+GH_PROXY_ALT = "https://gh-proxy.org/"
+
+
+def _switch_gh_proxy(url):
+    """在 gh-proxy.com / gh-proxy.org 之间切换；非 gh-proxy 地址原样返回。"""
+    if "gh-proxy.com/" in url:
+        return url.replace("gh-proxy.com/", "gh-proxy.org/", 1)
+    if "gh-proxy.org/" in url:
+        return url.replace("gh-proxy.org/", "gh-proxy.com/", 1)
+    return url
 
 FINGERPRINTS = {"chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random"}
 
@@ -655,7 +665,8 @@ def ensure_mihomo(workdir, download, log=print):
     if not asset:
         raise RuntimeError(f"不支持的平台: {platform.system()} {platform.machine()}")
     url = f"https://github.com/{MIHOMO_REPO}/releases/download/v{version}/{asset}"
-    urls = [GH_PROXY + url, url]
+    # 只走 gh-proxy（主域名失败自动切备用域名），不再直连 github.com
+    urls = [GH_PROXY + url, GH_PROXY_ALT + url]
     last_err = None
     system = platform.system().lower()
     for u in urls:

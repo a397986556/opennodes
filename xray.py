@@ -40,7 +40,17 @@ DEFAULT_CONCURRENCY = 256
 XRAY_VERSION = "25.10.15"
 XRAY_REPO = "XTLS/Xray-core"
 GH_PROXY = "https://gh-proxy.com/"
+GH_PROXY_ALT = "https://gh-proxy.org/"
 BASE_PORT = 21000
+
+
+def _switch_gh_proxy(url):
+    """在 gh-proxy.com / gh-proxy.org 之间切换；非 gh-proxy 地址原样返回。"""
+    if "gh-proxy.com/" in url:
+        return url.replace("gh-proxy.com/", "gh-proxy.org/", 1)
+    if "gh-proxy.org/" in url:
+        return url.replace("gh-proxy.org/", "gh-proxy.com/", 1)
+    return url
 
 _FINGERPRINTS = {"chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random"}
 _SS_CIPHERS = {
@@ -604,8 +614,20 @@ def ensure_xray(workdir, download, log=print):
     asset = _platform_asset(want)
     if not asset:
         raise RuntimeError(f"不支持的平台: {platform.system()} {platform.machine()}")
-    url = f"{GH_PROXY}https://github.com/{XRAY_REPO}/releases/download/v{want}/{asset}"
-    _download_bytes(download, url, workdir, log)
+    raw_url = f"https://github.com/{XRAY_REPO}/releases/download/v{want}/{asset}"
+    # 主域名失败自动切备用域名（只走 gh-proxy，不直连 github.com）
+    last_err = None
+    for proxy in (GH_PROXY, GH_PROXY_ALT):
+        url = proxy + raw_url
+        try:
+            _download_bytes(download, url, workdir, log)
+            last_err = None
+            break
+        except Exception as e:
+            last_err = e
+            log(f"  [xray] {proxy.split('/')[2]} 下载失败: {type(e).__name__}: {e}", flush=True)
+    if last_err is not None:
+        raise RuntimeError(f"xray 下载失败（主/备域名均失败）: {type(last_err).__name__}: {last_err}")
     target = os.path.join(workdir, exe)
     if not os.path.isfile(target) or os.path.getsize(target) < 5_000_000:
         raise RuntimeError("xray 解压失败或文件异常")

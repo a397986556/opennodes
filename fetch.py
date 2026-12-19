@@ -8,8 +8,8 @@
 
 设计目标：
   - 零第三方依赖（仅 Python 标准库），便于 GitHub Actions 直接运行
-  - 下载通道：GitHub 文件统一经 gh-proxy.com 代理（https://gh-proxy.com/https://raw.githubusercontent.com/...）
-  - 下载容错：url 失败自动切换 mirror，再回退 curl -4（必要时 r.jina.ai 读代理）
+  - 下载通道：GitHub 文件统一经 gh-proxy 代理（gh-proxy.com 主 / gh-proxy.org 备，均形如 https://gh-proxy.com/https://raw.githubusercontent.com/...）
+  - 下载容错：url 失败自动切换 mirror，再回退 curl -4（必要时 r.jina.ai 读代理），gh-proxy 主域名失败自动切备用域名
   - 多格式：raw 明文订阅 / base64 整文件订阅
   - 多协议：vmess / vless / trojan / ss / ssr / hysteria2 / hy2 / anytls / https
   - 健壮解析：处理行尾粘连协议名等脏数据
@@ -42,13 +42,25 @@ OUT_DIR = os.path.join(HERE, "output")
 
 UA = "Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)"
 
-# GitHub 文件统一经 gh-proxy.com 代理下载（sources.json 中的 GitHub 类地址均已写成该形式）
+# GitHub 文件统一经 gh-proxy 代理下载（sources.json 中的 GitHub 类地址均已写成该形式）。
+# 主域名 gh-proxy.com；主域名全部回退仍失败时，自动切换备用域名 gh-proxy.org 重试。
 GH_PROXY = "https://gh-proxy.com/"
+GH_PROXY_ALT = "https://gh-proxy.org/"
+GH_PROXIES = (GH_PROXY, GH_PROXY_ALT)
+
+
+def _switch_gh_proxy(url):
+    """在 gh-proxy.com / gh-proxy.org 之间切换域名；非 gh-proxy 地址原样返回。"""
+    if "gh-proxy.com/" in url:
+        return url.replace("gh-proxy.com/", "gh-proxy.org/", 1)
+    if "gh-proxy.org/" in url:
+        return url.replace("gh-proxy.org/", "gh-proxy.com/", 1)
+    return url
 
 
 def via_gh_proxy(url):
-    """把 GitHub 文件地址包装为 gh-proxy.com 代理地址；已包装或非 GitHub 地址原样返回。"""
-    if not url or url.startswith(GH_PROXY):
+    """把 GitHub 文件地址包装为 gh-proxy 代理地址；已包装或非 GitHub 地址原样返回。"""
+    if not url or url.startswith(GH_PROXIES):
         return url
     if url.startswith(("https://raw.githubusercontent.com/",
                        "https://github.com/",
@@ -132,12 +144,13 @@ def _download_reader(url, timeout=60):
     return _strip_reader_wrapper(raw)
 
 
-def download(url, timeout=60, reader_fallback=False, fresh=False):
+def download(url, timeout=60, reader_fallback=False, fresh=False, _proxy_switched=False):
     """下载文本：优先 IPv4 直连（urllib），失败回退 curl -4，
     仍失败且 reader_fallback 为真时走 r.jina.ai 读代理。
-    经 gh-proxy.com 的大文件（xiaoji235 约 15MB）响应较慢，默认超时放宽到 60s。
+    经 gh-proxy 的大文件（xiaoji235 约 15MB）响应较慢，默认超时放宽到 60s。
     fresh=True 用于订阅抓取：每次请求都在 URL 上附加唯一 _ts 并发送 no-cache 头，
-    确保不使用 CDN/反代/中间层的旧缓存，真正回源重新抓取。"""
+    确保不使用 CDN/反代/中间层的旧缓存，真正回源重新抓取。
+    所有回退均失败且 URL 为 gh-proxy 地址时，切换主/备域名重试一次。"""
     if fresh:
         url = bust_cache(url)
     try:
@@ -170,6 +183,14 @@ def download(url, timeout=60, reader_fallback=False, fresh=False):
                 errors.append("reader: 空内容")
             except Exception as third:
                 errors.append(f"reader: {third}")
+        # 主域名全部回退失败 -> 切换 gh-proxy 主/备域名重试一次（避免无限递归）
+        alt = _switch_gh_proxy(url)
+        if not _proxy_switched and alt != url:
+            try:
+                return download(alt, timeout=timeout, reader_fallback=reader_fallback,
+                                fresh=False, _proxy_switched=True)
+            except Exception as switched_err:
+                errors.append(f"备用域名重试: {switched_err}")
         raise RuntimeError(" | ".join(errors))
 
 
@@ -315,12 +336,13 @@ def run_source_handler(src):
 
 
 def _join_url(base, rel):
-    """补全相对链接；若 base 是 gh-proxy.com 包装地址，先在原始地址上补全再重新包装，
+    """补全相对链接；若 base 是 gh-proxy 包装地址，先在原始地址上补全再重新包装，
     避免 urljoin 把 https://gh-proxy.com/https://raw... 里的双斜杠折叠成 https:/raw...。"""
-    if base.startswith(GH_PROXY):
-        inner = base[len(GH_PROXY):]
-        if inner.startswith("http://") or inner.startswith("https://"):
-            return via_gh_proxy(urljoin(inner, rel))
+    for proxy in GH_PROXIES:
+        if base.startswith(proxy):
+            inner = base[len(proxy):]
+            if inner.startswith("http://") or inner.startswith("https://"):
+                return via_gh_proxy(urljoin(inner, rel))
     return urljoin(base, rel)
 
 
