@@ -1,6 +1,8 @@
 # 代理节点聚合器
 
-定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计、真实延迟测速与下载速度测速，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖（延迟测速使用 mihomo + xray 双内核，由脚本自动下载；下载速度测速使用 mihomo）。
+定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖。可选做真实延迟测速（mihomo + xray 双内核）与下载速度测速（mihomo）。
+
+> **测速开关（当前：延迟测速关、下载测速关）**：`sources.json` 顶层 `enable_latency` / `enable_speedtest` 控制两项测速，缺省为 `true`。当前均为 `false`，即不测延迟、不测速度，`nodes.txt` 与 `nodes_v2rayn.txt` **输出全部去重节点**（不做可连通过滤），`nodes.json` 不含 `delay`/`speed` 字段，`stats.json` 的 `latency` / `speedtest` 段标记 `disabled: true`，报告标注「已停用」。需要恢复测速时把开关改回 `true` 即可：此时订阅恢复为「仅含延迟可连通节点」的原行为。
 
 ## 工作原理
 
@@ -69,6 +71,7 @@ V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `s
 - `stats.json` 的 `latency` 汇总字段：`url`、`timeout_ms`、`total`（两路合计）、`ok`（两路合计可连通）、`engines.mihomo` / `engines.xray`（各自独立的 `total`/`tested`/`ok`/`skipped`/`median_ms` 等）；mihomo 部分另含 `concurrency`、`failed`、`ok_rate`、`min_ms`、`avg_ms`、`p90_ms`、`max_ms`。内核准备失败时对应引擎含 `error` 字段。
 - mihomo 部分由 `latency.py` 完成：把所有节点一次性写入 mihomo 的 `proxies` 配置，启动本地内核（随机控制端口，仅监听 127.0.0.1），通过 REST API `/proxies/{name}/delay` 并发（256）测速；配置校验（`mihomo -t`）若报个别 proxy 非法，会自动按索引剔除后重试。
 - Xray 部分由 `xray.py` 完成：把节点转成 Xray outbound（支持 xhttp/kcp/xdrive 传输及 sing-box 的 vmess/vless/ss/trojan），为每个节点分配一个本地 socks5 入站端口并按 routing 绑定到对应出站，用本地 socks5 客户端并发访问 `generate_204` 测延迟。Xray 内核固定 v25.10.15（同时支持 xhttp 与 `allowInsecure`），经 gh-proxy.com 下载并缓存到 `.xray/`。
+- **REALITY 的 uTLS 指纹**：Xray 要求 `security=reality` 的 outbound 必须带 `realitySettings.fingerprint`，否则内核启动即 `FATAL: uTLS is required by reality client`（该 FATAL 报 `outbound[0]` 数组下标，会让整批 Xray 测速失败）。`xray.py` 的 `_ensure_reality_utls()` 对缺 `fp` 或 `fp` 非法的 REALITY 节点统一兜底为 `chrome`（`v2raynlink.py` 的 `build_profile()` 同步兜底，避免 V2RayN 导入后同样启动失败）。坏节点剔除逻辑同时支持按 `outbound[N]` 下标定位。
 - Clash YAML 源的节点会把原始映射存于 `_yaml_proxy`，sing-box 源存于 `_singbox`（xray 可承载）或转成 `_yaml_proxy`（hysteria2/tuic/wireguard 交 mihomo）；写出 `nodes.json` 前剔除所有下划线开头的内部字段。
 
 ### 下载速度字段（speed）

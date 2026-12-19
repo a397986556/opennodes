@@ -1093,7 +1093,9 @@ def build_report(rows, stats, generated_at):
     lat = stats.get("latency") or {}
     lat_ok = lat.get("ok", 0)
     lat_tested = lat.get("tested", 0)
-    if lat.get("error"):
+    if lat.get("disabled"):
+        lat_info = "延迟测速：已停用（enable_latency=false）；订阅输出全部去重节点"
+    elif lat.get("error"):
         lat_info = f"延迟测速未完成：{lat['error']}"
     elif lat_tested or (lat.get("engines") or {}).get("xray", {}).get("total"):
         med = lat.get("median_ms")
@@ -1110,7 +1112,9 @@ def build_report(rows, stats, generated_at):
     spd = stats.get("speedtest") or {}
     spd_ok = spd.get("ok", 0)
     spd_tested = spd.get("tested", 0)
-    if spd.get("error"):
+    if spd.get("disabled"):
+        spd_info = "下载速度测速：已停用（enable_speedtest=false）"
+    elif spd.get("error"):
         spd_info = f"下载速度测速未完成：{spd['error']}"
     elif spd_tested:
         med = spd.get("median_kbps")
@@ -1383,28 +1387,49 @@ def main():
     networks = Counter((r["network"] or "未标注") for r in unique)
     tlsmap = Counter((r["tls"] or "无/未标注") for r in unique)
 
+    # 测速开关（sources.json 顶层 enable_latency / enable_speedtest，缺省为 True 保持原行为）
+    enable_latency = cfg.get("enable_latency", True)
+    enable_speedtest = cfg.get("enable_speedtest", True)
+    print(f"\n[测速开关] 延迟测速={'开' if enable_latency else '关'}，下载测速={'开' if enable_speedtest else '关'}", flush=True)
+
     # 延迟测速分两路：
     #   - xhttp/kcp/xdrive 传输、以及 singbox 中 xray 可承载的节点 -> xray 内核
     #   - 其余（含 hysteria2/tuic/wireguard/ssr 等 xray 不支持的协议） -> mihomo 内核
     # 两个 measure 直接写回同一 rec 对象的 delay 字段。
-    print("\n[测速] 开始延迟测速（mihomo + xray 双内核）...", flush=True)
-    xray_idx = {i for i, r in enumerate(unique) if xray.needs_xray(r) and xray.xray_supported(r)}
-    xray_rows = [unique[i] for i in sorted(xray_idx)]
-    mihomo_rows = [r for i, r in enumerate(unique) if i not in xray_idx]
-    print(f"  [分工] xray {len(xray_rows)} 个 / mihomo {len(mihomo_rows)} 个", flush=True)
-    latency_summary = latency.measure(mihomo_rows, download, log=lambda msg, **kw: print(msg, flush=True))
-    xray_summary = {"engine": "xray", "total": 0, "tested": 0, "ok": 0, "skipped": 0}
-    if xray_rows:
-        xray_summary = xray.measure(xray_rows, download, log=lambda msg, **kw: print(msg, flush=True))
-    # 汇总两路延迟（stats 中单列 xray_latency，latency 仅统计 mihomo 部分）
-    total_lat = latency_summary.get("total", 0) + xray_summary.get("total", 0)
-    ok_lat = latency_summary.get("ok", 0) + xray_summary.get("ok", 0)
-    latency_combined = dict(latency_summary)
-    latency_combined["total"] = total_lat
-    latency_combined["ok"] = ok_lat
-    latency_combined["engines"] = {"mihomo": latency_summary, "xray": xray_summary}
+    if enable_latency:
+        print("\n[测速] 开始延迟测速（mihomo + xray 双内核）...", flush=True)
+        xray_idx = {i for i, r in enumerate(unique) if xray.needs_xray(r) and xray.xray_supported(r)}
+        xray_rows = [unique[i] for i in sorted(xray_idx)]
+        mihomo_rows = [r for i, r in enumerate(unique) if i not in xray_idx]
+        print(f"  [分工] xray {len(xray_rows)} 个 / mihomo {len(mihomo_rows)} 个", flush=True)
+        latency_summary = latency.measure(mihomo_rows, download, log=lambda msg, **kw: print(msg, flush=True))
+        xray_summary = {"engine": "xray", "total": 0, "tested": 0, "ok": 0, "skipped": 0}
+        if xray_rows:
+            xray_summary = xray.measure(xray_rows, download, log=lambda msg, **kw: print(msg, flush=True))
+        # 汇总两路延迟（stats 中单列 xray_latency，latency 仅统计 mihomo 部分）
+        total_lat = latency_summary.get("total", 0) + xray_summary.get("total", 0)
+        ok_lat = latency_summary.get("ok", 0) + xray_summary.get("ok", 0)
+        latency_combined = dict(latency_summary)
+        latency_combined["total"] = total_lat
+        latency_combined["ok"] = ok_lat
+        latency_combined["engines"] = {"mihomo": latency_summary, "xray": xray_summary}
+    else:
+        print("[测速] 延迟测速已停用，跳过。", flush=True)
+        latency_summary = {"engine": "mihomo", "total": 0, "tested": 0, "ok": 0, "skipped": 0, "disabled": True}
+        xray_summary = {"engine": "xray", "total": 0, "tested": 0, "ok": 0, "skipped": 0, "disabled": True}
+        total_lat = 0
+        ok_lat = 0
+        latency_combined = dict(latency_summary)
+        latency_combined["total"] = 0
+        latency_combined["ok"] = 0
+        latency_combined["engines"] = {"mihomo": latency_summary, "xray": xray_summary}
+
     # 下载速度测速：仅对延迟可连通的节点测速（结果写回每条记录的 speed 字段）。
-    speed_summary = speedtest.measure_speed(unique, download, log=lambda msg, **kw: print(msg, flush=True))
+    if enable_speedtest:
+        speed_summary = speedtest.measure_speed(unique, download, log=lambda msg, **kw: print(msg, flush=True))
+    else:
+        print("[测速] 下载速度测速已停用，跳过。", flush=True)
+        speed_summary = {"total": 0, "eligible": 0, "tested": 0, "ok": 0, "failed": 0, "disabled": True}
     # 剔除内部字段（_yaml_proxy / _singbox / _xray / _delay_err / _xray_err 等），保留 delay
     public_rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in unique]
 
@@ -1422,16 +1447,24 @@ def main():
         "tls": {str(k): v for k, v in tlsmap.items()},
         "latency": latency_combined,
         "speedtest": speed_summary,
+        "testing": {"latency_enabled": enable_latency, "speedtest_enabled": enable_speedtest},
     }
 
     # 输出 JSON（保留 link、delay、speed，供导入/测速结果使用）
     with open(os.path.join(OUT_DIR, "nodes.json"), "w", encoding="utf-8") as f:
         json.dump(public_rows, f, ensure_ascii=False, indent=1)
-    # 输出订阅文本：仅保留延迟可连通的节点链接（延迟测速成功且可导入）
-    # 无 URI 链接的记录（Clash YAML 来源）无法写入订阅文本，同样跳过。
+    # 输出订阅文本：有 URI 链接的记录全部写入；延迟测速开启时仅保留可连通节点（原行为），
+    # 关闭时输出全部去重节点。无 URI 链接的记录（Clash YAML 来源）无法写入订阅文本，跳过。
+    def _subscribable(r):
+        if not r.get("link"):
+            return False
+        if enable_latency and not isinstance(r.get("delay"), (int, float)):
+            return False
+        return True
+
     with open(os.path.join(OUT_DIR, "nodes.txt"), "w", encoding="utf-8") as f:
         for r in public_rows:
-            if r.get("link") and isinstance(r.get("delay"), (int, float)):
+            if _subscribable(r):
                 f.write(r["link"] + "\n")
     # 输出 V2RayN 专用订阅：需预设核心的节点改写为 v2rayn:// 内部链接，其余保持标准链接。
     #   (1) xhttp/kcp/xdrive/splithttp：sing-box 不支持，预设 Xray(CoreType=2)；
@@ -1443,7 +1476,7 @@ def main():
     singbox_count = 0
     with open(os.path.join(OUT_DIR, "nodes_v2rayn.txt"), "w", encoding="utf-8") as f:
         for r in public_rows:
-            if not (r.get("link") and isinstance(r.get("delay"), (int, float))):
+            if not _subscribable(r):
                 continue
             link = r["link"]
             if v2raynlink.needs_xray_link(r.get("network")):
@@ -1480,12 +1513,18 @@ def main():
     print(f"抓取 {len(all_rows)} 条 → 去重 {len(unique)} 条")
     print(f"协议: {stats['protocols']}")
     print(f"地区 TOP5: {stats['regions'][:5]}")
-    print(f"延迟测速: 可连通 {ok_lat}/{total_lat}（mihomo {latency_summary.get('ok', 0)}"
-          f"+ xray {xray_summary.get('ok', 0)}）")
-    print(f"下载测速: 成功 {speed_summary.get('ok', 0)}/{speed_summary.get('tested', 0)}"
-          f"（可测 {speed_summary.get('eligible', 0)}，失败 {speed_summary.get('failed', 0)}）"
-          f"{'；错误: ' + speed_summary['error'] if speed_summary.get('error') else ''}")
-    print(f"nodes.txt 可连通节点: {sum(1 for r in public_rows if r.get('link') and isinstance(r.get('delay'), (int, float)))}")
+    if enable_latency:
+        print(f"延迟测速: 可连通 {ok_lat}/{total_lat}（mihomo {latency_summary.get('ok', 0)}"
+              f"+ xray {xray_summary.get('ok', 0)}）")
+    else:
+        print("延迟测速: 已停用（enable_latency=false）")
+    if enable_speedtest:
+        print(f"下载测速: 成功 {speed_summary.get('ok', 0)}/{speed_summary.get('tested', 0)}"
+              f"（可测 {speed_summary.get('eligible', 0)}，失败 {speed_summary.get('failed', 0)}）"
+              f"{'；错误: ' + speed_summary['error'] if speed_summary.get('error') else ''}")
+    else:
+        print("下载测速: 已停用（enable_speedtest=false）")
+    print(f"nodes.txt 节点数: {sum(1 for r in public_rows if _subscribable(r))}")
     print(f"nodes_v2rayn.txt 预设 Xray 核心的 Xray-only 节点: {v2rayn_count}")
     print(f"nodes_v2rayn.txt 预设 sing_box 核心（避开不安全检查）的节点: {singbox_count}")
     print(f"输出目录: {OUT_DIR}")

@@ -61,7 +61,7 @@ def _q1(q, key, default=""):
 
 
 def _b64json(s):
-    s = (s or "").strip()
+    s = str(s or "").strip()
     pad = "=" * (-len(s) % 4)
     try:
         return json.loads(base64.b64decode(s + pad).decode("utf-8", "replace"))
@@ -77,7 +77,8 @@ def _int(v, default=0):
 
 
 def _norm_net(net):
-    net = (net or "").strip().lower()
+    # vmess JSON 的 net 偶见布尔/数字等脏值，统一转字符串再处理
+    net = str(net or "").strip().lower()
     if net == "splithttp":
         return "xhttp"
     if net in ("tcp", ""):
@@ -86,7 +87,9 @@ def _norm_net(net):
 
 
 def _norm_sec(sec):
-    sec = (sec or "").strip().lower()
+    # vmess JSON 的 tls 常为布尔 true/false（旧格式），统一转字符串；
+    # str(True).lower()=="true" 命中下面的映射 -> tls，str(False)=="false" -> 空。
+    sec = str(sec or "").strip().lower()
     if sec in ("tls", "reality"):
         return sec
     if sec in ("xtls", "true", "1"):
@@ -103,7 +106,7 @@ def build_profile(link, core_type=CORE_XRAY):
 
     core_type: 预设的核心（默认 Xray=2）；对命中不安全检查的节点传 CORE_SINGBOX=24。
     """
-    link = (link or "").strip()
+    link = str(link or "").strip()
     proto_extra = {}
     transport = {}
     rec = {
@@ -322,7 +325,7 @@ def needs_singbox_link(node):
             pe = json.loads(rec.get("ProtoExtra") or "{}")
         except Exception:
             pe = {}
-        enc = (pe.get("VlessEncryption") or "").strip().lower()
+        enc = str(pe.get("VlessEncryption") or "").strip().lower()
         if enc and enc != "none":
             return False
     # 地址必须是公网
