@@ -1,27 +1,27 @@
 # 订阅源汇总
 
-- 生成时间：2026-12-19 17:44:37 UTC+8
+- 生成时间：2026-12-19 18:26:11 UTC+8
 - 订阅数量：51（成功 51 / 失败 0）
 - 说明：每行对应一个订阅；“订阅源地址”为本次运行实际抓取使用的地址（动态订阅为解析后的实时链接，多个地址以 `<br>` 分隔）。
 
 | # | 订阅名称 | 状态 | 格式 | 节点数 | 订阅源地址 | 备注 / 项目页 |
 |---:|---|---|---|---:|---|---|
-| 1 | ALIILAPRO/server.txt | 成功 | raw | 6934 | https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt | https://github.com/ALIILAPRO/v2rayNG-Config |
-| 2 | ALIILAPRO/sub.txt | 成功 | base64 | 6934 | https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt | https://github.com/ALIILAPRO/v2rayNG-Config |
+| 1 | ALIILAPRO/server.txt | 成功 | raw | 6935 | https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt | https://github.com/ALIILAPRO/v2rayNG-Config |
+| 2 | ALIILAPRO/sub.txt | 成功 | base64 | 6935 | https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt | https://github.com/ALIILAPRO/v2rayNG-Config |
 | 3 | 0xRadikal/Free-v2ray-Configs | 成功 | raw | 12000 | https://gh-proxy.com/https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt | https://github.com/0xRadikal/Free-v2ray-Configs |
 | 4 | Andrejewild/happ-v2rayng-configs | 成功 | raw | 20 | https://gh-proxy.com/https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/sub.txt | https://github.com/Andrejewild/happ-v2rayng-configs |
 | 5 | Pawdroid | 成功 | base64 | 20 | https://gh-proxy.com/https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub | https://github.com/Pawdroid/Free-servers |
 | 6 | HakurouKen | 成功 | raw | 405 | https://gh-proxy.com/https://raw.githubusercontent.com/HakurouKen/free-node/refs/heads/main/public | https://github.com/HakurouKen/free-node |
-| 7 | Barabama | 成功 | raw+yaml | 5840 | https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.yaml | https://github.com/Barabama/FreeNodes |
+| 7 | Barabama | 成功 | raw+yaml | 8074 | https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.yaml | https://github.com/Barabama/FreeNodes |
 | 8 | free-nodes/v2rayfree | 成功 | base64 | 61 | https://gh-proxy.com/https://raw.githubusercontent.com/free-nodes/v2rayfree/refs/heads/main/sub | https://github.com/free-nodes/v2rayfree |
 | 9 | ermaozi01 | 成功 | base64+yaml | 60 | https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi01/free_clash_vpn/refs/heads/main/subscribe/v2ray.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/ermaozi01/free_clash_vpn/refs/heads/main/subscribe/clash.yml | https://github.com/ermaozi01/free_clash_vpn |
 | 10 | DaBao-Lee | 成功 | base64 | 888 | https://gh-proxy.com/https://raw.githubusercontent.com/DaBao-Lee/V2RayN-NodeShare/main/base64 | https://github.com/DaBao-Lee/V2RayN-NodeShare |
-| 11 | mfuu | 成功 | base64 | 310 | https://gh-proxy.com/https://raw.githubusercontent.com/mfuu/FreeProxies/master/sub | https://github.com/mfuu/FreeProxies |
+| 11 | mfuu | 成功 | base64 | 306 | https://gh-proxy.com/https://raw.githubusercontent.com/mfuu/FreeProxies/master/sub | https://github.com/mfuu/FreeProxies |
 | 12 | chengaopan | 成功 | base64+yaml | 699 | https://gh-proxy.com/https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.meta.yml | https://github.com/chengaopan/AutoMergePublicNodes |
 | 13 | free18 | 成功 | base64 | 425 | https://gh-proxy.com/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt | https://github.com/free18/v2ray |
-| 14 | snakem982 | 成功 | base64 | 64 | https://gh-proxy.com/https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt | https://github.com/snakem982/proxypool |
+| 14 | snakem982 | 成功 | base64 | 63 | https://gh-proxy.com/https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt | https://github.com/snakem982/proxypool |
 | 15 | xiaoji235 | 成功 | raw | 6776 | https://gh-proxy.com/https://raw.githubusercontent.com/xiaoji235/airport-free/main/v2ray.txt | https://github.com/xiaoji235/airport-free |
-| 16 | kooker | 成功 | base64+raw+yaml | 715 | https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/kooker.jp.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/byxiaoxi.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/all.yaml | https://github.com/kooker/FreeSubsCheck |
+| 16 | kooker | 成功 | base64+raw+yaml | 683 | https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/kooker.jp.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/byxiaoxi.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/all.yaml | https://github.com/kooker/FreeSubsCheck |
 | 17 | shaoyouvip | 成功 | base64+yaml | 21 | https://gh-proxy.com/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/base64.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/all.yaml | https://github.com/shaoyouvip/free |
 | 18 | wenxig | 成功 | raw | 4 | https://gh-proxy.com/https://raw.githubusercontent.com/wenxig/dongtai-sub/refs/heads/main/data/sub.txt | https://github.com/wenxig/dongtai-sub |
 | 19 | awesome-vpn | 成功 | base64+yaml | 40 | https://gh-proxy.com/https://raw.githubusercontent.com/awesome-vpn/awesome-vpn/master/all<br>https://gh-proxy.com/https://raw.githubusercontent.com/awesome-vpn/awesome-vpn/master/clash.yaml | https://github.com/awesome-vpn/awesome-vpn |
@@ -43,10 +43,10 @@
 | 35 | xituimao | 成功 | base64 | 111 | https://gh-proxy.com/https://raw.githubusercontent.com/xituimao/spider-clash/refs/heads/main/output/subscribe_all.txt | https://github.com/xituimao/spider-clash |
 | 36 | gslege | 成功 | raw | 20 | https://gh-proxy.com/https://raw.githubusercontent.com/gslege/CloudflareIP/refs/heads/main/Vless.txt | https://github.com/gslege/CloudflareIP |
 | 37 | lemonnova | 成功 | base64+json | 334 | https://gh-proxy.com/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/v2rayn.b64<br>https://gh-proxy.com/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/nodes.yaml | https://github.com/lemonnova/free-clash-nodes |
-| 38 | xyfqzy | 成功 | base64 | 12 | https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt | https://github.com/xyfqzy/free-nodes |
+| 38 | xyfqzy | 成功 | base64 | 4 | https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt | https://github.com/xyfqzy/free-nodes |
 | 39 | jichangx | 成功 | base64 | 425 | https://gh-proxy.com/https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt | https://github.com/jichangx/free-nodes |
 | 40 | cbusifabcap | 成功 | raw+yaml | 8259 | https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/Z.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/sub/mihomo.yml | https://github.com/cbusifabcap/daily_free_vpn |
-| 41 | deezertidal | 成功 | yaml | 46 | https://yfamilys.com/subscribe/NkBr-H2mDxro73B3AhHjIj6Ud1BLKcMx | https://github.com/deezertidal/freevpn<br>发现页：https://yfamilys.com/subscribe |
+| 41 | deezertidal | 成功 | yaml | 46 | https://yfamilys.com/subscribe/zSjUHNNjQQ2qlKGU0qY-qRiMyLUiqNYU | https://github.com/deezertidal/freevpn<br>发现页：https://yfamilys.com/subscribe |
 | 42 | xrayfree | 成功 | base64 | 223 | https://www.xrayvip.com/free.txt | https://github.com/xrayfree/free-ssr-ss-v2ray-vpn-clash |
 | 43 | Jsnzkpg | 成功 | yaml | 16 | https://cdn.jsdelivr.net/gh/Jsnzkpg/Jsnzkpg@Jsnzkpg/Jsnzkpg | https://github.com/Jsnzkpg/Jsnzkpg |
 | 44 | Jsnzkpg-stymei | 成功 | base64 | 441 | https://stymei.445569.xyz/ | https://github.com/Jsnzkpg/Jsnzkpg |
