@@ -17,6 +17,7 @@
 
 import base64
 import csv
+import hashlib
 import http.cookiejar
 import json
 import os
@@ -85,6 +86,45 @@ def bust_cache(url):
     params.append("_ts=" + _cache_buster())
     return parsed._replace(query="&".join(params)).geturl()
 
+# ---------------- TLS 策略 ----------------
+# 默认严格校验证书链与主机名；仅对经人工确认证书不可验证的源站才放宽。
+# 可通过环境变量 TLS_INSECURE_HOSTS="a.example.com,b.example.com" 临时追加，
+# 或在 sources.json 单个源上设置 "insecure_tls": true（均不用于内核下载）。
+TLS_INSECURE_HOSTS = frozenset(
+    h.strip().lower() for h in os.environ.get("TLS_INSECURE_HOSTS", "").split(",") if h.strip()
+)
+
+
+def _tls_insecure(url, insecure_tls=False):
+    """判断某个 URL 是否允许跳过证书校验（默认否，白名单/显式开关例外）。"""
+    if insecure_tls:
+        return True
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except Exception:
+        return False
+    return host in TLS_INSECURE_HOSTS
+
+
+def _ssl_context(insecure=False):
+    ctx = ssl.create_default_context()
+    if insecure:
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+    return ctx
+
+
+def _curl_tls_args(insecure):
+    """curl 的 TLS 参数：默认严格校验；Windows Schannel 另加 --ssl-no-revoke
+    以解决本机无 CA 吊销列表时的 CRYPT_E_REVOCATION_OFFLINE，但仍校验证书链。"""
+    args = []
+    if insecure:
+        args.append("-k")
+    elif os.name == "nt":
+        args.append("--ssl-no-revoke")
+    return args
+
+
 # ---------------- 下载 ----------------
 
 def _decode_bytes(data):
@@ -97,14 +137,12 @@ def _decode_bytes(data):
     return data.decode("utf-8", "replace")
 
 
-def _download_urllib_ipv4(url, timeout=40):
+def _download_urllib_ipv4(url, timeout=40, insecure=False):
     """强制 IPv4 下载。无 IPv6 出口的机器（如 GitHub Actions runner）上，
     双栈域名若优先解析到 AAAA 会报 Errno 101 Network is unreachable。
-    请求同时声明 no-cache，禁止中间缓存直接回放旧副本。"""
+    请求同时声明 no-cache，禁止中间缓存直接回放旧副本；默认严格校验 TLS 证书。"""
     import socket
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
+    ctx = _ssl_context(insecure)
     req = urllib.request.Request(url, headers={
         "User-Agent": UA,
         "Cache-Control": "no-cache, no-store, max-age=0",
@@ -137,31 +175,33 @@ def _strip_reader_wrapper(text):
     return body
 
 
-def _download_reader(url, timeout=60):
+def _download_reader(url, timeout=60, insecure=False):
     """通过 r.jina.ai 读代理抓取（仅用于直连失败的源做回退）。"""
     reader = "https://r.jina.ai/" + url
-    raw = _download_urllib_ipv4(reader, timeout=timeout)
+    raw = _download_urllib_ipv4(reader, timeout=timeout, insecure=insecure)
     return _strip_reader_wrapper(raw)
 
 
-def download(url, timeout=60, reader_fallback=False, fresh=False, _proxy_switched=False):
+def download(url, timeout=60, reader_fallback=False, fresh=False, insecure_tls=None, _proxy_switched=False):
     """下载文本：优先 IPv4 直连（urllib），失败回退 curl -4，
     仍失败且 reader_fallback 为真时走 r.jina.ai 读代理。
     经 gh-proxy 的大文件（xiaoji235 约 15MB）响应较慢，默认超时放宽到 60s。
     fresh=True 用于订阅抓取：每次请求都在 URL 上附加唯一 _ts 并发送 no-cache 头，
     确保不使用 CDN/反代/中间层的旧缓存，真正回源重新抓取。
+    默认严格校验 TLS 证书；insecure_tls / TLS_INSECURE_HOSTS 仅作为已确认源站的例外。
     所有回退均失败且 URL 为 gh-proxy 地址时，切换主/备域名重试一次。"""
     if fresh:
         url = bust_cache(url)
+    insecure = _tls_insecure(url, bool(insecure_tls))
     try:
-        return _download_urllib_ipv4(url, timeout=timeout)
+        return _download_urllib_ipv4(url, timeout=timeout, insecure=insecure)
     except Exception as first:
         errors = [f"urllib(ipv4): {first}"]
         curl = shutil.which("curl")
         if curl:
             try:
                 result = subprocess.run(
-                    [curl, "-4", "-k", "-L", "--connect-timeout", "15",
+                    [curl, "-4", *_curl_tls_args(insecure), "-L", "--connect-timeout", "15",
                      "--max-time", str(int(timeout)),
                      "--retry", "1", "--retry-delay", "1", "-sS", "-A", UA,
                      "-H", "Cache-Control: no-cache, no-store, max-age=0",
@@ -177,7 +217,7 @@ def download(url, timeout=60, reader_fallback=False, fresh=False, _proxy_switche
             errors.append("无 curl 可回退")
         if reader_fallback:
             try:
-                text = _download_reader(url)
+                text = _download_reader(url, insecure=insecure)
                 if text and text.strip():
                     return text
                 errors.append("reader: 空内容")
@@ -188,7 +228,7 @@ def download(url, timeout=60, reader_fallback=False, fresh=False, _proxy_switche
         if not _proxy_switched and alt != url:
             try:
                 return download(alt, timeout=timeout, reader_fallback=reader_fallback,
-                                fresh=False, _proxy_switched=True)
+                                insecure_tls=insecure_tls, fresh=False, _proxy_switched=True)
             except Exception as switched_err:
                 errors.append(f"备用域名重试: {switched_err}")
         raise RuntimeError(" | ".join(errors))
@@ -198,12 +238,13 @@ def fetch_source(src):
     """按 url -> mirror 顺序尝试，返回 (text, used_url) 或 (None, error)。"""
     errors = []
     reader = bool(src.get("reader_fallback"))
+    insecure_tls = bool(src.get("insecure_tls"))
     for key in ("url", "mirror"):
         url = src.get(key)
         if not url:
             continue
         try:
-            text = download(url, reader_fallback=reader, fresh=True)
+            text = download(url, reader_fallback=reader, fresh=True, insecure_tls=insecure_tls)
             if text and len(text.strip()) > 0:
                 return text, url
             errors.append(f"{key}:空内容")
@@ -225,9 +266,7 @@ def handler_freeclash(src):
     page_url = src.get("url") or "https://www.freeclash.top/ui/free_clash"
     parsed = urlparse(page_url)
     origin = f"{parsed.scheme}://{parsed.netloc}"
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
+    ctx = _ssl_context(_tls_insecure(page_url, bool(src.get("insecure_tls"))))
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(jar),
@@ -272,7 +311,7 @@ def handler_freeclash(src):
             with opener.open(bust_cache(u), timeout=40) as r:
                 texts.append(_decode_bytes(r.read()))
         except Exception:
-            texts.append(download(u, fresh=True))
+            texts.append(download(u, fresh=True, insecure_tls=bool(src.get("insecure_tls"))))
         used.append(u)
     return texts, used
 
@@ -1271,6 +1310,48 @@ render();
 """
 
 
+# ---------------- 数据内容指纹 ----------------
+
+DATA_FILES = ("nodes.txt", "nodes_v2rayn.txt", "nodes.json", "nodes.csv",
+              "report.html", "sources_summary.md", "stats.json")
+
+
+def data_fingerprint(out_dir=OUT_DIR):
+    """计算 output/ 中各产物的数据内容指纹，忽略生成时间 generated_at。
+
+    用途：GitHub Actions 每轮重新抓取后，即使节点与统计完全一致，stats.json /
+    report.html / sources_summary.md 的 generated_at 也会变化，导致每轮都产生一次
+    约 43MB 的数据提交。工作流把本指纹与已提交的 output/.data_hash 对比，
+    一致时还原 output/ 并跳过提交；仅当真实数据变化时提交新产物与新指纹。
+    """
+    # 忽略所有 "YYYY-MM-DD HH:MM:SS UTC+8" 形式的时间戳，避免因生成时间不同
+    # 而把完全一致的节点数据误判为变化（各产物时间戳可能来自不同轮次）
+    ts_re = re.compile(rb"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC[+-]\d{1,2}")
+    stats_path = os.path.join(out_dir, "stats.json")
+    ts = ""
+    if os.path.isfile(stats_path):
+        try:
+            with open(stats_path, "r", encoding="utf-8") as f:
+                ts = json.load(f).get("generated_at", "")
+        except Exception:
+            ts = ""
+    h = hashlib.sha256()
+    for fn in DATA_FILES:
+        p = os.path.join(out_dir, fn)
+        if not os.path.isfile(p):
+            continue
+        with open(p, "rb") as f:
+            data = f.read()
+        data = ts_re.sub(b"", data)
+        if ts:
+            data = data.replace(ts.encode("utf-8"), b"")
+        h.update(fn.encode("utf-8"))
+        h.update(b"\0")
+        h.update(data)
+        h.update(b"\0")
+    return h.hexdigest()
+
+
 # ---------------- 主流程 ----------------
 
 def main():
@@ -1298,7 +1379,8 @@ def main():
                 fb = src.get("fallback")
                 if fb:
                     try:
-                        texts = [download(fb, reader_fallback=bool(src.get("reader_fallback")), fresh=True)]
+                        texts = [download(fb, reader_fallback=bool(src.get("reader_fallback")),
+                                          fresh=True, insecure_tls=bool(src.get("insecure_tls")))]
                         used_urls = [fb]
                         err = None
                     except Exception as e2:
@@ -1325,7 +1407,8 @@ def main():
                     errors = []
                     for u in urls:
                         try:
-                            t = download(u, reader_fallback=rf, fresh=True)
+                            t = download(u, reader_fallback=rf, fresh=True,
+                                         insecure_tls=bool(src.get("insecure_tls")))
                         except Exception as e:
                             errors.append(f"{u}: {type(e).__name__}: {e}")
                             continue

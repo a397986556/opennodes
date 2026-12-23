@@ -33,6 +33,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urlsplit, parse_qs, unquote
 
+import kernel_integrity
+
 DEFAULT_TARGET_HOST = "www.google.com"
 DEFAULT_TARGET_PORT = 443
 DEFAULT_TIMEOUT_MS = 3000
@@ -604,16 +606,22 @@ def ensure_xray(workdir, download, log=print):
     cached = os.path.join(workdir, exe)
     ver_file = os.path.join(workdir, "version.txt")
     want = os.environ.get("XRAY_VERSION", XRAY_VERSION).strip().lstrip("v")
+    asset = _platform_asset(want)
+    if not asset:
+        raise RuntimeError(f"不支持的平台: {platform.system()} {platform.machine()}")
     if os.path.isfile(cached) and os.path.getsize(cached) > 5_000_000 and os.path.isfile(ver_file):
         try:
             have = open(ver_file, "r", encoding="utf-8").read().strip()
         except Exception:
             have = ""
         if have == want:
-            return cached
-    asset = _platform_asset(want)
-    if not asset:
-        raise RuntimeError(f"不支持的平台: {platform.system()} {platform.machine()}")
+            try:
+                with open(cached, "rb") as f:
+                    kernel_integrity.verify_binary("xray", want, asset, f.read(), "XRAY_SHA256")
+            except RuntimeError as e:
+                log(f"  [xray] 缓存内核校验失败，重新下载: {e}", flush=True)
+            else:
+                return cached
     raw_url = f"https://github.com/{XRAY_REPO}/releases/download/v{want}/{asset}"
     # 主域名失败自动切备用域名（只走 gh-proxy，不直连 github.com）
     last_err = None
@@ -631,6 +639,8 @@ def ensure_xray(workdir, download, log=print):
     target = os.path.join(workdir, exe)
     if not os.path.isfile(target) or os.path.getsize(target) < 5_000_000:
         raise RuntimeError("xray 解压失败或文件异常")
+    with open(target, "rb") as f:
+        kernel_integrity.verify_binary("xray", want, asset, f.read(), "XRAY_SHA256")
     if platform.system().lower() != "windows":
         try:
             os.chmod(target, 0o755)
@@ -660,7 +670,8 @@ def _download_bytes(download, url, workdir, log):
                 try:
                     if os.path.isfile(part):
                         os.remove(part)
-                    cmd = [curl, "-4", "-k", "-L", "--connect-timeout", "20",
+                    cmd = [curl, "-4", *(["--ssl-no-revoke"] if os.name == "nt" else []),
+                           "-L", "--connect-timeout", "20",
                            "--max-time", "240", "--retry", "2", "--retry-delay", "3",
                            "-sS", "-A", "Mozilla/5.0 (ProxyAggregator xray)",
                            "-o", part, url]
@@ -679,8 +690,6 @@ def _download_bytes(download, url, workdir, log):
                     errors.append(f"curl#{attempt+1}: {type(e).__name__}: {e}")
         if payload is None:
             ctx = ssl.create_default_context()
-            ctx.check_hostname = False
-            ctx.verify_mode = ssl.CERT_NONE
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ProxyAggregator xray)"})
             try:
                 with urllib.request.urlopen(req, timeout=240, context=ctx) as r:

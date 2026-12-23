@@ -1,0 +1,26 @@
+{
+  "mihomo:1.19.35:mihomo-linux-amd64-v1-v1.19.35.gz": {
+    "archive_sha256": "9380a643f794c115f4ac25ee6a78267e88992290222dea2b3e3523ae5e622ccb",
+    "binary_sha256": "183f7f842cd7cd5d545e663c83dfa40af50dd82ed1984670157297ad1f3aa6d4",
+    "binary_name": "mihomo",
+    "binary_size": 61997182
+  },
+  "mihomo:1.19.35:mihomo-windows-amd64-v1-v1.19.35.zip": {
+    "archive_sha256": "41c6bb95874d4975a4438e7afbebbb148cfc3167bf81d421a7243ceb9a338962",
+    "binary_sha256": "91252a65f22b21fe9185872f38b58e793c994bd2a3749df2327612c827eef292",
+    "binary_name": "mihomo-windows-amd64-v1.exe",
+    "binary_size": 61241856
+  },
+  "xray:25.10.15:Xray-linux-64.zip": {
+    "archive_sha256": "df22ad60c1251c9fb63d7f85b3677872edf61c6715eba64b06adbfec658f4938",
+    "binary_sha256": "1d6b0fb6f2348683d59304c9f0bbf3611daa068527159b749374f12da252e78c",
+    "binary_name": "xray",
+    "binary_size": 34123924
+  },
+  "xray:25.10.15:Xray-windows-64.zip": {
+    "archive_sha256": "bdda983f3ea16e8ec33822e3a04f27e0983797885507e4e3b52c6ae33d602341",
+    "binary_sha256": "dac61b3e9b3f201d6e4af19b3d8ac510d9e5ab3f383b89ad15c76d0b613ad8ab",
+    "binary_name": "xray.exe",
+    "binary_size": 33138176
+  }
+}

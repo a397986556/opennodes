@@ -127,6 +127,12 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - 镜像 `mirror`：`https://gh-proxy.com/https://github.com/<owner>/<repo>/raw/<ref>/<path>`
 - `github_latest` 处理器调用 GitHub API 与下载文件时同样经 `via_gh_proxy()` 走该通道（contents API 失败回退 git trees API，均经 gh-proxy.com）。
 
+### TLS 证书校验与内核完整性
+
+- 订阅抓取与内核下载**默认严格校验证书链与主机名**（urllib 使用 `ssl.create_default_context()`，curl 去掉 `-k`；Windows 仅追加 `--ssl-no-revoke` 以规避本机无 CA 吊销列表，仍校验证书链）。
+- 仅在源站证书确已失效且人工确认时，可通过 `sources.json` 单源 `"insecure_tls": true` 或环境变量 `TLS_INSECURE_HOSTS="host1,host2"` 对该源放宽；该例外不作用于内核下载。
+- mihomo / Xray 官方发布解压后的二进制与 `kernel_sha256.json` 中固定的 SHA256 比对（亦可用 `MIHOMO_SHA256` / `XRAY_SHA256` 覆盖），不匹配即拒绝写入缓存与执行；未收录的平台/版本仍受严格 TLS 与文件魔数校验保护。
+
 两个保留的例外（无法走 gh-proxy.com）：
 - `735754647`：订阅由 GitHub Actions 构建后发布在 GitHub Pages（`https://735754647.github.io/Free-Nodes/v2ray.txt`，内容不在仓库分支中），gh-proxy.com 不支持 `github.io` 域名（返回 404），保持直连；
 - `Jsnzkpg`：仓库里的 `Jsnzkpg` 文件本身是加密十六进制串，raw 通道（含 gh-proxy.com 代理）返回的均为密文，仅 jsDelivr 缓存返回明文 clash YAML，保持 jsDelivr 地址（16 个节点）。
@@ -220,6 +226,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - **测速内核缓存**：通过 `actions/cache` 缓存 `.mihomo/`（约 22MB，v1.19.35）与 `.xray/`（约 20MB，v25.10.15），首次运行经 gh-proxy.com 下载，后续命中缓存直接复用；缓存仅含内核，订阅内容每次运行全部重新抓取
 - **超时**：job `timeout-minutes: 90`（抓取 + 首次下载内核 + 双内核全量延迟测速 + 可连通节点下载速度测速）
 - 每次运行自动提交 `output/` 下的结果到仓库（`nodes.txt` 仅含可连通节点，其余产物全量；`stats.json` 的 `latency` 含 `engines.mihomo` / `engines.xray` 分内核汇总）
+- **内容指纹跳过空提交**：`fetch.data_fingerprint()` 对 `output/` 各产物计算忽略 `generated_at` 的 SHA256，与已提交的 `output/.data_hash` 对比；仅生成时间不同而不涉及真实数据变化时，还原 `output/` 并跳过提交，避免每轮产生约 43MB 的重复历史
 
 如需修改频率，编辑 workflow 中的 `cron` 表达式。
 

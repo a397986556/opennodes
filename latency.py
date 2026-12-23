@@ -29,6 +29,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit, parse_qs, unquote, quote
 
+import kernel_integrity
+
 DEFAULT_TARGET = "https://www.google.com/generate_204"
 DEFAULT_TIMEOUT_MS = 3000
 DEFAULT_CONCURRENCY = 256
@@ -652,18 +654,24 @@ def ensure_mihomo(workdir, download, log=print):
     cached = os.path.join(workdir, exe)
     ver_file = os.path.join(workdir, "version.txt")
     want = os.environ.get("MIHOMO_VERSION", "").strip().lstrip("v")
+    version = want or _latest_mihomo_version(download, log)
+    asset = _platform_asset(version)
+    if not asset:
+        raise RuntimeError(f"不支持的平台: {platform.system()} {platform.machine()}")
     if os.path.isfile(cached) and os.path.getsize(cached) > 5_000_000 and os.path.isfile(ver_file):
         try:
             have = open(ver_file, "r", encoding="utf-8").read().strip()
         except Exception:
             have = ""
         if not want or want == have:
-            return cached
+            try:
+                with open(cached, "rb") as f:
+                    kernel_integrity.verify_binary("mihomo", version, asset, f.read(), "MIHOMO_SHA256")
+            except RuntimeError as e:
+                log(f"  [测速] 缓存 mihomo 校验失败，重新下载: {e}", flush=True)
+            else:
+                return cached
     os.makedirs(workdir, exist_ok=True)
-    version = want or _latest_mihomo_version(download, log)
-    asset = _platform_asset(version)
-    if not asset:
-        raise RuntimeError(f"不支持的平台: {platform.system()} {platform.machine()}")
     url = f"https://github.com/{MIHOMO_REPO}/releases/download/v{version}/{asset}"
     # 只走 gh-proxy（主域名失败自动切备用域名），不再直连 github.com
     urls = [GH_PROXY + url, GH_PROXY_ALT + url]
@@ -687,6 +695,7 @@ def ensure_mihomo(workdir, download, log=print):
                 raw = z.read(names[0])
             else:
                 raw = data
+            kernel_integrity.verify_binary("mihomo", version, asset, raw, "MIHOMO_SHA256")
             if system == "linux" and raw[:4] != b"\x7fELF":
                 raise RuntimeError(f"下载内容不是 ELF 可执行文件（{len(data)} 字节）")
             if system == "windows" and raw[:2] != b"MZ":
@@ -722,7 +731,8 @@ def _download_bytes(download, url, timeout=480):
                 try:
                     if attempt == 2 and os.path.isfile(part):
                         os.remove(part)  # 第三次尝试放弃续传，重新完整下载
-                    cmd = [curl, "-4", "-k", "-L", "--connect-timeout", "20",
+                    cmd = [curl, "-4", *(["--ssl-no-revoke"] if os.name == "nt" else []),
+                           "-L", "--connect-timeout", "20",
                            "--max-time", str(int(timeout)),
                            "--retry", "2", "--retry-delay", "3",
                            "-C", "-", "-sS", "-A", "Mozilla/5.0 (ProxyAggregator latency)",
@@ -736,8 +746,6 @@ def _download_bytes(download, url, timeout=480):
                 except Exception as e:
                     errors.append(f"curl#{attempt + 1}: {type(e).__name__}: {e}")
         ctx = ssl.create_default_context()
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ProxyAggregator latency)"})
         try:
             with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:

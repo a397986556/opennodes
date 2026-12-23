@@ -13,6 +13,8 @@ on:
       - 'xray.py'
       - 'speedtest.py'
       - 'v2raynlink.py'
+      - 'kernel_integrity.py'
+      - 'kernel_sha256.json'
       - 'sources.json'
       - '.github/workflows/update.yml'
 
@@ -40,13 +42,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .mihomo
-          key: mihomo-${{ runner.os }}-${{ runner.arch }}-v1.19.35
+          key: mihomo-${{ runner.os }}-${{ runner.arch }}-v1.19.35-sha256
 
       - name: 缓存 xray 内核
         uses: actions/cache@v4
         with:
           path: .xray
-          key: xray-${{ runner.os }}-${{ runner.arch }}-v25.10.15
+          key: xray-${{ runner.os }}-${{ runner.arch }}-v25.10.15-sha256
 
       - name: 运行抓取与聚合
         env:
@@ -66,8 +68,33 @@ jobs:
           PY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
+      - name: 计算数据内容指纹
+        id: data_hash
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import fetch
+          digest = fetch.data_fingerprint()
+          prev = ""
+          try:
+              with open("output/.data_hash", encoding="utf-8") as f:
+                  prev = f.read().strip()
+          except OSError:
+              pass
+          changed = "true" if digest != prev else "false"
+          if changed == "true":
+              with open("output/.data_hash", "w", encoding="utf-8") as f:
+                  f.write(digest + "\n")
+          print(f"changed={changed}")
+          print(f"digest={digest[:16]}")
+          PY
+
       - name: 提交结果
         run: |
+          if [ "${{ steps.data_hash.outputs.changed }}" != "true" ]; then
+            git checkout -- output/
+            echo "数据内容无变化（仅生成时间不同），跳过提交。"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f output/

@@ -85,7 +85,7 @@ def _speed_one(port, target, range_bytes, timeout_s):
       - 其余情况：kbps=None，err 说明原因。
     速度口径：size / (time_total - time_starttransfer)，排除建连/TLS 握手/首字节等待。"""
     args = [
-        curl_bin(), "-sS", "-k",
+        curl_bin(), "-sS",
         "--connect-timeout", "5",
         "--max-time", str(timeout_s),
         "--max-filesize", str(max(4 * 1024 * 1024, range_bytes * 4)),
