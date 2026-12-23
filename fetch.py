@@ -23,12 +23,15 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 import ssl
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse, parse_qs, unquote, urljoin, quote, urlencode
 
@@ -137,28 +140,33 @@ def _decode_bytes(data):
     return data.decode("utf-8", "replace")
 
 
+# 进程级强制 IPv4 DNS（线程安全）：无 IPv6 出口的机器上双栈域名解析到 AAAA 会报
+# Errno 101 Network is unreachable。原实现在每次下载时临时替换 socket.getaddrinfo，
+# 并发抓取下会互相覆盖/提前还原；改为一次性安装包装，并按线程局部开关决定是否放行 IPv6。
+_ORIG_GETADDRINFO = socket.getaddrinfo
+_IPV4_LOCAL = threading.local()
+
+
+def _ipv4_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    if getattr(_IPV4_LOCAL, "allow_ipv6", False):
+        return _ORIG_GETADDRINFO(host, port, family, type, proto, flags)
+    return _ORIG_GETADDRINFO(host, port, socket.AF_INET, type, proto, flags)
+
+
+socket.getaddrinfo = _ipv4_getaddrinfo
+
+
 def _download_urllib_ipv4(url, timeout=40, insecure=False):
-    """强制 IPv4 下载。无 IPv6 出口的机器（如 GitHub Actions runner）上，
-    双栈域名若优先解析到 AAAA 会报 Errno 101 Network is unreachable。
-    请求同时声明 no-cache，禁止中间缓存直接回放旧副本；默认严格校验 TLS 证书。"""
-    import socket
+    """强制 IPv4 下载。请求同时声明 no-cache，禁止中间缓存直接回放旧副本；
+    默认严格校验 TLS 证书。"""
     ctx = _ssl_context(insecure)
     req = urllib.request.Request(url, headers={
         "User-Agent": UA,
         "Cache-Control": "no-cache, no-store, max-age=0",
         "Pragma": "no-cache",
     })
-    orig = socket.getaddrinfo
-
-    def gai(host, port, family=0, type=0, proto=0, flags=0):
-        return orig(host, port, socket.AF_INET, type, proto, flags)
-
-    socket.getaddrinfo = gai
-    try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
-            return _decode_bytes(resp.read())
-    finally:
-        socket.getaddrinfo = orig
+    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+        return _decode_bytes(resp.read())
 
 
 def _strip_reader_wrapper(text):
@@ -182,56 +190,89 @@ def _download_reader(url, timeout=60, insecure=False):
     return _strip_reader_wrapper(raw)
 
 
-def download(url, timeout=60, reader_fallback=False, fresh=False, insecure_tls=None, _proxy_switched=False):
+_RETRYABLE_PATTERNS = (
+    "UNEXPECTED_EOF_WHILE_READING", "EOF occurred in violation of protocol",
+    "IncompleteRead", "ConnectionReset", "ConnectionAborted", "RemoteDisconnected",
+    "Bad Gateway", "502", "503", "504", "timed out", "exited status 35",
+    "exited status 52", "exited status 56", "SSL", "ssl",
+)
+
+
+def _is_retryable(err_text):
+    """瞬时 TLS/网络错误才退避重试；证书校验失败等永久性错误不重试。"""
+    if "CERTIFICATE_VERIFY_FAILED" in err_text or "certificate verify failed" in err_text:
+        return False
+    return any(p in err_text for p in _RETRYABLE_PATTERNS)
+
+
+def _download_once(url, timeout, reader_fallback, insecure, insecure_tls, _proxy_switched):
+    """单次下载尝试：urllib(ipv4) -> curl -4 -> r.jina.ai -> gh-proxy 主/备域名切换。"""
+    errors = []
+    try:
+        return _download_urllib_ipv4(url, timeout=timeout, insecure=insecure)
+    except Exception as first:
+        errors.append(f"urllib(ipv4): {first}")
+    curl = shutil.which("curl")
+    if curl:
+        try:
+            result = subprocess.run(
+                [curl, "-4", *_curl_tls_args(insecure), "-L", "--connect-timeout", "15",
+                 "--max-time", str(int(timeout)),
+                 "--retry", "1", "--retry-delay", "1", "-sS", "-A", UA,
+                 "-H", "Cache-Control: no-cache, no-store, max-age=0",
+                 "-H", "Pragma: no-cache", url],
+                check=True, capture_output=True, timeout=timeout + 10,
+            )
+            if result.stdout:
+                return _decode_bytes(result.stdout)
+            errors.append("curl: 空内容")
+        except Exception as second:
+            errors.append(f"curl: {second}")
+    else:
+        errors.append("无 curl 可回退")
+    if reader_fallback:
+        try:
+            text = _download_reader(url, insecure=insecure)
+            if text and text.strip():
+                return text
+            errors.append("reader: 空内容")
+        except Exception as third:
+            errors.append(f"reader: {third}")
+    alt = _switch_gh_proxy(url)
+    if not _proxy_switched and alt != url:
+        try:
+            return download(alt, timeout=timeout, reader_fallback=reader_fallback,
+                            insecure_tls=insecure_tls, fresh=False, retries=0, _proxy_switched=True)
+        except Exception as switched_err:
+            errors.append(f"备用域名重试: {switched_err}")
+    raise RuntimeError(" | ".join(errors))
+
+
+def download(url, timeout=60, reader_fallback=False, fresh=False, insecure_tls=None,
+             retries=2, _proxy_switched=False):
     """下载文本：优先 IPv4 直连（urllib），失败回退 curl -4，
     仍失败且 reader_fallback 为真时走 r.jina.ai 读代理。
     经 gh-proxy 的大文件（xiaoji235 约 15MB）响应较慢，默认超时放宽到 60s。
     fresh=True 用于订阅抓取：每次请求都在 URL 上附加唯一 _ts 并发送 no-cache 头，
     确保不使用 CDN/反代/中间层的旧缓存，真正回源重新抓取。
     默认严格校验 TLS 证书；insecure_tls / TLS_INSECURE_HOSTS 仅作为已确认源站的例外。
-    所有回退均失败且 URL 为 gh-proxy 地址时，切换主/备域名重试一次。"""
+    对瞬时 SSL EOF / 5xx / 连接中断等错误，按 1s、2s 退避重试（默认最多 2 次）；
+    证书校验失败不重试。所有回退失败且 URL 为 gh-proxy 地址时切换主/备域名。"""
     if fresh:
         url = bust_cache(url)
     insecure = _tls_insecure(url, bool(insecure_tls))
-    try:
-        return _download_urllib_ipv4(url, timeout=timeout, insecure=insecure)
-    except Exception as first:
-        errors = [f"urllib(ipv4): {first}"]
-        curl = shutil.which("curl")
-        if curl:
-            try:
-                result = subprocess.run(
-                    [curl, "-4", *_curl_tls_args(insecure), "-L", "--connect-timeout", "15",
-                     "--max-time", str(int(timeout)),
-                     "--retry", "1", "--retry-delay", "1", "-sS", "-A", UA,
-                     "-H", "Cache-Control: no-cache, no-store, max-age=0",
-                     "-H", "Pragma: no-cache", url],
-                    check=True, capture_output=True, timeout=timeout + 10,
-                )
-                if result.stdout:
-                    return _decode_bytes(result.stdout)
-                errors.append("curl: 空内容")
-            except Exception as second:
-                errors.append(f"curl: {second}")
-        else:
-            errors.append("无 curl 可回退")
-        if reader_fallback:
-            try:
-                text = _download_reader(url, insecure=insecure)
-                if text and text.strip():
-                    return text
-                errors.append("reader: 空内容")
-            except Exception as third:
-                errors.append(f"reader: {third}")
-        # 主域名全部回退失败 -> 切换 gh-proxy 主/备域名重试一次（避免无限递归）
-        alt = _switch_gh_proxy(url)
-        if not _proxy_switched and alt != url:
-            try:
-                return download(alt, timeout=timeout, reader_fallback=reader_fallback,
-                                insecure_tls=insecure_tls, fresh=False, _proxy_switched=True)
-            except Exception as switched_err:
-                errors.append(f"备用域名重试: {switched_err}")
-        raise RuntimeError(" | ".join(errors))
+    errors = []
+    for attempt in range(max(0, retries) + 1):
+        try:
+            return _download_once(url, timeout, reader_fallback, insecure,
+                                  insecure_tls, _proxy_switched)
+        except Exception as e:
+            errors.append(f"尝试{attempt + 1}: {e}")
+            if attempt < retries and _is_retryable(str(e)):
+                time.sleep(1.0 * (attempt + 1))
+                continue
+            break
+    raise RuntimeError(" | ".join(errors))
 
 
 def fetch_source(src):
@@ -1166,6 +1207,21 @@ def build_report(rows, stats, generated_at):
     else:
         spd_info = "下载速度测速：未执行"
     info_line = lat_info + "<br>" + spd_info
+    lat_card = "可连通节点（延迟已停用）" if lat.get("disabled") else "可连通节点（延迟实测）"
+    spd_card = "速度实测成功（已停用）" if spd.get("disabled") else "速度实测成功（下载测速）"
+    detail_note = (
+        "默认展示前 300 条，可用搜索筛选全部。当前延迟与下载测速均已停用，"
+        "延迟/速度列显示“—”表示未测；订阅输出全部去重节点。"
+        if lat.get("disabled") and spd.get("disabled") else
+        "默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo / Xray 双内核访问 "
+        "https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速；"
+        "速度为经 mihomo 从 https://cachefly.cachefly.net/50mb.test 下载 512KB 分段的实测下载速率（KB/s），"
+        "“—”表示未测或失败。"
+    )
+    detail_note += ("兼容性列标注<span class=\"warn\">需 Xray 核心</span>的节点（xhttp/kcp/xdrive/splithttp 传输）"
+                    "由 Xray 内核测速；V2RayN 用户请改用 <b>nodes_v2rayn.txt</b> 订阅，"
+                    "这些节点已预设 Xray 核心（导入后配置项核心显示 Xray），其余客户端继续使用 nodes.txt。"
+                    "完整数据见 nodes.csv / nodes.json。")
     src_rows = "".join(
         f"<tr><td>{s['name']}</td><td>{s.get('format','raw')}</td>"
         f"<td>{s['status']}</td><td>{s.get('count',0)}</td>"
@@ -1186,6 +1242,9 @@ def build_report(rows, stats, generated_at):
     html = html.replace("__LATOK__", str(lat_ok))
     html = html.replace("__SPEEDOK__", str(spd_ok))
     html = html.replace("__LATINFO__", info_line)
+    html = html.replace("__LATCARD__", lat_card)
+    html = html.replace("__SPDCARD__", spd_card)
+    html = html.replace("__DETAILNOTE__", detail_note)
     html = html.replace("__DATA__", js(slim))
     html = html.replace("__PROTO__", js(stats["protocols"]))
     html = html.replace("__REGIONS__", js(stats["regions"][:10]))
@@ -1243,8 +1302,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="card"><div class="num" id="c2">__UNIQUE__</div><div class="lbl">去重后节点</div></div>
     <div class="card"><div class="num" id="c3">__SRCNUM__</div><div class="lbl">数据源数量</div></div>
     <div class="card"><div class="num" id="c4">__REGIONNUM__</div><div class="lbl">覆盖国家/地区</div></div>
-    <div class="card"><div class="num" id="c5">__LATOK__</div><div class="lbl">可连通节点（延迟实测）</div></div>
-    <div class="card"><div class="num" id="c6">__SPEEDOK__</div><div class="lbl">速度实测成功（下载测速）</div></div>
+    <div class="card"><div class="num" id="c5">__LATOK__</div><div class="lbl">__LATCARD__</div></div>
+    <div class="card"><div class="num" id="c6">__SPEEDOK__</div><div class="lbl">__SPDCARD__</div></div>
   </div>
 
   <div class="grid">
@@ -1273,7 +1332,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <table><thead><tr><th>#</th><th>协议</th><th>地区</th><th>地址</th><th>端口</th><th>传输</th><th>安全层</th><th>延迟(ms)</th><th>速度(KB/s)</th><th>兼容性</th><th>来源</th></tr></thead>
         <tbody id="tbody"></tbody></table>
       </div>
-      <div class="note">默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo / Xray 双内核访问 https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速；速度为经 mihomo 从 https://cachefly.cachefly.net/50mb.test 下载 512KB 分段的实测下载速率（KB/s），“—”表示未测或失败。兼容性列标注<span class="warn">需 Xray 核心</span>的节点（xhttp/kcp/xdrive/splithttp 传输）由 Xray 内核测速；V2RayN 用户请改用 <b>nodes_v2rayn.txt</b> 订阅，这些节点已预设 Xray 核心（导入后配置项核心显示 Xray），其余客户端继续使用 nodes.txt。完整数据见 nodes.csv / nodes.json。</div>
+      <div class="note">__DETAILNOTE__</div>
     </div>
     <div class="panel">
       <h2>地区分布（全部）</h2>
@@ -1308,6 +1367,14 @@ render();
 </body>
 </html>
 """
+
+
+def dedup_key(r, mode="server"):
+    """去重键：默认 server = (协议, 地址, 端口)，保留首次出现；
+    exact = 再加上完整链接，区分同主机同端口但凭证/传输参数不同的节点。"""
+    if mode == "exact":
+        return (r["protocol"], r["address"], r["port"], r.get("link", ""))
+    return (r["protocol"], r["address"], r["port"])
 
 
 # ---------------- 数据内容指纹 ----------------
@@ -1354,112 +1421,132 @@ def data_fingerprint(out_dir=OUT_DIR):
 
 # ---------------- 主流程 ----------------
 
+def process_source(src):
+    """处理单个数据源，返回 (records, status_dict)。供并发抓取调用。"""
+    name = src.get("name", src.get("url", "unknown"))
+    print(f"[抓取] {name} ...", flush=True)
+    fmt_cfg = src.get("format", "auto")
+    texts = []
+    used_urls = []
+    err = None
+
+    if src.get("handler"):
+        try:
+            texts, used_urls = run_source_handler(src)
+        except Exception as e:
+            err = f"处理器 {src.get('handler')} 失败: {type(e).__name__}: {e}"
+            fb = src.get("fallback")
+            if fb:
+                try:
+                    texts = [download(fb, reader_fallback=bool(src.get("reader_fallback")),
+                                      fresh=True, insecure_tls=bool(src.get("insecure_tls")))]
+                    used_urls = [fb]
+                    err = None
+                except Exception as e2:
+                    err = f"{err} | 回退失败: {type(e2).__name__}: {e2}"
+    else:
+        # 动态订阅：先解析发现页，拿到当前有效链接
+        if src.get("resolve_from"):
+            resolved, real_url, rerr = resolve_dynamic_sub(src)
+            if rerr:
+                err = rerr
+            else:
+                print(f"  [动态] {name} 发现页解析到链接: {real_url[:100]}", flush=True)
+                src = resolved
+        if not err:
+            # 多订阅地址：动态解析的 _extra_urls + 配置里静态声明的 extra_urls（如仓库内多个独立订阅文件）
+            extra = list(src.get("_extra_urls") or [])
+            for u in src.get("extra_urls") or []:
+                if u and u not in extra:
+                    extra.append(u)
+            rf = bool(src.get("reader_fallback"))
+            if extra:
+                urls = [src["url"]] + [u for u in extra if u != src["url"]]
+                print(f"  [多地址] {name} 共 {len(urls)} 个链接待抓取", flush=True)
+                errors = []
+                for u in urls:
+                    try:
+                        t = download(u, reader_fallback=rf, fresh=True,
+                                     insecure_tls=bool(src.get("insecure_tls")))
+                    except Exception as e:
+                        errors.append(f"{u}: {type(e).__name__}: {e}")
+                        continue
+                    if t and t.strip():
+                        texts.append(t)
+                        used_urls.append(u)
+                    else:
+                        errors.append(f"{u}:空内容")
+                if errors:
+                    print(f"  [警告] {name} {len(errors)} 个地址抓取失败", flush=True)
+                    for e in errors:
+                        print(f"    - {e[:240]}", flush=True)
+                if not texts:
+                    err = " | ".join(errors)
+            else:
+                text, info = fetch_source(src)
+                if text is None:
+                    err = info
+                else:
+                    texts = [text]
+                    used_urls = [info]
+
+    if err or not texts:
+        print(f"  [失败] {name}: {err or '无内容'}", flush=True)
+        return [], {"name": name, "format": src.get("format", "raw"),
+                    "status": "失败", "count": 0, "used_url": "", "error": err or "无内容"}
+
+    records = []
+    fmts = []
+    for t in texts:
+        recs, used_fmt = extract_all(t, name, fmt_cfg)
+        records.extend(recs)
+        fmts.append(used_fmt)
+    cnt = len(records)
+    fmt_label = "+".join(sorted(set(fmts)))
+    used_url = "; ".join(used_urls)
+    print(f"  [成功] {name}: 格式={fmt_label}，有效 {cnt} 节点", flush=True)
+    return records, {"name": name, "format": fmt_label,
+                     "status": "成功", "count": cnt, "used_url": used_url}
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(SOURCES_FILE, "r", encoding="utf-8") as f:
         cfg = json.load(f)
     sources = cfg.get("sources", [])
+    workers = max(1, min(int(os.environ.get("SOURCE_WORKERS", "8")), len(sources) or 1))
+    print(f"[抓取] 共 {len(sources)} 个源，并发 {workers}", flush=True)
 
+    # 源级并发抓取，但按 sources.json 原始顺序汇总结果，保证去重时“保留首次出现”的确定性
+    results = [None] * len(sources)
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(process_source, src): i for i, src in enumerate(sources)}
+        for fut in as_completed(futs):
+            i = futs[fut]
+            try:
+                results[i] = fut.result()
+            except Exception as e:
+                nm = sources[i].get("name", "unknown")
+                results[i] = ([], {"name": nm, "format": sources[i].get("format", "raw"),
+                                   "status": "失败", "count": 0, "used_url": "",
+                                   "error": f"未捕获异常: {type(e).__name__}: {e}"})
     all_rows = []
     source_status = []
-
-    for src in sources:
-        name = src.get("name", src.get("url", "unknown"))
-        print(f"[抓取] {name} ...", flush=True)
-        fmt_cfg = src.get("format", "auto")
-        texts = []
-        used_urls = []
-        err = None
-
-        if src.get("handler"):
-            try:
-                texts, used_urls = run_source_handler(src)
-            except Exception as e:
-                err = f"处理器 {src.get('handler')} 失败: {type(e).__name__}: {e}"
-                fb = src.get("fallback")
-                if fb:
-                    try:
-                        texts = [download(fb, reader_fallback=bool(src.get("reader_fallback")),
-                                          fresh=True, insecure_tls=bool(src.get("insecure_tls")))]
-                        used_urls = [fb]
-                        err = None
-                    except Exception as e2:
-                        err = f"{err} | 回退失败: {type(e2).__name__}: {e2}"
-        else:
-            # 动态订阅：先解析发现页，拿到当前有效链接
-            if src.get("resolve_from"):
-                resolved, real_url, rerr = resolve_dynamic_sub(src)
-                if rerr:
-                    err = rerr
-                else:
-                    print(f"  [动态] 发现页解析到链接: {real_url[:100]}", flush=True)
-                    src = resolved
-            if not err:
-                # 多订阅地址：动态解析的 _extra_urls + 配置里静态声明的 extra_urls（如仓库内多个独立订阅文件）
-                extra = list(src.get("_extra_urls") or [])
-                for u in src.get("extra_urls") or []:
-                    if u and u not in extra:
-                        extra.append(u)
-                rf = bool(src.get("reader_fallback"))
-                if extra:
-                    urls = [src["url"]] + [u for u in extra if u != src["url"]]
-                    print(f"  [多地址] 共 {len(urls)} 个链接待抓取", flush=True)
-                    errors = []
-                    for u in urls:
-                        try:
-                            t = download(u, reader_fallback=rf, fresh=True,
-                                         insecure_tls=bool(src.get("insecure_tls")))
-                        except Exception as e:
-                            errors.append(f"{u}: {type(e).__name__}: {e}")
-                            continue
-                        if t and t.strip():
-                            texts.append(t)
-                            used_urls.append(u)
-                        else:
-                            errors.append(f"{u}:空内容")
-                    if errors:
-                        print(f"  [警告] {len(errors)} 个地址抓取失败", flush=True)
-                        for e in errors:
-                            print(f"    - {e[:240]}", flush=True)
-                    if not texts:
-                        err = " | ".join(errors)
-                else:
-                    text, info = fetch_source(src)
-                    if text is None:
-                        err = info
-                    else:
-                        texts = [text]
-                        used_urls = [info]
-
-        if err or not texts:
-            print(f"  [失败] {err or '无内容'}", flush=True)
-            source_status.append({"name": name, "format": src.get("format", "raw"),
-                                  "status": "失败", "count": 0, "used_url": "", "error": err or "无内容"})
-            continue
-
-        records = []
-        fmts = []
-        for t in texts:
-            recs, used_fmt = extract_all(t, name, fmt_cfg)
-            records.extend(recs)
-            fmts.append(used_fmt)
-        all_rows.extend(records)
-        cnt = len(records)
-        fmt_label = "+".join(sorted(set(fmts)))
-        used_url = "; ".join(used_urls)
-        print(f"  [成功] 格式={fmt_label}，有效 {cnt} 节点（来源 {used_url[:200]}）", flush=True)
-        source_status.append({"name": name, "format": fmt_label,
-                              "status": "成功", "count": cnt, "used_url": used_url})
+    for recs, status in results:
+        all_rows.extend(recs)
+        source_status.append(status)
 
     if not all_rows:
         print("[错误] 未抓取到任何有效节点。", file=sys.stderr)
         sys.exit(1)
 
-    # 全局去重（协议 + 地址 + 端口），保留首次出现（含来源信息）
+    # 全局去重，保留首次出现（含来源信息）；默认 server 模式，可用 sources.json 顶层
+    # dedup_mode="exact" 或环境变量 DEDUP_MODE=exact 区分同主机同端口的不同链接
+    dedup_mode = os.environ.get("DEDUP_MODE") or cfg.get("dedup_mode", "server")
     seen = set()
     unique = []
     for r in all_rows:
-        key = (r["protocol"], r["address"], r["port"])
+        key = dedup_key(r, dedup_mode)
         if key in seen:
             continue
         seen.add(key)
@@ -1533,9 +1620,9 @@ def main():
         "testing": {"latency_enabled": enable_latency, "speedtest_enabled": enable_speedtest},
     }
 
-    # 输出 JSON（保留 link、delay、speed，供导入/测速结果使用）
+    # 输出 JSON（紧凑序列化，保留 link、delay、speed，供导入/测速结果使用）
     with open(os.path.join(OUT_DIR, "nodes.json"), "w", encoding="utf-8") as f:
-        json.dump(public_rows, f, ensure_ascii=False, indent=1)
+        json.dump(public_rows, f, ensure_ascii=False, separators=(",", ":"))
     # 输出订阅文本：有 URI 链接的记录全部写入；延迟测速开启时仅保留可连通节点（原行为），
     # 关闭时输出全部去重节点。无 URI 链接的记录（Clash YAML 来源）无法写入订阅文本，跳过。
     def _subscribable(r):

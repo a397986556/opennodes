@@ -30,14 +30,14 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 下载速度测速：对延迟可连通节点，经 mihomo 下载 512KB 分段实测速率（KB/s）
         │
         ▼
-统计 → 输出（nodes.txt 仅含延迟可连通节点；报告标注需 Xray 核心的节点；其余产物保留全量）
+统计 → 输出（enable_latency=true 时 nodes.txt 仅含延迟可连通节点，false 时输出全部去重节点；报告标注需 Xray 核心的节点；其余产物保留全量）
 ```
 
 ## 输出文件（output/）
 
 | 文件 | 说明 |
 |---|---|
-| `nodes.txt` | **仅含延迟测速可连通的节点链接**（`delay` 非空），通用标准格式，可直接导入 v2rayNG / NekoBox / Clash / sing-box 等客户端；无 URI 链接的记录（Clash YAML / sing-box 来源）不写入，避免出现空行 |
+| `nodes.txt` | 通用标准格式，可直接导入 v2rayNG / NekoBox / Clash / sing-box 等客户端；`enable_latency=true` 时仅含延迟可连通节点（`delay` 非空），`false` 时输出全部有 URI 的去重节点；无 URI 链接的记录（Clash YAML / sing-box 来源）不写入，避免出现空行 |
 | `nodes_v2rayn.txt` | **V2RayN 专用订阅**：内容与 `nodes.txt` 相同，但两类节点改写为 V2RayN 内部链接（`v2rayn://`，携带 `CoreType`）：① `xhttp/kcp/xdrive/splithttp` 预设 Xray；② 命中 V2RayN 8.0.6 不安全检查的节点（VLESS/Trojan + 公网 + 无 TLS/REALITY/加密）预设 sing_box，避免「运行 Core 失败」。导入后节点配置项的「核心」直接显示对应内核。V2RayN 支持该格式与普通链接混合导入；其他客户端请继续用 `nodes.txt` |
 | `nodes.json` | 完整结构化数据（含来源、地区、传输、安全层、`delay`、`speed` 等字段） |
 | `nodes.csv` | 表格版（含“延迟(ms)”“速度(KB/s)”列），Excel 可直接打开 |
@@ -57,7 +57,7 @@ V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `s
 - **`nodes_v2rayn.txt`**：V2RayN 用户使用。上述两类节点为内部链接、导入即显示对应核心；其余节点保持标准链接。
 - **`nodes.txt`**：保持通用标准格式，v2rayNG / NekoBox / Clash / sing-box 等其他客户端继续使用（它们会跳过不支持的 `v2rayn://` 链接，故两者不可互换）。
 
-两者均只含延迟可连通节点，行数一一对应；报告 `report.html` 的「兼容性」列对需 Xray 核心的节点作了标注。
+两者行数一一对应（`enable_latency=true` 时仅含延迟可连通节点，`false` 时为全部去重节点）；报告 `report.html` 的「兼容性」列对需 Xray 核心的节点作了标注。
 
 ### 解析容错（vmess 尾部粘连修复）
 
@@ -76,7 +76,7 @@ V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `s
 
 ### 下载速度字段（speed）
 
-> **当前状态：下载速度测速已恢复启用**（`fetch.py` 主流程调用 `speedtest.measure_speed`），仅对延迟可连通节点测速。`stats.json` 的 `speedtest` 段含 `eligible`/`tested`/`ok`/失败统计与速度分布。
+> **当前状态：下载速度测速已停用**（与顶层 `enable_speedtest=false` 一致；`stats.json` 的 `speedtest` 段标记 `disabled: true`）。恢复启用后 `fetch.py` 主流程调用 `speedtest.measure_speed`，仅对延迟可连通节点测速，`stats.json` 的 `speedtest` 段含 `eligible`/`tested`/`ok`/失败统计与速度分布。
 
 - 含义：仅对延迟可连通（`delay` 非空）的节点，经 mihomo 内核从 `https://cachefly.cachefly.net/50mb.test` 下载 512KB 分段（HTTP Range `0-524287`）测得的下载速率，单位 KB/s（整数）。
 - 口径：`下载字节数 / (总耗时 - 首字节时间)`，排除建连、TLS 握手与首字节等待；curl `-r` 限定 512KB、`--max-filesize 4MB` 防止服务端忽略 Range 时下载整个大文件。
@@ -214,6 +214,11 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `reader_fallback`（可选，布尔值）：直连（IPv4）与 curl 都失败时，再通过 `r.jina.ai` 读代理抓取一次；用于目标站点无 IPv6 出口或本网络不可达的源（如 `crashgfw-v2raya.net-d`）
 - `repo` / `branch` / `file_pattern`（`github_latest` 专用）：仓库、分支、文件名正则（第一个捕获组为版本号）
 
+`sources.json` 顶层还可配置：
+- `enable_latency` / `enable_speedtest`：延迟与下载测速开关（当前均为 `false`）
+- `dedup_mode`：默认 `server`（协议+地址+端口去重，保留首次出现）；设为 `exact` 时把完整链接纳入去重键，可区分同主机同端口但凭证/传输不同的节点（会显著增加节点数，按需开启）。亦可用环境变量 `DEDUP_MODE=exact` 临时覆盖
+- `SOURCE_WORKERS`：源级抓取并发数（默认 8）
+
 保存后即可生效。GitHub Actions 会在下次运行时使用新配置。
 
 ## 自动更新
@@ -223,9 +228,10 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - **定时**：每天 UTC 02:00 / 08:00 / 14:00 / 20:00（北京时间 10 / 16 / 22 / 04 点）自动运行
 - **手动**：在仓库 Actions 页面点击 "Run workflow" 即可立即触发
 - **路径触发**：`fetch.py`、`latency.py`、`speedtest.py`、`sources.json`、workflow 自身变更推送时触发
-- **测速内核缓存**：通过 `actions/cache` 缓存 `.mihomo/`（约 22MB，v1.19.35）与 `.xray/`（约 20MB，v25.10.15），首次运行经 gh-proxy.com 下载，后续命中缓存直接复用；缓存仅含内核，订阅内容每次运行全部重新抓取
+- **测速内核缓存**：仅当 `enable_latency` / `enable_speedtest` 至少一项开启时才执行 `actions/cache`（`.mihomo/` 约 22MB、`.xray/` 约 20MB）；缓存仅含内核，订阅内容每次运行全部重新抓取
+- **抓取并发与重试**：源级并发 8（可用 `SOURCE_WORKERS` 覆盖），按 `sources.json` 原始顺序汇总结果以保证去重确定性；对 SSL EOF / 5xx / 连接中断等瞬时错误按 1s、2s 退避重试（最多 2 次），证书校验失败不重试
 - **超时**：job `timeout-minutes: 90`（抓取 + 首次下载内核 + 双内核全量延迟测速 + 可连通节点下载速度测速）
-- 每次运行自动提交 `output/` 下的结果到仓库（`nodes.txt` 仅含可连通节点，其余产物全量；`stats.json` 的 `latency` 含 `engines.mihomo` / `engines.xray` 分内核汇总）
+- 每次运行自动提交 `output/` 下的结果到仓库（`enable_latency=true` 时 `nodes.txt` 仅含可连通节点，否则输出全部去重节点；`stats.json` 的 `latency` 含 `engines.mihomo` / `engines.xray` 分内核汇总）
 - **内容指纹跳过空提交**：`fetch.data_fingerprint()` 对 `output/` 各产物计算忽略 `generated_at` 的 SHA256，与已提交的 `output/.data_hash` 对比；仅生成时间不同而不涉及真实数据变化时，还原 `output/` 并跳过提交，避免每轮产生约 43MB 的重复历史
 
 如需修改频率，编辑 workflow 中的 `cron` 表达式。

@@ -15,6 +15,7 @@ on:
       - 'v2raynlink.py'
       - 'kernel_integrity.py'
       - 'kernel_sha256.json'
+      - 'tests/**'
       - 'sources.json'
       - '.github/workflows/update.yml'
 
@@ -38,13 +39,28 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: 运行核心回归测试
+        run: python -m unittest discover -s tests -v
+
+      - name: 计算测速开关
+        id: testing
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          cfg = json.load(open("sources.json", encoding="utf-8"))
+          on = bool(cfg.get("enable_latency", True) or cfg.get("enable_speedtest", True))
+          print("enabled=" + ("true" if on else "false"))
+          PY
+
       - name: 缓存 mihomo 内核
+        if: steps.testing.outputs.enabled == 'true'
         uses: actions/cache@v4
         with:
           path: .mihomo
           key: mihomo-${{ runner.os }}-${{ runner.arch }}-v1.19.35-sha256
 
       - name: 缓存 xray 内核
+        if: steps.testing.outputs.enabled == 'true'
         uses: actions/cache@v4
         with:
           path: .xray
