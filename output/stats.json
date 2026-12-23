@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-23 12:58:58 UTC+8",
-  "total": 123525,
+  "generated_at": "2026-12-23 13:09:21 UTC+8",
+  "total": 123524,
   "unique": 31028,
   "sources": [
     {
@@ -35,7 +35,7 @@
       "name": "Pawdroid",
       "format": "base64",
       "status": "成功",
-      "count": 8,
+      "count": 7,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/8KAb2vA-Ip16SpQsd34aBDZL-pztBLwO"
+      "used_url": "https://yfamilys.com/subscribe/rbrnDvemi9U9ntxvDTLfNv5Qz00M6phm"
     },
     {
       "name": "xrayfree",
@@ -618,7 +618,7 @@
   ],
   "networks": {
     "ws": 15005,
-    "tcp": 7641,
+    "tcp": 7640,
     "xhttp": 1241,
     "http": 225,
     "httpupgrade": 266,
@@ -635,7 +635,7 @@
     "hysteria": 29,
     "wireguard": 42,
     "socks5": 60,
-    "vless": 2,
+    "vless": 3,
     "trojan": 3,
     "anytls": 4,
     "hysteria2": 50,
@@ -653,9 +653,9 @@
     "none": 2498,
     "auto": 1,
     "True": 17,
-    "reality": 3422,
+    "reality": 3421,
     "false": 6,
-    "true": 1406,
+    "true": 1407,
     "...": 3,
     "tls...": 1,
     "non...": 2,
