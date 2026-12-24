@@ -1,0 +1,39 @@
+name: 候选源云端抓取验证
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'probe_candidates.py'
+      - '.github/workflows/probe.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-candidates
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 云端探测候选订阅
+        run: python probe_candidates.py
+
+      - name: 上传探测结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-candidates
+          path: output/probe_candidates.json
+          if-no-files-found: warn
