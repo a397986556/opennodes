@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 23:24:01 UTC+8",
-  "total": 147420,
+  "generated_at": "2026-12-24 23:31:07 UTC+8",
+  "total": 147429,
   "unique": 33026,
   "sources": [
     {
@@ -406,7 +406,7 @@
       "name": "sunmiao4458",
       "format": "yaml",
       "status": "成功",
-      "count": 63,
+      "count": 72,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/sunmiao4458/free-proxy-airport/main/output/clash.yaml"
     },
     {
@@ -808,22 +808,32 @@
     "timeout_ms": 3000,
     "concurrency": 256,
     "total": 33026,
-    "tested": 31244,
-    "ok": 88,
-    "failed": 0,
-    "skipped": 341,
-    "error": "RuntimeError: mihomo 配置多次校验仍未通过",
+    "tested": 31170,
+    "ok": 5869,
+    "failed": 25389,
+    "skipped": 415,
+    "ok_rate": 18.5,
+    "min_ms": 22,
+    "median_ms": 451,
+    "avg_ms": 479,
+    "p90_ms": 783,
+    "max_ms": 2973,
     "engines": {
       "mihomo": {
         "url": "https://www.google.com/generate_204",
         "timeout_ms": 3000,
         "concurrency": 256,
         "total": 31585,
-        "tested": 31244,
-        "ok": 0,
-        "failed": 0,
-        "skipped": 341,
-        "error": "RuntimeError: mihomo 配置多次校验仍未通过"
+        "tested": 31170,
+        "ok": 5781,
+        "failed": 25389,
+        "skipped": 415,
+        "ok_rate": 18.5,
+        "min_ms": 22,
+        "median_ms": 451,
+        "avg_ms": 479,
+        "p90_ms": 783,
+        "max_ms": 2973
       },
       "xray": {
         "engine": "xray",
@@ -835,11 +845,11 @@
         "failed": 1266,
         "skipped": 87,
         "ok_rate": 6.5,
-        "min_ms": 403,
-        "median_ms": 1234,
-        "avg_ms": 2124,
-        "p90_ms": 4356,
-        "max_ms": 7341
+        "min_ms": 483,
+        "median_ms": 1613,
+        "avg_ms": 2534,
+        "p90_ms": 5193,
+        "max_ms": 7097
       }
     }
   },

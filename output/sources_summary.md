@@ -1,6 +1,6 @@
 # 订阅源汇总
 
-- 生成时间：2026-12-24 23:24:01 UTC+8
+- 生成时间：2026-12-24 23:31:07 UTC+8
 - 订阅数量：71（成功 71 / 失败 0）
 - 说明：每行对应一个订阅；“订阅源地址”为本次运行实际抓取使用的地址（动态订阅为解析后的实时链接，多个地址以 `<br>` 分隔）。
 
@@ -63,7 +63,7 @@
 | 55 | freenode.biz | 成功 | base64 | 58 | https://freenode.biz/api/featured?format=nsubscribe | https://freenode.biz/ |
 | 56 | haiwanai | 成功 | base64 | 136 | https://gh-proxy.com/https://raw.githubusercontent.com/haiwanai/free-nodes/main/sub.txt | https://github.com/haiwanai/free-nodes |
 | 57 | passionsu-su | 成功 | base64 | 365 | https://gh-proxy.com/https://raw.githubusercontent.com/passionsu-su/free-nodes/main/v2ray/all.txt | https://github.com/passionsu-su/free-nodes |
-| 58 | sunmiao4458 | 成功 | yaml | 63 | https://gh-proxy.com/https://raw.githubusercontent.com/sunmiao4458/free-proxy-airport/main/output/clash.yaml | https://github.com/sunmiao4458/free-proxy-airport |
+| 58 | sunmiao4458 | 成功 | yaml | 72 | https://gh-proxy.com/https://raw.githubusercontent.com/sunmiao4458/free-proxy-airport/main/output/clash.yaml | https://github.com/sunmiao4458/free-proxy-airport |
 | 59 | ClashX-V2Ray-TopFreeProxy | 成功 | base64+yaml | 3501 | https://gh-proxy.com/https://raw.githubusercontent.com/VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy/main/combine/v2ray.config.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy/main/combine/clash.config.yaml | https://github.com/VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy |
 | 60 | nodesfree | 成功 | raw+yaml | 9 | https://gh-proxy.com/https://raw.githubusercontent.com/nodesfree/v2raynode/main/subscribe/v2ray.txt<br>https://gh-proxy.com/https://raw.githubusercontent.com/nodesfree/v2raynode/main/subscribe/clash.yml | https://github.com/nodesfree/v2raynode |
 | 61 | VoroninaYanina | 成功 | base64 | 731 | https://ndxy.fn0821.xyz/nodes/575ecd116f90d041b146ab90f6095c55<br>https://ndxy.fn0821.xyz/nodes/ed62e32bd7f141aa42deb2752a94895a<br>https://ndxy.fn0821.xyz/nodes/a6c1c5e0666e34320ed40a89fa14c26c<br>https://ndxy.fn0821.xyz/nodes/1531d70c4e5bc5cdc20ad6b21e76b51c<br>https://ndxy.fn0821.xyz/nodes/afbfad43d4d949a7af18766b9bf88d42<br>https://ndxy.fn0821.xyz/nodes/90e6e90839b5d69de185e544905707bd<br>https://ndxy.fn0821.xyz/nodes/6743620dcc05ea41cf63959a207399d7<br>https://ndxy.fn0821.xyz/nodes/652c1af971890ec5afc6122e64fdbcb4<br>https://ndxy.fn0821.xyz/nodes/ac4a6521b5e70a1bb37797756e4eb700<br>https://ndxy.fn0821.xyz/nodes/be11009c92185dcc05374bc7409400a0<br>https://ndxy.fn0821.xyz/nodes/095d973d85cc93c4c991b325c98af623<br>https://ndxy.fn0821.xyz/nodes/6895620ef4a4a6673c206824bd6ab018<br>https://ndxy.fn0821.xyz/nodes/612f8fcabf3ce82a9be0e72151c1593f<br>https://ndxy.fn0821.xyz/nodes/cae10c9bae6c8f84dd1409c16b81c5ec<br>https://ndxy.fn0821.xyz/nodes/8a6735af79aea1dc1ba26404e6ac51ad<br>https://ndxy.fn0821.xyz/nodes/435fe964f1c1853b9409e020294dfbbe<br>https://ndxy.fn0821.xyz/nodes/829f67039df1ba380c043d6573166fd4 | https://github.com/VoroninaYanina/free-nodes<br>发现页：https://gh-proxy.com/https://raw.githubusercontent.com/VoroninaYanina/free-nodes/main/README.md |
