@@ -405,6 +405,143 @@
       "branch": "main",
       "file_pattern": "^(\\d+)V-",
       "note": "https://github.com/ZYFXS/ZYFXS001/"
+    },
+    {
+      "name": "LeilaoMi",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/LeilaoMi/AutoMergePublicNodes-Optimized/main/output/global.txt",
+      "note": "https://github.com/LeilaoMi/AutoMergePublicNodes-Optimized"
+    },
+    {
+      "name": "cn-news",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/hello-world-1989/cn-news/main/clash-free.yaml",
+      "note": "https://github.com/hello-world-1989/cn-news"
+    },
+    {
+      "name": "chromego_merge",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Misaka-blog/chromego_merge/main/sub/merged_proxies_new.yaml",
+      "note": "https://github.com/Misaka-blog/chromego_merge"
+    },
+    {
+      "name": "freenode.biz",
+      "url": "https://freenode.biz/api/featured?format=nsubscribe",
+      "note": "https://freenode.biz/"
+    },
+    {
+      "name": "haiwanai",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/haiwanai/free-nodes/main/sub.txt",
+      "note": "https://github.com/haiwanai/free-nodes"
+    },
+    {
+      "name": "passionsu-su",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/passionsu-su/free-nodes/main/v2ray/all.txt",
+      "note": "https://github.com/passionsu-su/free-nodes"
+    },
+    {
+      "name": "sunmiao4458",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/sunmiao4458/free-proxy-airport/main/output/clash.yaml",
+      "note": "https://github.com/sunmiao4458/free-proxy-airport"
+    },
+    {
+      "name": "ClashX-V2Ray-TopFreeProxy",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy/main/combine/v2ray.config.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy/main/combine/clash.config.yaml"
+      ],
+      "note": "https://github.com/VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy"
+    },
+    {
+      "name": "nodesfree",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/nodesfree/v2raynode/main/subscribe/v2ray.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/nodesfree/v2raynode/main/subscribe/clash.yml"
+      ],
+      "note": "https://github.com/nodesfree/v2raynode"
+    },
+    {
+      "name": "VoroninaYanina",
+      "url": "https://ndxy.fn0821.xyz/nodes/575ecd116f90d041b146ab90f6095c55",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/VoroninaYanina/free-nodes/main/README.md",
+      "resolve_pattern": "https://ndxy\\.fn0821\\.xyz/nodes/[a-f0-9]+",
+      "resolve_all": true,
+      "note": "https://github.com/VoroninaYanina/free-nodes"
+    },
+    {
+      "name": "tglaoshiji",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/tglaoshiji/nodeshare/main/v2ray.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/tglaoshiji/nodeshare/main/README.md",
+      "resolve_pattern": "https://sfdr\\.zaixianyouxi\\.dpdns\\.org/uploads/\\d{4}/\\d{2}/\\d{8}\\.txt",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/tglaoshiji/nodeshare/main/v2ray.txt"
+      ],
+      "note": "https://github.com/tglaoshiji/nodeshare"
+    },
+    {
+      "name": "LancelotRar",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/LancelotRar/free-subs/main/src/vpngate-nodes/all-nodes-generated.yaml",
+      "note": "https://github.com/LancelotRar/free-subs"
+    },
+    {
+      "name": "danmaifu",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/danmaifu/mianfeijiedian/main/feed/v2ray-20261224.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/danmaifu/mianfeijiedian/main/README.md",
+      "resolve_pattern": "feed/v2ray-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/danmaifu/mianfeijiedian"
+    },
+    {
+      "name": "v2rayngnode",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/v2rayngnode/v2rayngnode.github.io/main/uploads/2026/12/0-20261222.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/v2rayngnode/v2rayngnode.github.io/main/README.md",
+      "resolve_pattern": "uploads/\\d{4}/\\d{2}/[0-4]-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/v2rayngnode/v2rayngnode.github.io"
+    },
+    {
+      "name": "v2rayclashnodes",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/v2rayclashnodes/v2rayclashnodes.github.io/main/uploads/2026/12/0-20261221.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/v2rayclashnodes/v2rayclashnodes.github.io/main/README.md",
+      "resolve_pattern": "uploads/\\d{4}/\\d{2}/[0-4]-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/v2rayclashnodes/v2rayclashnodes.github.io"
+    },
+    {
+      "name": "v2rayclashnode",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/v2rayclashnode/v2rayclashnode.github.io/main/uploads/2026/12/0-20261221.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/v2rayclashnode/v2rayclashnode.github.io/main/README.md",
+      "resolve_pattern": "uploads/\\d{4}/\\d{2}/[0-4]-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/v2rayclashnode/v2rayclashnode.github.io"
+    },
+    {
+      "name": "v2ray-node",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/v2ray-node/v2ray-node.github.io/main/uploads/2026/12/0-20261221.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/v2ray-node/v2ray-node.github.io/main/README.md",
+      "resolve_pattern": "uploads/\\d{4}/\\d{2}/[0-4]-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/v2ray-node/v2ray-node.github.io"
+    },
+    {
+      "name": "freeclashpro",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/freeclashpro/freeclashpro.github.io/main/uploads/2026/12/0-20261222.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/freeclashpro/freeclashpro.github.io/main/README.md",
+      "resolve_pattern": "uploads/\\d{4}/\\d{2}/[0-4]-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/freeclashpro/freeclashpro.github.io"
+    },
+    {
+      "name": "freev2rayclash",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/freev2rayclash/freev2rayclash.github.io/main/uploads/2026/12/0-20261219.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/freev2rayclash/freev2rayclash.github.io/main/README.md",
+      "resolve_pattern": "uploads/\\d{4}/\\d{2}/[0-4]-\\d{8}\\.txt",
+      "resolve_all": true,
+      "note": "https://github.com/freev2rayclash/freev2rayclash.github.io"
+    },
+    {
+      "name": "clash-s",
+      "url": "https://sfdr.zaixianyouxi.dpdns.org/uploads/2026/12/20261224.txt",
+      "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/clash-s/clash-s.github.io/main/README.md",
+      "resolve_pattern": "https://sfdr\\.zaixianyouxi\\.dpdns\\.org/uploads/\\d{4}/\\d{2}/\\d{8}\\.txt",
+      "note": "https://github.com/clash-s/clash-s.github.io"
     }
   ]
 }
