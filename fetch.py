@@ -1209,15 +1209,20 @@ def build_report(rows, stats, generated_at):
     info_line = lat_info + "<br>" + spd_info
     lat_card = "可连通节点（延迟已停用）" if lat.get("disabled") else "可连通节点（延迟实测）"
     spd_card = "速度实测成功（已停用）" if spd.get("disabled") else "速度实测成功（下载测速）"
-    detail_note = (
-        "默认展示前 300 条，可用搜索筛选全部。当前延迟与下载测速均已停用，"
-        "延迟/速度列显示“—”表示未测；订阅输出全部去重节点。"
-        if lat.get("disabled") and spd.get("disabled") else
-        "默认展示前 300 条，可用搜索筛选全部。延迟为经 mihomo / Xray 双内核访问 "
-        "https://www.google.com/generate_204 的实测毫秒数，“—”表示超时或无法用于测速；"
+    prefix = "默认展示前 300 条，可用搜索筛选全部。"
+    lat_note = (
+        "延迟测速已停用，延迟列显示“—”，订阅输出全部去重节点。"
+        if lat.get("disabled") else
+        "延迟为经 mihomo / Xray 双内核访问 https://www.google.com/generate_204 的实测毫秒数，"
+        "“—”表示超时或无法用于测速，订阅仅输出延迟可连通节点。"
+    )
+    spd_note = (
+        "下载速度测速已停用，速度列显示“—”。"
+        if spd.get("disabled") else
         "速度为经 mihomo 从 https://cachefly.cachefly.net/50mb.test 下载 512KB 分段的实测下载速率（KB/s），"
         "“—”表示未测或失败。"
     )
+    detail_note = prefix + lat_note + spd_note
     detail_note += ("兼容性列标注<span class=\"warn\">需 Xray 核心</span>的节点（xhttp/kcp/xdrive/splithttp 传输）"
                     "由 Xray 内核测速；V2RayN 用户请改用 <b>nodes_v2rayn.txt</b> 订阅，"
                     "这些节点已预设 Xray 核心（导入后配置项核心显示 Xray），其余客户端继续使用 nodes.txt。"

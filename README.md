@@ -2,7 +2,7 @@
 
 定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖。可选做真实延迟测速（mihomo + xray 双内核）与下载速度测速（mihomo）。
 
-> **测速开关（当前：延迟测速关、下载测速关）**：`sources.json` 顶层 `enable_latency` / `enable_speedtest` 控制两项测速，缺省为 `true`。当前均为 `false`，即不测延迟、不测速度，`nodes.txt` 与 `nodes_v2rayn.txt` **输出全部去重节点**（不做可连通过滤），`nodes.json` 不含 `delay`/`speed` 字段，`stats.json` 的 `latency` / `speedtest` 段标记 `disabled: true`，报告标注「已停用」。需要恢复测速时把开关改回 `true` 即可：此时订阅恢复为「仅含延迟可连通节点」的原行为。
+> **测速开关（当前：延迟测速开、下载测速关）**：`sources.json` 顶层 `enable_latency` / `enable_speedtest` 控制两项测速，缺省为 `true`。当前 `enable_latency=true`、`enable_speedtest=false`：经 mihomo + xray 双内核实测延迟，`nodes.txt` 与 `nodes_v2rayn.txt` **仅保留延迟可连通节点**（剔除超时/不可测的无效节点）；下载速度测速停用，`nodes.json` 不含 `speed` 字段，`stats.json` 的 `speedtest` 段标记 `disabled: true`，报告标注「已停用」。将 `enable_speedtest` 改回 `true` 即可恢复速度测速，将 `enable_latency` 改为 `false` 则回到全量输出。
 
 ## 工作原理
 
@@ -215,7 +215,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `repo` / `branch` / `file_pattern`（`github_latest` 专用）：仓库、分支、文件名正则（第一个捕获组为版本号）
 
 `sources.json` 顶层还可配置：
-- `enable_latency` / `enable_speedtest`：延迟与下载测速开关（当前均为 `false`）
+- `enable_latency` / `enable_speedtest`：延迟与下载测速开关（当前 `enable_latency=true`、`enable_speedtest=false`）
 - `dedup_mode`：默认 `server`（协议+地址+端口去重，保留首次出现）；设为 `exact` 时把完整链接纳入去重键，可区分同主机同端口但凭证/传输不同的节点（会显著增加节点数，按需开启）。亦可用环境变量 `DEDUP_MODE=exact` 临时覆盖
 - `SOURCE_WORKERS`：源级抓取并发数（默认 8）
 
