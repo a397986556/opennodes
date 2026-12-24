@@ -786,6 +786,20 @@ def _yaml_parse_map(lines, idx, indent):
             else:
                 val, idx = None, idx + 1
             d[k] = val
+        elif v in ("|", "|-", "|+", ">", ">-", ">+"):
+            # YAML 块标量（如 OpenVPN 的 ca: |- 多行 PEM 证书）：
+            # 收集后续缩进更深的行并按字面/折叠语义合并，避免把 "|-" 当成值本身
+            chunk = []
+            j = idx + 1
+            while j < n and lines[j][0] > indent:
+                chunk.append(lines[j][1])
+                j += 1
+            if v.startswith(">"):
+                d[k] = " ".join(x.strip() for x in chunk).strip()
+            else:
+                body = "\n".join(chunk)
+                d[k] = body.rstrip("\n") if v.endswith("-") else body.rstrip("\n") + "\n"
+            idx = j
         else:
             d[k] = _yaml_scalar(v)
             idx += 1

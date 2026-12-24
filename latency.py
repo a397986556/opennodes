@@ -595,15 +595,26 @@ def from_yaml_proxy(raw, name):
     for k in list(p.keys()):
         if p[k] == "" and k not in ("password", "username"):
             p.pop(k)
+    # 非 PEM 的 ca / ca-str 会让 mihomo 报 "inline <ca> block is not PEM"，
+    # 剔除该字段改用系统 CA，避免单个畸形证书字段导致整份配置无法校验。
+    for k in ("ca", "ca-str"):
+        v = p.get(k)
+        if isinstance(v, str) and ("-----BEGIN CERTIFICATE-----" not in v or "-----END CERTIFICATE-----" not in v):
+            p.pop(k, None)
     if ptype == "ss" and str(p.get("cipher", "")).lower() not in SS_CIPHERS:
         return None
     return p
+
+
+_UNSUPPORTED_YAML_TYPES = {"openvpn"}
 
 
 def to_proxy(rec, name):
     """把一条节点记录转换为 mihomo proxy dict；无法转换返回 None。"""
     raw = rec.get("_yaml_proxy")
     if isinstance(raw, dict):
+        if str(raw.get("type") or "").strip().lower() in _UNSUPPORTED_YAML_TYPES:
+            return None
         return from_yaml_proxy(raw, name)
     link = rec.get("link") or ""
     proto = (rec.get("protocol") or "").lower()
@@ -848,7 +859,7 @@ def run_probe(binary, proxies, records_idx, target, timeout_ms, concurrency, log
     active = list(proxies)
     dropped_records = []
     last_msg = ""
-    for attempt in range(60):
+    for attempt in range(120):
         with open(cfg_path, "w", encoding="utf-8") as f:
             cfg["proxies"] = [p for _, p in active]
             json.dump(cfg, f, ensure_ascii=False)
@@ -868,7 +879,7 @@ def run_probe(binary, proxies, records_idx, target, timeout_ms, concurrency, log
         last_msg = msg
         log(f"  [测速] 配置校验剔除 {dropped} 个非法 proxy: {msg[:160]}")
     else:
-        raise RuntimeError("mihomo 配置多次校验仍未通过")
+        raise RuntimeError(f"mihomo 配置多次校验仍未通过: {last_msg[:160]}")
 
     log_file = open(os.path.join(rundir, "mihomo.log"), "wb")
     proc = subprocess.Popen([binary, "-d", rundir, "-f", cfg_path], stdout=log_file, stderr=subprocess.STDOUT, cwd=rundir)

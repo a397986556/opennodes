@@ -19,6 +19,7 @@ sys.path.insert(0, ROOT)
 
 import fetch
 import kernel_integrity
+import latency
 import v2raynlink
 
 
@@ -137,6 +138,37 @@ class V2RayNLinkTests(unittest.TestCase):
         rec = json.loads(base64.urlsafe_b64decode(payload))
         self.assertEqual(rec["ConfigType"], 11)
         self.assertEqual(rec["CoreType"], v2raynlink.CORE_SINGBOX)
+
+
+class YamlBlockScalarAndCaTests(unittest.TestCase):
+    def test_block_scalar_pem_ca(self):
+        yaml_text = (
+            "proxies:\n"
+            "- name: ovpn\n"
+            "  type: openvpn\n"
+            "  server: 1.2.3.4\n"
+            "  port: 443\n"
+            "  ca: |-\n"
+            "    -----BEGIN CERTIFICATE-----\n"
+            "    MIIB\n"
+            "    -----END CERTIFICATE-----\n"
+            "  proto: tcp\n"
+        )
+        recs = fetch.parse_clash_yaml(yaml_text, "unit")
+        self.assertEqual(len(recs), 1)
+        ca = recs[0]["_yaml_proxy"]["ca"]
+        self.assertIn("-----BEGIN CERTIFICATE-----", ca)
+        self.assertIn("-----END CERTIFICATE-----", ca)
+        self.assertNotIn("|-", ca)
+        # mihomo 不支持 openvpn，转换阶段应跳过
+        self.assertIsNone(latency.to_proxy(recs[0], "n0"))
+
+    def test_invalid_ca_dropped(self):
+        raw = {"type": "vless", "server": "1.2.3.4", "port": 443, "uuid": "u", "ca": "|-"}
+        p = latency.from_yaml_proxy(raw, "n0")
+        self.assertNotIn("ca", p)
+        raw["ca"] = "-----BEGIN CERTIFICATE-----\nAAA\n-----END CERTIFICATE-----"
+        self.assertIn("ca", latency.from_yaml_proxy(raw, "n0"))
 
 
 if __name__ == "__main__":
