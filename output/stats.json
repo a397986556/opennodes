@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-30 16:59:12 UTC+8",
-  "total": 143234,
-  "unique": 32074,
+  "generated_at": "2026-12-30 18:32:09 UTC+8",
+  "total": 253493,
+  "unique": 50028,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 2852,
+      "count": 2866,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 2852,
+      "count": 2866,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 9685,
+      "count": 9658,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -35,7 +35,7 @@
       "name": "Pawdroid",
       "format": "base64",
       "status": "成功",
-      "count": 8,
+      "count": 5,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub"
     },
     {
@@ -98,7 +98,7 @@
       "name": "snakem982",
       "format": "base64",
       "status": "成功",
-      "count": 52,
+      "count": 55,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt"
     },
     {
@@ -112,7 +112,7 @@
       "name": "kooker",
       "format": "base64+raw+yaml",
       "status": "成功",
-      "count": 739,
+      "count": 658,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/kooker.jp.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/byxiaoxi.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/all.yaml"
     },
     {
@@ -259,14 +259,14 @@
       "name": "lemonnova",
       "format": "base64+json",
       "status": "成功",
-      "count": 60,
+      "count": 64,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/v2rayn.b64; https://gh-proxy.com/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/nodes.yaml"
     },
     {
       "name": "xyfqzy",
       "format": "base64",
       "status": "成功",
-      "count": 9,
+      "count": 3,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/2j6hFtf1ArXXkyhguaSgE6CFUtjJyM1g"
+      "used_url": "https://yfamilys.com/subscribe/6OPrktqLS9K67V2ElPtQSXmYolzkH7uF"
     },
     {
       "name": "xrayfree",
@@ -308,7 +308,7 @@
       "name": "Jsnzkpg-stymei",
       "format": "base64",
       "status": "成功",
-      "count": 19,
+      "count": 16,
       "used_url": "https://stymei.445569.xyz/"
     },
     {
@@ -504,7 +504,7 @@
       "name": "youneed.win",
       "format": "raw",
       "status": "成功",
-      "count": 865,
+      "count": 852,
       "used_url": "https://www.youneed.win/2026-12-30%e6%9c%80%e6%96%b0%e5%85%8d%e8%b4%b9%e5%85%ac%e7%9b%8ass-vmess-vless-trojan-hysteria2%e8%8a%82%e7%82%b9%e5%88%86%e4%ba%ab.html"
     },
     {
@@ -513,348 +513,609 @@
       "status": "成功",
       "count": 84,
       "used_url": "https://free.datiya.com/uploads/20261230-clash.yaml; https://free.datiya.com/uploads/20261229-clash.yaml; https://free.datiya.com/uploads/20261228-clash.yaml"
+    },
+    {
+      "name": "q31r/Qode-free-v2ray-proxy",
+      "format": "base64",
+      "status": "成功",
+      "count": 29674,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_full_Base64.txt"
+    },
+    {
+      "name": "dearloyal/FN",
+      "format": "raw",
+      "status": "成功",
+      "count": 8753,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/dearloyal/FN/main/pool.txt"
+    },
+    {
+      "name": "MustafaBaqer/VestraNet-Nodes",
+      "format": "base64",
+      "status": "成功",
+      "count": 8788,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-base64.txt"
+    },
+    {
+      "name": "liMilCo/v2r",
+      "format": "base64",
+      "status": "成功",
+      "count": 17315,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/liMilCo/v2r/main/configs.txt"
+    },
+    {
+      "name": "fuyujie57/freesub",
+      "format": "raw",
+      "status": "成功",
+      "count": 24827,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/fuyujie57/freesub/main/output/megapool.txt"
+    },
+    {
+      "name": "colinstoo/free-node-hub",
+      "format": "raw",
+      "status": "成功",
+      "count": 1500,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/colinstoo/free-node-hub/main/pool.txt"
+    },
+    {
+      "name": "evangrubb/sub-web",
+      "format": "yaml",
+      "status": "成功",
+      "count": 989,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/evangrubb/sub-web/main/front-x.yaml"
+    },
+    {
+      "name": "worldmarketing02-design/proxy-master-list",
+      "format": "base64",
+      "status": "成功",
+      "count": 1776,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/worldmarketing02-design/proxy-master-list/main/sub.txt"
+    },
+    {
+      "name": "jostar1101/free-clash-sub",
+      "format": "yaml",
+      "status": "成功",
+      "count": 764,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/jostar1101/free-clash-sub/main/clash-merged-clean.yaml"
+    },
+    {
+      "name": "ShimpleJeaf/v2rayfree",
+      "format": "base64",
+      "status": "成功",
+      "count": 271,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ShimpleJeaf/v2rayfree/main/list.txt"
+    },
+    {
+      "name": "xiaobaiTON/gh-sub",
+      "format": "raw",
+      "status": "成功",
+      "count": 227,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/xiaobaiTON/gh-sub/main/links.web.txt"
+    },
+    {
+      "name": "Tony-Sean/vpngate-jp",
+      "format": "json",
+      "status": "成功",
+      "count": 131,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Tony-Sean/vpngate-jp/main/korea.yaml; https://gh-proxy.com/https://raw.githubusercontent.com/Tony-Sean/vpngate-jp/main/japan.yaml"
+    },
+    {
+      "name": "kzeng/free-proxy-airport",
+      "format": "raw",
+      "status": "成功",
+      "count": 197,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/kzeng/free-proxy-airport/main/output/v2rayng.txt"
+    },
+    {
+      "name": "SnapdragonLee/SystemProxy",
+      "format": "yaml",
+      "status": "成功",
+      "count": 745,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/SnapdragonLee/SystemProxy/master/dist/clash_config_extra.yaml"
+    },
+    {
+      "name": "shifeiquan520/shifeiquan3",
+      "format": "yaml",
+      "status": "成功",
+      "count": 200,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/shifeiquan520/shifeiquan3/main/output/clash.yaml"
+    },
+    {
+      "name": "yy1588133/proxy-pool",
+      "format": "yaml",
+      "status": "成功",
+      "count": 849,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/yy1588133/proxy-pool/main/clash.yaml"
+    },
+    {
+      "name": "guhaoxin123/dsh-vpn",
+      "format": "yaml",
+      "status": "成功",
+      "count": 3254,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/guhaoxin123/dsh-vpn/main/clash.yaml"
+    },
+    {
+      "name": "e6asos/HEX-VPN",
+      "format": "raw",
+      "status": "成功",
+      "count": 103,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/e6asos/HEX-VPN/main/whitelist.txt"
+    },
+    {
+      "name": "yuluo688/clash-hot-countries",
+      "format": "yaml",
+      "status": "成功",
+      "count": 30,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/yuluo688/clash-hot-countries/master/clash-hot-countries-zh.yaml"
+    },
+    {
+      "name": "Auto-001/free-nodes",
+      "format": "raw",
+      "status": "成功",
+      "count": 72,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Auto-001/free-nodes/main/QX.txt"
+    },
+    {
+      "name": "920210/nodesub",
+      "format": "yaml",
+      "status": "成功",
+      "count": 279,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/920210/nodesub/master/c-7dfa2df8c0fda9430143ed973ca171a3.yaml"
+    },
+    {
+      "name": "cheshi888/freesub-v2",
+      "format": "singbox",
+      "status": "成功",
+      "count": 4537,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/cheshi888/freesub-v2/main/output/singbox.json"
+    },
+    {
+      "name": "niuniumen/auto-sub",
+      "format": "raw",
+      "status": "成功",
+      "count": 4448,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/niuniumen/auto-sub/main/sub/all.txt"
+    },
+    {
+      "name": "khaingzaw883495-blip/amkt-free",
+      "format": "raw",
+      "status": "成功",
+      "count": 38,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/khaingzaw883495-blip/amkt-free/main/amkt-free.txt"
+    },
+    {
+      "name": "qianxunbainian/gongyi-sub",
+      "format": "yaml",
+      "status": "成功",
+      "count": 28,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/qianxunbainian/gongyi-sub/main/gongyi.yaml"
+    },
+    {
+      "name": "st0rer/proxy-sub",
+      "format": "yaml",
+      "status": "成功",
+      "count": 78,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/st0rer/proxy-sub/main/clash.yaml"
+    },
+    {
+      "name": "nostalume/FreeNodes",
+      "format": "yaml",
+      "status": "成功",
+      "count": 432,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/nostalume/FreeNodes/main/nodes/merged.yaml"
+    },
+    {
+      "name": "NJjojoj/clash-sub",
+      "format": "yaml",
+      "status": "成功",
+      "count": 52,
+      "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/NJjojoj/clash-sub/main/phone.yaml"
     }
   ],
   "protocols": {
-    "vless": 21498,
-    "ss": 5259,
-    "vmess": 3026,
-    "trojan": 1245,
-    "hysteria2": 425,
-    "http": 242,
-    "openvpn": 79,
-    "https": 75,
-    "wireguard": 47,
+    "vless": 26725,
+    "ss": 8208,
+    "vmess": 6822,
+    "trojan": 4303,
+    "ssr": 1540,
+    "hysteria2": 1250,
+    "http": 290,
+    "wireguard": 265,
+    "openvpn": 205,
+    "socks5": 179,
+    "https": 84,
     "socks": 44,
+    "tuic": 41,
     "anytls": 39,
-    "socks5": 34,
-    "hysteria": 29,
-    "ssr": 25,
-    "tuic": 4,
+    "hysteria": 30,
     "udp": 2,
     "mieru": 1
   },
   "regions": [
     [
       "其他/未知",
-      26217
+      36504
     ],
     [
       "美国",
-      2073
+      4700
     ],
     [
       "法国",
-      1201
+      1423
     ],
     [
       "德国",
-      433
+      1217
     ],
     [
       "英国",
-      288
+      684
     ],
     [
       "荷兰",
-      227
-    ],
-    [
-      "新加坡",
-      196
-    ],
-    [
-      "日本",
-      176
-    ],
-    [
-      "加拿大",
-      150
-    ],
-    [
-      "中国香港",
-      101
-    ],
-    [
-      "韩国",
-      94
-    ],
-    [
-      "罗马尼亚",
-      93
+      673
     ],
     [
       "俄罗斯",
-      68
+      565
     ],
     [
-      "意大利",
-      66
+      "新加坡",
+      465
     ],
     [
-      "瑞典",
-      66
+      "中国香港",
+      382
     ],
     [
-      "芬兰",
-      56
+      "日本",
+      355
     ],
     [
       "伊朗",
-      54
+      316
+    ],
+    [
+      "加拿大",
+      299
+    ],
+    [
+      "芬兰",
+      265
+    ],
+    [
+      "韩国",
+      194
     ],
     [
       "波兰",
-      53
+      190
+    ],
+    [
+      "瑞典",
+      184
+    ],
+    [
+      "罗马尼亚",
+      152
     ],
     [
       "瑞士",
-      51
-    ],
-    [
-      "西班牙",
-      46
-    ],
-    [
-      "比利时",
-      42
-    ],
-    [
-      "巴西",
-      27
-    ],
-    [
-      "土耳其",
-      27
-    ],
-    [
-      "中国台湾",
-      25
-    ],
-    [
-      "墨西哥",
-      25
-    ],
-    [
-      "印度",
-      24
-    ],
-    [
-      "挪威",
-      19
+      125
     ],
     [
       "澳大利亚",
-      17
+      119
     ],
     [
-      "奥地利",
-      15
+      "意大利",
+      95
     ],
     [
-      "哈萨克斯坦",
-      13
+      "中国台湾",
+      94
     ],
     [
-      "印尼",
-      12
+      "土耳其",
+      90
     ],
     [
-      "泰国",
-      11
+      "西班牙",
+      83
+    ],
+    [
+      "阿联酋",
+      77
+    ],
+    [
+      "印度",
+      58
     ],
     [
       "捷克",
-      11
+      54
     ],
     [
-      "越南",
-      10
+      "巴西",
+      53
     ],
     [
-      "丹麦",
-      8
+      "比利时",
+      50
     ],
     [
-      "爱尔兰",
-      8
+      "墨西哥",
+      47
     ],
     [
-      "南非",
-      7
+      "哈萨克斯坦",
+      45
+    ],
+    [
+      "奥地利",
+      43
+    ],
+    [
+      "泰国",
+      41
     ],
     [
       "以色列",
-      6
+      41
     ],
     [
-      "新西兰",
-      5
+      "越南",
+      37
+    ],
+    [
+      "爱尔兰",
+      35
+    ],
+    [
+      "印尼",
+      30
+    ],
+    [
+      "挪威",
+      29
+    ],
+    [
+      "乌克兰",
+      23
+    ],
+    [
+      "南非",
+      23
+    ],
+    [
+      "丹麦",
+      16
     ],
     [
       "马来西亚",
-      5
+      14
+    ],
+    [
+      "约旦",
+      13
     ],
     [
       "希腊",
-      5
+      12
+    ],
+    [
+      "柬埔寨",
+      11
+    ],
+    [
+      "巴基斯坦",
+      9
+    ],
+    [
+      "尼日利亚",
+      7
+    ],
+    [
+      "阿根廷",
+      7
+    ],
+    [
+      "伊拉克",
+      7
+    ],
+    [
+      "新西兰",
+      6
+    ],
+    [
+      "葡萄牙",
+      6
+    ],
+    [
+      "哥伦比亚",
+      6
+    ],
+    [
+      "秘鲁",
+      6
+    ],
+    [
+      "埃及",
+      6
     ],
     [
       "斯里兰卡",
       5
     ],
     [
-      "阿联酋",
-      4
-    ],
-    [
-      "葡萄牙",
-      4
-    ],
-    [
-      "秘鲁",
-      4
-    ],
-    [
-      "埃及",
-      4
-    ],
-    [
-      "柬埔寨",
-      3
-    ],
-    [
-      "乌克兰",
-      3
-    ],
-    [
       "菲律宾",
-      3
-    ],
-    [
-      "哥伦比亚",
-      3
-    ],
-    [
-      "阿根廷",
-      3
-    ],
-    [
-      "尼日利亚",
-      2
+      4
     ],
     [
       "智利",
-      2
+      4
     ],
     [
       "摩洛哥",
+      4
+    ],
+    [
+      "厄瓜多尔",
+      4
+    ],
+    [
+      "肯尼亚",
+      4
+    ],
+    [
+      "沙特",
+      3
+    ],
+    [
+      "巴拿马",
+      3
+    ],
+    [
+      "巴林",
+      2
+    ],
+    [
+      "孟加拉",
+      2
+    ],
+    [
+      "多米尼加",
       2
     ],
     [
       "缅甸",
       1
+    ],
+    [
+      "蒙古",
+      1
+    ],
+    [
+      "巴拉圭",
+      1
+    ],
+    [
+      "乌拉圭",
+      1
+    ],
+    [
+      "哥斯达黎加",
+      1
     ]
   ],
   "networks": {
-    "ws": 14319,
-    "tcp": 7567,
-    "httpupgrade": 224,
-    "grpc": 1038,
-    "raw": 162,
+    "ws": 20520,
+    "tcp": 11330,
+    "raw": 225,
+    "httpupgrade": 310,
+    "grpc": 1450,
     "none": 2,
-    "xhttp": 1361,
-    "未标注": 6795,
+    "xhttp": 1751,
+    "未标注": 12774,
     "socks": 44,
     "tcp@soskeynets": 1,
-    "http": 242,
-    "hysteria": 29,
-    "tuic": 4,
-    "wireguard": 47,
-    "socks5": 34,
-    "vless": 2,
-    "trojan": 3,
+    "http": 353,
+    "hysteria": 30,
+    "tuic": 41,
+    "wireguard": 265,
+    "socks5": 179,
+    "vless": 9,
+    "trojan": 20,
     "anytls": 4,
-    "ss": 46,
-    "hysteria2": 52,
+    "ss": 145,
+    "hysteria2": 402,
     "tcp¬e=volt____network": 1,
     "mieru": 1,
-    "ssr": 7,
-    "splithttp": 7,
-    "kcp": 2,
-    "w...": 1,
-    "openvpn": 79
+    "ssr": 55,
+    "splithttp": 10,
+    "kcp": 14,
+    "w...": 3,
+    "openvpn": 79,
+    "ws...": 2,
+    "...": 1,
+    "tcp#🪆89@oneclickvpnkeys": 1,
+    "h2": 1,
+    "vmess": 4,
+    "quic": 1
   },
   "tls": {
-    "tls": 14565,
-    "无/未标注": 8810,
-    "none": 2211,
-    "auto": 1,
-    "reality": 4212,
-    "true": 2250,
-    "false": 2,
-    "tls...": 1,
-    "...": 3,
+    "tls": 21541,
+    "无/未标注": 16920,
+    "none": 2834,
+    "auto": 2,
+    "reality": 6260,
+    "true": 2433,
+    "false": 5,
+    "tls...": 2,
+    "...": 5,
     "non...": 2,
-    "tl...": 1,
-    "True": 16
+    "tl...": 2,
+    "True": 16,
+    "t... ": 1,
+    "t...": 1,
+    "xtls": 4
   },
   "latency": {
     "url": "https://www.google.com/generate_204",
     "timeout_ms": 3000,
     "concurrency": 256,
-    "total": 32078,
-    "tested": 30256,
-    "ok": 7199,
-    "failed": 23188,
-    "skipped": 373,
-    "ok_rate": 23.4,
+    "total": 50033,
+    "tested": 46548,
+    "ok": 7218,
+    "failed": 39502,
+    "skipped": 1485,
+    "ok_rate": 15.1,
     "min_ms": 12,
-    "median_ms": 289,
-    "avg_ms": 342,
-    "p90_ms": 672,
-    "max_ms": 2976,
+    "median_ms": 294,
+    "avg_ms": 347,
+    "p90_ms": 685,
+    "max_ms": 2950,
     "engines": {
       "mihomo": {
         "url": "https://www.google.com/generate_204",
         "timeout_ms": 3000,
         "concurrency": 256,
-        "total": 30629,
-        "tested": 30256,
-        "ok": 7068,
-        "failed": 23188,
-        "skipped": 373,
-        "ok_rate": 23.4,
+        "total": 48033,
+        "tested": 46548,
+        "ok": 7046,
+        "failed": 39502,
+        "skipped": 1485,
+        "ok_rate": 15.1,
         "min_ms": 12,
-        "median_ms": 289,
-        "avg_ms": 342,
-        "p90_ms": 672,
-        "max_ms": 2976
+        "median_ms": 294,
+        "avg_ms": 347,
+        "p90_ms": 685,
+        "max_ms": 2950
       },
       "xray": {
         "engine": "xray",
         "target": "https://www.google.com/generate_204",
         "timeout_ms": 3000,
-        "total": 1449,
-        "tested": 1334,
-        "ok": 131,
-        "failed": 1203,
-        "skipped": 115,
-        "ok_rate": 9.8,
-        "min_ms": 397,
-        "median_ms": 1543,
-        "avg_ms": 1758,
-        "p90_ms": 3318,
-        "max_ms": 6730
+        "total": 2000,
+        "tested": 1839,
+        "ok": 172,
+        "failed": 1667,
+        "skipped": 161,
+        "ok_rate": 9.4,
+        "min_ms": 103,
+        "median_ms": 1596,
+        "avg_ms": 2630,
+        "p90_ms": 4828,
+        "max_ms": 10472
       }
     },
     "carry_over": {
       "enabled": true,
-      "previous_ok": 7167,
-      "carried_into_test": 53,
-      "carried_ok": 49,
-      "carried_failed": 4,
-      "saved_ok": 7199
+      "previous_ok": 7199,
+      "carried_into_test": 37,
+      "carried_ok": 32,
+      "carried_failed": 5,
+      "saved_ok": 7218
     }
   },
   "speedtest": {
