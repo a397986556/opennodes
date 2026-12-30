@@ -7,6 +7,7 @@ on:
     paths:
       - 'probe_candidates.py'
       - 'probe_tg.py'
+      - 'probe_captcha.py'
       - '.github/workflows/probe.yml'
 
 permissions:
@@ -29,12 +30,14 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 云端探测 Telegram 公开频道
-        run: python probe_tg.py
+      - name: 云端探测验证码机制
+        run: python probe_captcha.py
 
       - name: 上传探测结果
         uses: actions/upload-artifact@v4
         with:
-          name: probe-tg
-          path: output/probe_tg.json
+          name: probe-captcha
+          path: |
+            output/probe_captcha.json
+            output/probe_captcha.png
           if-no-files-found: warn
