@@ -1,0 +1,39 @@
+name: opentunnel 云端探测
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'probe_opentunnel.py'
+      - '.github/workflows/probe_opentunnel.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-opentunnel
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 云端探测 opentunnel.net
+        run: python probe_opentunnel.py
+
+      - name: 上传探测结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-opentunnel
+          path: output/probe_opentunnel.json
+          if-no-files-found: warn
