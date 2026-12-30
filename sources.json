@@ -558,6 +558,205 @@
       "format": "auto",
       "max_posts": 3,
       "note": "https://github.com/OpenRunner/clash-freenode"
+    },
+    {
+      "name": "q31r/Qode-free-v2ray-proxy",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_full_Base64.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/q31r/Qode-free-v2ray-proxy/raw/main/nodes_full_Base64.txt",
+      "format": "auto",
+      "note": "https://github.com/q31r/Qode-free-v2ray-proxy"
+    },
+    {
+      "name": "dearloyal/FN",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dearloyal/FN/main/pool.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/dearloyal/FN/raw/main/pool.txt",
+      "format": "auto",
+      "note": "https://github.com/dearloyal/FN"
+    },
+    {
+      "name": "MustafaBaqer/VestraNet-Nodes",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-base64.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/MustafaBaqer/VestraNet-Nodes/raw/main/subscriptions/mix-base64.txt",
+      "format": "auto",
+      "note": "https://github.com/MustafaBaqer/VestraNet-Nodes"
+    },
+    {
+      "name": "liMilCo/v2r",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/liMilCo/v2r/main/configs.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/liMilCo/v2r/raw/main/configs.txt",
+      "format": "auto",
+      "note": "https://github.com/liMilCo/v2r"
+    },
+    {
+      "name": "fuyujie57/freesub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/fuyujie57/freesub/main/output/megapool.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/fuyujie57/freesub/raw/main/output/megapool.txt",
+      "format": "auto",
+      "note": "https://github.com/fuyujie57/freesub"
+    },
+    {
+      "name": "colinstoo/free-node-hub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/colinstoo/free-node-hub/main/pool.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/colinstoo/free-node-hub/raw/main/pool.txt",
+      "format": "auto",
+      "note": "https://github.com/colinstoo/free-node-hub"
+    },
+    {
+      "name": "evangrubb/sub-web",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/evangrubb/sub-web/main/front-x.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/evangrubb/sub-web/raw/main/front-x.yaml",
+      "format": "auto",
+      "note": "https://github.com/evangrubb/sub-web"
+    },
+    {
+      "name": "worldmarketing02-design/proxy-master-list",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/worldmarketing02-design/proxy-master-list/main/sub.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/worldmarketing02-design/proxy-master-list/raw/main/sub.txt",
+      "format": "auto",
+      "note": "https://github.com/worldmarketing02-design/proxy-master-list"
+    },
+    {
+      "name": "jostar1101/free-clash-sub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/jostar1101/free-clash-sub/main/clash-merged-clean.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/jostar1101/free-clash-sub/raw/main/clash-merged-clean.yaml",
+      "format": "auto",
+      "note": "https://github.com/jostar1101/free-clash-sub"
+    },
+    {
+      "name": "ShimpleJeaf/v2rayfree",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/ShimpleJeaf/v2rayfree/main/list.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/ShimpleJeaf/v2rayfree/raw/main/list.txt",
+      "format": "auto",
+      "note": "https://github.com/ShimpleJeaf/v2rayfree"
+    },
+    {
+      "name": "xiaobaiTON/gh-sub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xiaobaiTON/gh-sub/main/links.web.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/xiaobaiTON/gh-sub/raw/main/links.web.txt",
+      "format": "auto",
+      "note": "https://github.com/xiaobaiTON/gh-sub"
+    },
+    {
+      "name": "Tony-Sean/vpngate-jp",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Tony-Sean/vpngate-jp/main/korea.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/Tony-Sean/vpngate-jp/raw/main/korea.yaml",
+      "extra_urls": [
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Tony-Sean/vpngate-jp/main/japan.yaml"
+      ],
+      "format": "auto",
+      "note": "https://github.com/Tony-Sean/vpngate-jp"
+    },
+    {
+      "name": "kzeng/free-proxy-airport",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/kzeng/free-proxy-airport/main/output/v2rayng.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/kzeng/free-proxy-airport/raw/main/output/v2rayng.txt",
+      "format": "auto",
+      "note": "https://github.com/kzeng/free-proxy-airport"
+    },
+    {
+      "name": "SnapdragonLee/SystemProxy",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/SnapdragonLee/SystemProxy/master/dist/clash_config_extra.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/SnapdragonLee/SystemProxy/raw/master/dist/clash_config_extra.yaml",
+      "format": "auto",
+      "note": "https://github.com/SnapdragonLee/SystemProxy"
+    },
+    {
+      "name": "shifeiquan520/shifeiquan3",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/shifeiquan520/shifeiquan3/main/output/clash.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/shifeiquan520/shifeiquan3/raw/main/output/clash.yaml",
+      "format": "auto",
+      "note": "https://github.com/shifeiquan520/shifeiquan3"
+    },
+    {
+      "name": "yy1588133/proxy-pool",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yy1588133/proxy-pool/main/clash.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/yy1588133/proxy-pool/raw/main/clash.yaml",
+      "format": "auto",
+      "note": "https://github.com/yy1588133/proxy-pool"
+    },
+    {
+      "name": "guhaoxin123/dsh-vpn",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/guhaoxin123/dsh-vpn/main/clash.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/guhaoxin123/dsh-vpn/raw/main/clash.yaml",
+      "format": "auto",
+      "note": "https://github.com/guhaoxin123/dsh-vpn"
+    },
+    {
+      "name": "e6asos/HEX-VPN",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/e6asos/HEX-VPN/main/whitelist.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/e6asos/HEX-VPN/raw/main/whitelist.txt",
+      "format": "auto",
+      "note": "https://github.com/e6asos/HEX-VPN"
+    },
+    {
+      "name": "yuluo688/clash-hot-countries",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yuluo688/clash-hot-countries/master/clash-hot-countries-zh.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/yuluo688/clash-hot-countries/raw/master/clash-hot-countries-zh.yaml",
+      "format": "auto",
+      "note": "https://github.com/yuluo688/clash-hot-countries"
+    },
+    {
+      "name": "Auto-001/free-nodes",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Auto-001/free-nodes/main/QX.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/Auto-001/free-nodes/raw/main/QX.txt",
+      "format": "auto",
+      "note": "https://github.com/Auto-001/free-nodes"
+    },
+    {
+      "name": "920210/nodesub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/920210/nodesub/master/c-7dfa2df8c0fda9430143ed973ca171a3.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/920210/nodesub/raw/master/c-7dfa2df8c0fda9430143ed973ca171a3.yaml",
+      "format": "auto",
+      "note": "https://github.com/920210/nodesub"
+    },
+    {
+      "name": "cheshi888/freesub-v2",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/cheshi888/freesub-v2/main/output/singbox.json",
+      "mirror": "https://gh-proxy.com/https://github.com/cheshi888/freesub-v2/raw/main/output/singbox.json",
+      "format": "auto",
+      "note": "https://github.com/cheshi888/freesub-v2"
+    },
+    {
+      "name": "niuniumen/auto-sub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/niuniumen/auto-sub/main/sub/all.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/niuniumen/auto-sub/raw/main/sub/all.txt",
+      "format": "auto",
+      "note": "https://github.com/niuniumen/auto-sub"
+    },
+    {
+      "name": "khaingzaw883495-blip/amkt-free",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/khaingzaw883495-blip/amkt-free/main/amkt-free.txt",
+      "mirror": "https://gh-proxy.com/https://github.com/khaingzaw883495-blip/amkt-free/raw/main/amkt-free.txt",
+      "format": "auto",
+      "note": "https://github.com/khaingzaw883495-blip/amkt-free"
+    },
+    {
+      "name": "qianxunbainian/gongyi-sub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/qianxunbainian/gongyi-sub/main/gongyi.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/qianxunbainian/gongyi-sub/raw/main/gongyi.yaml",
+      "format": "auto",
+      "note": "https://github.com/qianxunbainian/gongyi-sub"
+    },
+    {
+      "name": "st0rer/proxy-sub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/st0rer/proxy-sub/main/clash.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/st0rer/proxy-sub/raw/main/clash.yaml",
+      "format": "auto",
+      "note": "https://github.com/st0rer/proxy-sub"
+    },
+    {
+      "name": "nostalume/FreeNodes",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/nostalume/FreeNodes/main/nodes/merged.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/nostalume/FreeNodes/raw/main/nodes/merged.yaml",
+      "format": "auto",
+      "note": "https://github.com/nostalume/FreeNodes"
+    },
+    {
+      "name": "NJjojoj/clash-sub",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/NJjojoj/clash-sub/main/phone.yaml",
+      "mirror": "https://gh-proxy.com/https://github.com/NJjojoj/clash-sub/raw/main/phone.yaml",
+      "format": "auto",
+      "note": "https://github.com/NJjojoj/clash-sub"
     }
   ]
 }
