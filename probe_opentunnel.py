@@ -81,8 +81,24 @@ def main():
                 report["subpages"].append(sub)
                 print(f"  [SUB] {u} ok={sub['ok']} bytes={sub.get('bytes', 0)} "
                       f"parsed={sub.get('parsed_nodes', 0)} node_urls={sub.get('node_url_count', 0)}", flush=True)
-        if r["ok"]:
+        if r.get("parsed_nodes"):
             break
+
+    # 补充探测常见入口（英文路径、sitemap、robots）与 r.jina.ai 读代理
+    extras = [
+        ("https://opentunnel.net/v2ray-servers", False),
+        ("https://opentunnel.net/sitemap.xml", False),
+        ("https://opentunnel.net/robots.txt", False),
+        ("https://opentunnel.net/zh/v2ray-servers", True),
+    ]
+    for u, reader in extras:
+        r = probe_one(u, reader)
+        report["subpages"].append(r)
+        print(f"  [EXTRA] {u} reader={reader} ok={r['ok']} bytes={r.get('bytes', 0)} "
+              f"title={r.get('title', '')[:50]} parsed={r.get('parsed_nodes', 0)} "
+              f"node_urls={r.get('node_url_count', 0)} err={r.get('error', '')[:100]}", flush=True)
+        if r.get("text_preview"):
+            print("    TEXT:", r["text_preview"][:220], flush=True)
 
     os.makedirs("output", exist_ok=True)
     with open("output/probe_opentunnel.json", "w", encoding="utf-8") as f:
