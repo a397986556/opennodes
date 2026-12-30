@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """youneed.win 验证码识别端到端只读验证（不改动生产 sources.json 与 output 数据）。"""
 import base64
+import hashlib
 import http.cookiejar
 import json
 import os
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import urllib.parse
 import urllib.request
+import uuid
 
 import fetch
 
@@ -33,6 +35,9 @@ def make_opener():
 
 
 def get_text(opener, url):
+    # 强制回源，避免 CDN 缓存导致验证码图片与服务端会话不一致
+    sep = "&" if "?" in url else "?"
+    url = f"{url}{sep}_ts={uuid.uuid4().hex}"
     req = urllib.request.Request(url, headers={
         "User-Agent": UA,
         "Cache-Control": "no-cache, no-store, max-age=0",
@@ -59,7 +64,7 @@ def main():
     print("OCR ready: ddddocr", flush=True)
     report = {"article": ARTICLE, "attempts": [], "success": False}
 
-    for i in range(1, 7):
+    for i in range(1, 11):
         opener = make_opener()
         try:
             page = get_text(opener, ARTICLE)
@@ -77,7 +82,7 @@ def main():
             png = base64.b64decode(m_img.group(1))
             code = ocr.classification(png).strip()
             content_id = m_id.group(1)
-            print(f"[{i}] OCR='{code}' content_id={content_id} nonce={nonce[:8]}...", flush=True)
+            print(f"[{i}] OCR='{code}' content_id={content_id} nonce={nonce[:8]}... png_md5={hashlib.md5(png).hexdigest()[:10]}", flush=True)
             if len(code) != 4:
                 report["attempts"].append({"i": i, "ocr": code, "error": "识别长度非4"})
                 continue
