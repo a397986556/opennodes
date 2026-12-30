@@ -412,6 +412,9 @@ def run_source_handler(src):
         return handler_freeclash(src)
     if name == "github_latest":
         return handler_github_latest(src)
+    if name == "youneed_captcha":
+        import youneed
+        return youneed.fetch_youneed(src)
     raise RuntimeError(f"未知的 handler: {name}")
 
 

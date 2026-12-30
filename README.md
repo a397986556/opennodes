@@ -171,7 +171,8 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `clash-meta d`、`clashnode-d`：仓库 `README.md` 列出当日 `uploads/YYYY/MM/0..4-YYYYMMDD.txt` 共 5 个订阅文件，使用 `resolve_pattern` + `resolve_all: true` 抓取全部文件并合并（两仓库内容相同）；
 - `junjun266`：从仓库 `README.md`（经 gh-proxy.com）提取最新 `sub.proxygo.org/v2ray.php?key=...` 订阅地址，`mirror` 设为 README 原文中的节点列表页做兜底；
 - `crossxx-labs d`：`freeclash.top/ui/free_clash` 有算术验证码（Cookie challenge）且订阅链接按日期轮换，由专用处理器 `handler: freeclash` 自动答题、取 `/ui/api/clash_subscriptions` 的三个订阅（Hysteria2 / V2Ray / SSR）并合并；
-- `ZYFXS`：仓库 `ZYFXS/ZYFXS001` 根目录平铺 11V~17V 等文件，由 `handler: github_latest` 通过 GitHub contents API（经 gh-proxy.com，失败时回退 git trees API）选出编号最大的 `V` 文件（当前 `18V---youtube@ZYFXS`）抓取。
+- `ZYFXS`：仓库 `ZYFXS/ZYFXS001` 根目录平铺 11V~17V 等文件，由 `handler: github_latest` 通过 GitHub contents API（经 gh-proxy.com，失败时回退 git trees API）选出编号最大的 `V` 文件（当前 `18V---youtube@ZYFXS`）抓取；
+- `youneed.win`：每日在 `/category/nodeshare` 发布节点文章，正文受 4 位数字图形验证码保护（黑色数字 + 彩色干扰线），由 `handler: youneed_captcha`（`youneed.py`）自动发现最近文章、带 Cookie 会话强制回源、多阈值去彩线预处理 + `tesseract` / `ddddocr` 双引擎识别候选码，再调用 `admin-ajax.php` 的 `verify_captcha` 取回正文并 `html.unescape` 还原被转义的 `=` 后解析节点。仅在启用该 handler 时由 workflow 安装 `tesseract-ocr` 与 `ddddocr`。
 
 ### 同一项目的多个订阅文件（extra_urls）
 
@@ -219,7 +220,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `resolve_from` + `resolve_pattern`（可选，单跳动态订阅）：先抓 `resolve_from` 发现页，用正则提取当前有效订阅链接再抓取。适用于订阅链接周期性失效的源（如 deezertidal/yfamilys：`https://yfamilys.com/subscribe` 每次给出新的动态链接）
 - `resolve_from` + `resolve_patterns`（可选，多跳动态订阅）：按列表顺序逐跳抓取发现页并提取下一跳链接，最后一跳为实际订阅地址。支持相对路径（自动按当前页面补全域名），用于 `openrunner d` 这类"归档页 → 文章页 → 订阅文件"的站点
 - `resolve_all`（可选，布尔值）：配合 `resolve_pattern` / `resolve_patterns` 使用，收集最后一跳的所有去重链接逐个抓取并合并（如 clash-meta 的 0..4 号每日订阅）
-- `handler`（可选）：特殊抓取处理器。`freeclash` 处理算术验证 + 订阅 API；`github_latest` 按 `repo` / `branch` / `file_pattern` 选仓库中编号最大的文件
+- `handler`（可选）：特殊抓取处理器。`freeclash` 处理算术验证 + 订阅 API；`github_latest` 按 `repo` / `branch` / `file_pattern` 选仓库中编号最大的文件；`youneed_captcha` 处理图形验证码识别 + 会话校验（需 `tesseract-ocr` 与 `ddddocr`）
 - `fallback`（可选）：`handler` 失败时直接下载的兜底地址
 - `reader_fallback`（可选，布尔值）：直连（IPv4）与 curl 都失败时，再通过 `r.jina.ai` 读代理抓取一次；用于目标站点无 IPv6 出口或本网络不可达的源（如 `crashgfw-v2raya.net-d`）
 - `repo` / `branch` / `file_pattern`（`github_latest` 专用）：仓库、分支、文件名正则（第一个捕获组为版本号）
@@ -238,7 +239,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 
 - **定时**：每天 UTC 02:00 / 08:00 / 14:00 / 20:00（北京时间 10 / 16 / 22 / 04 点）自动运行
 - **手动**：在仓库 Actions 页面点击 "Run workflow" 即可立即触发
-- **路径触发**：`fetch.py`、`latency.py`、`speedtest.py`、`sources.json`、workflow 自身变更推送时触发
+- **路径触发**：`fetch.py`、`latency.py`、`speedtest.py`、`youneed.py`、`sources.json`、workflow 自身变更推送时触发
 - **测速内核缓存**：仅当 `enable_latency` / `enable_speedtest` 至少一项开启时才执行 `actions/cache`（`.mihomo/` 约 22MB、`.xray/` 约 20MB）；缓存仅含内核，订阅内容每次运行全部重新抓取
 - **抓取并发与重试**：源级并发 8（可用 `SOURCE_WORKERS` 覆盖），按 `sources.json` 原始顺序汇总结果以保证去重确定性；对 SSL EOF / 5xx / 连接中断等瞬时错误按 1s、2s 退避重试（最多 2 次），证书校验失败不重试
 - **超时**：job `timeout-minutes: 90`（抓取 + 首次下载内核 + 双内核全量延迟测速 + 可连通节点下载速度测速）

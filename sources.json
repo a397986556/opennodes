@@ -543,6 +543,13 @@
       "resolve_from": "https://gh-proxy.com/https://raw.githubusercontent.com/clash-s/clash-s.github.io/main/README.md",
       "resolve_pattern": "https://sfdr\\.zaixianyouxi\\.dpdns\\.org/uploads/\\d{4}/\\d{2}/\\d{8}\\.txt",
       "note": "https://github.com/clash-s/clash-s.github.io"
+    },
+    {
+      "name": "youneed.win",
+      "handler": "youneed_captcha",
+      "url": "https://www.youneed.win/category/nodeshare",
+      "format": "auto",
+      "note": "https://www.youneed.win/category/nodeshare"
     }
   ]
 }

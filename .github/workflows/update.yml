@@ -12,6 +12,7 @@ on:
       - 'latency.py'
       - 'xray.py'
       - 'speedtest.py'
+      - 'youneed.py'
       - 'v2raynlink.py'
       - 'kernel_integrity.py'
       - 'kernel_sha256.json'
@@ -65,6 +66,23 @@ jobs:
         with:
           path: .xray
           key: xray-${{ runner.os }}-${{ runner.arch }}-v25.10.15-sha256
+
+      - name: 检查验证码 OCR 依赖需求
+        id: ocr
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          cfg = json.load(open("sources.json", encoding="utf-8"))
+          need = any(s.get("handler") == "youneed_captcha" for s in cfg.get("sources", []))
+          print("needed=" + ("true" if need else "false"))
+          PY
+
+      - name: 安装验证码 OCR 依赖
+        if: steps.ocr.outputs.needed == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+          pip install -q --no-cache-dir ddddocr
 
       - name: 运行抓取与聚合
         env:

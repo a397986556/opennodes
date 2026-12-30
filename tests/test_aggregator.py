@@ -7,6 +7,7 @@
 
 import base64
 import hashlib
+import html
 import json
 import os
 import shutil
@@ -236,6 +237,37 @@ class CarryOverTests(unittest.TestCase):
             data = json.load(f)
         self.assertEqual(len(data), 1)
         self.assertEqual(data[0]["_yaml_proxy"]["type"], "vless")
+
+
+class YouneedHandlerTests(unittest.TestCase):
+    def test_handler_dispatch(self):
+        import youneed
+        orig = youneed.fetch_youneed
+        try:
+            youneed.fetch_youneed = lambda src: (["ss://a@1.1.1.1:8080"], ["https://www.youneed.win/x.html"])
+            texts, urls = fetch.run_source_handler({"handler": "youneed_captcha"})
+            self.assertEqual(texts, ["ss://a@1.1.1.1:8080"])
+            self.assertEqual(urls, ["https://www.youneed.win/x.html"])
+        finally:
+            youneed.fetch_youneed = orig
+
+    def test_discover_articles_sorted_by_date(self):
+        import youneed
+        page = ('<a href="https://www.youneed.win/2026-12-29-old.html">old</a>'
+                '<a href="https://www.youneed.win/2026-12-30-new.html">new</a>'
+                '<a href="https://www.youneed.win/2026-12-28-older.html">older</a>')
+        youneed.get_text = lambda opener, url, bust=True: page
+        got = youneed.discover_articles("https://www.youneed.win/category/nodeshare", limit=2)
+        self.assertEqual(got[:2], ["https://www.youneed.win/2026-12-30-new.html",
+                                   "https://www.youneed.win/2026-12-29-old.html"])
+
+    def test_html_entity_unescape_for_ss_nodes(self):
+        # 站点正文把 base64 的 '=' 转义为 &#x3D;，必须在解析前还原
+        raw = "ss://cmM0LW1kNToxNGZGUHJiZXpFM0hEWnpzTU9yNg&#x3D;&#x3D;@1.2.3.4:8080#youneed.win"
+        recs, _ = fetch.extract_all(html.unescape(raw), "youneed", "auto")
+        self.assertEqual(len(recs), 1)
+        self.assertEqual(recs[0]["protocol"], "ss")
+        self.assertEqual(recs[0]["address"], "1.2.3.4")
 
 
 if __name__ == "__main__":
