@@ -1203,6 +1203,10 @@ def build_report(rows, stats, generated_at):
                     f"可连通 {lat_ok}/{lat_tested}{eng_txt}，平均 {lat.get('avg_ms', '-')}ms{med_txt}，P90 {lat.get('p90_ms', '-')}ms")
     else:
         lat_info = "延迟测速：无可用测试节点"
+    co = lat.get("carry_over") or {}
+    if co.get("enabled"):
+        lat_info += (f"；上轮成功节点合并复测：带入 {co.get('carried_into_test', 0)} 条，"
+                     f"复测保留 {co.get('carried_ok', 0)} 条，剔除 {co.get('carried_failed', 0)} 条")
     spd = stats.get("speedtest") or {}
     spd_ok = spd.get("ok", 0)
     spd_tested = spd.get("tested", 0)
@@ -1396,6 +1400,84 @@ def dedup_key(r, mode="server"):
     return (r["protocol"], r["address"], r["port"])
 
 
+# ---------------- 上轮成功节点保留与合并复测 ----------------
+
+PREV_OK_FILE = ".prev_ok.json"
+
+
+def _is_delay_ok(r):
+    """判断记录是否为本轮真连接延迟测试成功的节点。"""
+    d = r.get("delay")
+    return isinstance(d, (int, float)) and not isinstance(d, bool)
+
+
+def load_previous_ok(out_dir=None, max_records=20000):
+    """读取上一轮延迟测试成功的节点快照，供本轮合并后重新做真连接延迟测试。
+
+    优先使用 .prev_ok.json（保留 _yaml_proxy 等内部字段，使 YAML 来源节点也能复测）；
+    若快照不存在则兼容回退到上一轮 nodes.json 中 delay 有效且带 URI 链接的记录。
+    """
+    out_dir = out_dir or OUT_DIR
+    snap = os.path.join(out_dir, PREV_OK_FILE)
+    records = []
+    if os.path.isfile(snap):
+        try:
+            with open(snap, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list):
+                records = [r for r in data if isinstance(r, dict) and _is_delay_ok(r)
+                           and all(k in r for k in ("protocol", "address", "port"))]
+        except (OSError, ValueError):
+            records = []
+    if not records:
+        nj = os.path.join(out_dir, "nodes.json")
+        if os.path.isfile(nj):
+            try:
+                with open(nj, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, list):
+                    records = [r for r in data if isinstance(r, dict) and _is_delay_ok(r)
+                               and r.get("link")
+                               and all(k in r for k in ("protocol", "address", "port"))]
+            except (OSError, ValueError):
+                pass
+    return records[:max_records]
+
+
+def merge_previous_ok(current, previous, dedup_mode="server"):
+    """把上轮成功节点合并到本轮去重节点中，按同一 dedup_key 去重，本轮优先。
+
+    返回 (merged, carried_count)；上轮带入的记录标记 _from_prev=True，
+    便于本轮复测失败时剔除、成功时统计。
+    """
+    seen = {dedup_key(r, dedup_mode) for r in current
+            if all(k in r for k in ("protocol", "address", "port"))}
+    merged = list(current)
+    carried = 0
+    for r in previous:
+        if not all(k in r for k in ("protocol", "address", "port")):
+            continue
+        key = dedup_key(r, dedup_mode)
+        if key in seen:
+            continue
+        seen.add(key)
+        item = dict(r)
+        item["_from_prev"] = True
+        merged.append(item)
+        carried += 1
+    return merged, carried
+
+
+def save_previous_ok(rows, out_dir=None):
+    out_dir = out_dir or OUT_DIR
+    """保存本轮真连接延迟测试成功的节点快照（含内部字段，供下轮合并复测）。"""
+    ok = [r for r in rows if _is_delay_ok(r)]
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, PREV_OK_FILE), "w", encoding="utf-8") as f:
+        json.dump(ok, f, ensure_ascii=False, separators=(",", ":"))
+    return len(ok)
+
+
 # ---------------- 数据内容指纹 ----------------
 
 DATA_FILES = ("nodes.txt", "nodes_v2rayn.txt", "nodes.json", "nodes.csv",
@@ -1533,6 +1615,15 @@ def main():
     with open(SOURCES_FILE, "r", encoding="utf-8") as f:
         cfg = json.load(f)
     sources = cfg.get("sources", [])
+    # 测速开关（sources.json 顶层 enable_latency / enable_speedtest，缺省为 True 保持原行为）
+    enable_latency = cfg.get("enable_latency", True)
+    enable_speedtest = cfg.get("enable_speedtest", True)
+    # 是否合并上轮延迟测试成功的节点一起做真连接复测（默认开启，可用环境变量覆盖）
+    env_keep = os.environ.get("KEEP_PREV_SUCCESSFUL")
+    if env_keep is None:
+        keep_prev = bool(cfg.get("keep_prev_successful", True))
+    else:
+        keep_prev = env_keep.strip().lower() in ("1", "true", "yes", "on")
     workers = max(1, min(int(os.environ.get("SOURCE_WORKERS", "8")), len(sources) or 1))
     print(f"[抓取] 共 {len(sources)} 个源，并发 {workers}", flush=True)
 
@@ -1570,15 +1661,17 @@ def main():
             continue
         seen.add(key)
         unique.append(r)
+    fetched_unique = len(unique)
 
-    protocols = Counter(r["protocol"] for r in unique)
-    regions = Counter(r["region"] for r in unique)
-    networks = Counter((r["network"] or "未标注") for r in unique)
-    tlsmap = Counter((r["tls"] or "无/未标注") for r in unique)
+    # 合并上一轮延迟测试成功的节点：与本轮节点一起做真连接延迟复测，
+    # 避免源站临时下线导致稳定节点被误删。上轮独有节点在复测成功后并入输出。
+    prev_ok = load_previous_ok() if (enable_latency and keep_prev) else []
+    carried_into_test = 0
+    if prev_ok:
+        unique, carried_into_test = merge_previous_ok(unique, prev_ok, dedup_mode)
+        print(f"[合并] 上轮延迟成功 {len(prev_ok)} 条 → 补充带入 {carried_into_test} 条，"
+              f"合并待测 {len(unique)} 条", flush=True)
 
-    # 测速开关（sources.json 顶层 enable_latency / enable_speedtest，缺省为 True 保持原行为）
-    enable_latency = cfg.get("enable_latency", True)
-    enable_speedtest = cfg.get("enable_speedtest", True)
     print(f"\n[测速开关] 延迟测速={'开' if enable_latency else '关'}，下载测速={'开' if enable_speedtest else '关'}", flush=True)
 
     # 延迟测速分两路：
@@ -1619,6 +1712,31 @@ def main():
     else:
         print("[测速] 下载速度测速已停用，跳过。", flush=True)
         speed_summary = {"total": 0, "eligible": 0, "tested": 0, "ok": 0, "failed": 0, "disabled": True}
+
+    # 上轮带入但本轮真连接复测失败的节点不写入输出；复测成功的节点合并保留
+    carried_failed = 0
+    if carried_into_test:
+        carried_failed = sum(1 for r in unique if r.get("_from_prev") and not _is_delay_ok(r))
+        if carried_failed:
+            unique = [r for r in unique if not r.get("_from_prev") or _is_delay_ok(r)]
+    carried_ok = carried_into_test - carried_failed
+    # 保存本轮真连接延迟成功的节点快照（含内部字段，供下轮合并复测）
+    prev_ok_saved = save_previous_ok(unique) if enable_latency else 0
+    carry_over = {
+        "enabled": bool(enable_latency and keep_prev),
+        "previous_ok": len(prev_ok),
+        "carried_into_test": carried_into_test,
+        "carried_ok": carried_ok,
+        "carried_failed": carried_failed,
+        "saved_ok": prev_ok_saved,
+    }
+    if enable_latency:
+        latency_combined["carry_over"] = carry_over
+    # 统计基于最终输出集合（已剔除带入但复测失败的上轮节点）
+    protocols = Counter(r["protocol"] for r in unique)
+    regions = Counter(r["region"] for r in unique)
+    networks = Counter((r["network"] or "未标注") for r in unique)
+    tlsmap = Counter((r["tls"] or "无/未标注") for r in unique)
     # 剔除内部字段（_yaml_proxy / _singbox / _xray / _delay_err / _xray_err 等），保留 delay
     public_rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in unique]
 
@@ -1705,12 +1823,14 @@ def main():
         f.write(build_sources_summary(sources, stats, generated_at))
 
     print("\n=== 完成 ===")
-    print(f"抓取 {len(all_rows)} 条 → 去重 {len(unique)} 条")
+    print(f"抓取 {len(all_rows)} 条 → 本轮去重 {fetched_unique} 条 → 合并后 {len(unique)} 条")
     print(f"协议: {stats['protocols']}")
     print(f"地区 TOP5: {stats['regions'][:5]}")
     if enable_latency:
         print(f"延迟测速: 可连通 {ok_lat}/{total_lat}（mihomo {latency_summary.get('ok', 0)}"
               f"+ xray {xray_summary.get('ok', 0)}）")
+        print(f"上轮成功保留: 带回 {carried_into_test} 条 → 复测保留 {carried_ok} 条，"
+              f"剔除 {carried_failed} 条，快照保存 {prev_ok_saved} 条")
     else:
         print("延迟测速: 已停用（enable_latency=false）")
     if enable_speedtest:

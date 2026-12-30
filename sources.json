@@ -2,6 +2,7 @@
   "_comment": "公开+本地v2rayN订阅源聚合。format=auto 自动识别明文/base64/yaml/json。可自由增删。",
   "enable_latency": true,
   "enable_speedtest": false,
+  "keep_prev_successful": true,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",

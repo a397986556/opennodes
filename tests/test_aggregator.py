@@ -171,5 +171,72 @@ class YamlBlockScalarAndCaTests(unittest.TestCase):
         self.assertIn("ca", latency.from_yaml_proxy(raw, "n0"))
 
 
+class CarryOverTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="agg-carry-")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_merge_previous_ok_prefers_current(self):
+        cur = [
+            {"protocol": "vless", "address": "1.2.3.4", "port": 443,
+             "link": "vless://new@1.2.3.4:443", "delay": None},
+        ]
+        prev = [
+            {"protocol": "vless", "address": "1.2.3.4", "port": 443,
+             "link": "vless://old@1.2.3.4:443", "delay": 320},
+            {"protocol": "ss", "address": "5.6.7.8", "port": 8388,
+             "link": "ss://old@5.6.7.8:8388", "delay": 180},
+        ]
+        merged, carried = fetch.merge_previous_ok(cur, prev)
+        self.assertEqual(carried, 1)
+        self.assertEqual(len(merged), 2)
+        self.assertEqual(merged[0]["link"], "vless://new@1.2.3.4:443")
+        self.assertNotIn("_from_prev", merged[0])
+        self.assertTrue(merged[1]["_from_prev"])
+        self.assertEqual(merged[1]["address"], "5.6.7.8")
+
+    def test_load_previous_ok_snapshot_and_fallback(self):
+        # 回退：从 nodes.json 仅取 delay 有效且 link 非空者
+        with open(os.path.join(self.tmp, "nodes.json"), "w", encoding="utf-8") as f:
+            json.dump([
+                {"protocol": "vless", "address": "1.1.1.1", "port": 443,
+                 "link": "vless://a@1.1.1.1:443", "delay": 200},
+                {"protocol": "vless", "address": "2.2.2.2", "port": 443,
+                 "link": "vless://b@2.2.2.2:443", "delay": None},
+                {"protocol": "vless", "address": "3.3.3.3", "port": 443,
+                 "link": "", "delay": 150},
+            ], f)
+        fb = fetch.load_previous_ok(self.tmp)
+        self.assertEqual(len(fb), 1)
+        self.assertEqual(fb[0]["address"], "1.1.1.1")
+
+        # 快照优先：保留 _yaml_proxy，使 YAML 来源节点也能在下轮复测
+        snap = [
+            {"protocol": "vless", "address": "4.4.4.4", "port": 443,
+             "link": "", "delay": 260, "_yaml_proxy": {"type": "vless", "server": "4.4.4.4", "port": 443}},
+            {"protocol": "vless", "address": "5.5.5.5", "port": 443, "link": "", "delay": None},
+        ]
+        with open(os.path.join(self.tmp, fetch.PREV_OK_FILE), "w", encoding="utf-8") as f:
+            json.dump(snap, f)
+        got = fetch.load_previous_ok(self.tmp)
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["_yaml_proxy"]["server"], "4.4.4.4")
+
+    def test_save_previous_ok_keeps_internal_fields(self):
+        rows = [
+            {"protocol": "vless", "address": "1.2.3.4", "port": 443,
+             "delay": 120, "_yaml_proxy": {"type": "vless"}},
+            {"protocol": "vless", "address": "2.3.4.5", "port": 443, "delay": None},
+        ]
+        n = fetch.save_previous_ok(rows, self.tmp)
+        self.assertEqual(n, 1)
+        with open(os.path.join(self.tmp, fetch.PREV_OK_FILE), encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(len(data), 1)
+        self.assertEqual(data[0]["_yaml_proxy"]["type"], "vless")
+
+
 if __name__ == "__main__":
     unittest.main()

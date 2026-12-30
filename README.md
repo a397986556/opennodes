@@ -21,7 +21,10 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 全局去重（协议+地址+端口）
         │
         ▼
-延迟测速（双内核分流）：
+合并上一轮延迟测试成功的节点（keep_prev_successful=true，本轮优先、上轮独有带入）
+        │
+        ▼
+延迟测速（双内核分流，对本轮+上轮合并集合统一真连接复测）：
   · xhttp / kcp / xdrive 传输，及 sing-box 中 vmess/vless/ss/trojan → Xray 内核
   · 其余协议（含 hysteria2/tuic/wireguard/ssr 等）→ mihomo 内核
   并发访问 https://www.google.com/generate_204（超时 3000ms）
@@ -73,6 +76,13 @@ V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `s
 - Xray 部分由 `xray.py` 完成：把节点转成 Xray outbound（支持 xhttp/kcp/xdrive 传输及 sing-box 的 vmess/vless/ss/trojan），为每个节点分配一个本地 socks5 入站端口并按 routing 绑定到对应出站，用本地 socks5 客户端并发访问 `generate_204` 测延迟。Xray 内核固定 v25.10.15（同时支持 xhttp 与 `allowInsecure`），经 gh-proxy.com 下载并缓存到 `.xray/`。
 - **REALITY 的 uTLS 指纹**：Xray 要求 `security=reality` 的 outbound 必须带 `realitySettings.fingerprint`，否则内核启动即 `FATAL: uTLS is required by reality client`（该 FATAL 报 `outbound[0]` 数组下标，会让整批 Xray 测速失败）。`xray.py` 的 `_ensure_reality_utls()` 对缺 `fp` 或 `fp` 非法的 REALITY 节点统一兜底为 `chrome`（`v2raynlink.py` 的 `build_profile()` 同步兜底，避免 V2RayN 导入后同样启动失败）。坏节点剔除逻辑同时支持按 `outbound[N]` 下标定位。
 - Clash YAML 源的节点会把原始映射存于 `_yaml_proxy`，sing-box 源存于 `_singbox`（xray 可承载）或转成 `_yaml_proxy`（hysteria2/tuic/wireguard 交 mihomo）；写出 `nodes.json` 前剔除所有下划线开头的内部字段。
+
+### 上轮成功节点保留与合并复测（`keep_prev_successful`）
+
+- 每轮全量重抓后，会把**本轮去重节点**与**上一轮真连接延迟测试成功的节点**按同一 `dedup_key`（默认 `(protocol, address, port)`）合并，本轮优先；上轮独有的节点带入后与本轮节点**一起重新做真连接延迟测试**（`generate_204`），不是沿用旧延迟值。
+- 复测成功（本轮 `delay` 有效）的上轮节点并入 `nodes.json` / `nodes.csv` / `report.html` 与订阅 `nodes.txt` / `nodes_v2rayn.txt`；复测失败的上轮节点剔除，不写入任何产物。这样源站临时下线或偶发波动不会立即误删稳定节点，且带出的节点始终经过本轮实测验证。
+- 上轮成功节点快照保存在 `output/.prev_ok.json`（含 `_yaml_proxy` 等内部字段，使 Clash YAML 来源节点也能在下轮复测；该文件不计入内容指纹 `DATA_FILES`）。快照缺失时兼容回退到 `output/nodes.json` 中 `delay` 有效且带 URI 链接的记录。
+- 开关：`sources.json` 顶层 `keep_prev_successful`（默认 `true`），可用环境变量 `KEEP_PREV_SUCCESSFUL=0` 关闭；关闭后行为与旧版一致（仅测本轮节点）。`stats.json` 的 `latency.carry_over` 记录 `previous_ok` / `carried_into_test` / `carried_ok` / `carried_failed` / `saved_ok`。
 
 ### 下载速度字段（speed）
 
@@ -216,6 +226,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 
 `sources.json` 顶层还可配置：
 - `enable_latency` / `enable_speedtest`：延迟与下载测速开关（当前 `enable_latency=true`、`enable_speedtest=false`）
+- `keep_prev_successful`：是否把上一轮延迟成功的节点并入本轮一起复测（默认 `true`；亦可用 `KEEP_PREV_SUCCESSFUL=0` 临时关闭）
 - `dedup_mode`：默认 `server`（协议+地址+端口去重，保留首次出现）；设为 `exact` 时把完整链接纳入去重键，可区分同主机同端口但凭证/传输不同的节点（会显著增加节点数，按需开启）。亦可用环境变量 `DEDUP_MODE=exact` 临时覆盖
 - `SOURCE_WORKERS`：源级抓取并发数（默认 8）
 
