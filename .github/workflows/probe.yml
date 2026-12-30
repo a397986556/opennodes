@@ -8,6 +8,7 @@ on:
       - 'probe_candidates.py'
       - 'probe_tg.py'
       - 'probe_captcha.py'
+      - 'probe_captcha_solve.py'
       - '.github/workflows/probe.yml'
 
 permissions:
@@ -33,6 +34,9 @@ jobs:
       - name: 云端探测验证码机制
         run: python probe_captcha.py
 
+      - name: 安装 OCR 依赖并验证验证码识别
+        run: python probe_captcha_solve.py
+
       - name: 上传探测结果
         uses: actions/upload-artifact@v4
         with:
@@ -40,4 +44,5 @@ jobs:
           path: |
             output/probe_captcha.json
             output/probe_captcha.png
+            output/probe_captcha_solve.json
           if-no-files-found: warn
