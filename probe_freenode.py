@@ -111,6 +111,20 @@ def main():
     print("COMPARE candidate=", len(all_keys), "existing=", len(ref_keys),
           "intersection=", len(all_keys & ref_keys), "candidate_only=", len(all_keys - ref_keys), flush=True)
 
+    # 与全局 output/nodes.json 比对真实净新增
+    try:
+        data = json.load(open("output/nodes.json", encoding="utf-8"))
+        rows = data if isinstance(data, list) else data.get("nodes", [])
+        global_keys = set(fetch.dedup_key(r) for r in rows)
+        fresh = all_keys - global_keys
+        report["compare"]["global_nodes"] = len(rows)
+        report["compare"]["candidate_only_vs_global"] = len(fresh)
+        report["compare"]["fresh_samples"] = [list(k) for k in list(fresh)[:15]]
+        print("GLOBAL COMPARE global=", len(rows), "candidate_only_vs_global=", len(fresh), flush=True)
+    except Exception as e:
+        report["compare"]["global_error"] = err(e)
+        print("GLOBAL ERR", err(e), flush=True)
+
     # 序列化前移除内部键集合
     for item in report["posts"] + [ci]:
         item.pop("keys", None)
