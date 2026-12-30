@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-30 16:08:58 UTC+8",
-  "total": 143223,
-  "unique": 32071,
+  "generated_at": "2026-12-30 16:59:12 UTC+8",
+  "total": 143234,
+  "unique": 32074,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 2851,
+      "count": 2852,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 2851,
+      "count": 2852,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 9661,
+      "count": 9685,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -119,7 +119,7 @@
       "name": "shaoyouvip",
       "format": "base64+yaml",
       "status": "成功",
-      "count": 51,
+      "count": 37,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/base64.txt; https://gh-proxy.com/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/all.yaml"
     },
     {
@@ -168,7 +168,7 @@
       "name": "zhuhaiuk",
       "format": "base64+yaml",
       "status": "成功",
-      "count": 53,
+      "count": 51,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt; https://gh-proxy.com/https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/clash_config.yaml"
     },
     {
@@ -259,7 +259,7 @@
       "name": "lemonnova",
       "format": "base64+json",
       "status": "成功",
-      "count": 61,
+      "count": 60,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/v2rayn.b64; https://gh-proxy.com/https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/nodes.yaml"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/X0La39ItOCZJasoeI7JZYo5vk2ksk59l"
+      "used_url": "https://yfamilys.com/subscribe/2j6hFtf1ArXXkyhguaSgE6CFUtjJyM1g"
     },
     {
       "name": "xrayfree",
@@ -504,7 +504,7 @@
       "name": "youneed.win",
       "format": "raw",
       "status": "成功",
-      "count": 863,
+      "count": 865,
       "used_url": "https://www.youneed.win/2026-12-30%e6%9c%80%e6%96%b0%e5%85%8d%e8%b4%b9%e5%85%ac%e7%9b%8ass-vmess-vless-trojan-hysteria2%e8%8a%82%e7%82%b9%e5%88%86%e4%ba%ab.html"
     },
     {
@@ -516,18 +516,18 @@
     }
   ],
   "protocols": {
-    "vless": 21520,
-    "ss": 5246,
-    "vmess": 3020,
-    "trojan": 1242,
+    "vless": 21498,
+    "ss": 5259,
+    "vmess": 3026,
+    "trojan": 1245,
     "hysteria2": 425,
-    "http": 238,
+    "http": 242,
     "openvpn": 79,
     "https": 75,
     "wireguard": 47,
     "socks": 44,
     "anytls": 39,
-    "socks5": 35,
+    "socks5": 34,
     "hysteria": 29,
     "ssr": 25,
     "tuic": 4,
@@ -537,43 +537,43 @@
   "regions": [
     [
       "其他/未知",
-      26198
+      26217
     ],
     [
       "美国",
-      2079
+      2073
     ],
     [
       "法国",
-      1197
+      1201
     ],
     [
       "德国",
-      438
+      433
     ],
     [
       "英国",
-      286
+      288
     ],
     [
       "荷兰",
-      224
+      227
     ],
     [
       "新加坡",
-      195
+      196
     ],
     [
       "日本",
-      184
+      176
     ],
     [
       "加拿大",
-      152
+      150
     ],
     [
       "中国香港",
-      99
+      101
     ],
     [
       "韩国",
@@ -585,19 +585,19 @@
     ],
     [
       "俄罗斯",
-      69
-    ],
-    [
-      "意大利",
       68
     ],
     [
+      "意大利",
+      66
+    ],
+    [
       "瑞典",
-      67
+      66
     ],
     [
       "芬兰",
-      57
+      56
     ],
     [
       "伊朗",
@@ -617,7 +617,7 @@
     ],
     [
       "比利时",
-      43
+      42
     ],
     [
       "巴西",
@@ -664,12 +664,12 @@
       11
     ],
     [
-      "越南",
+      "捷克",
       11
     ],
     [
-      "捷克",
-      11
+      "越南",
+      10
     ],
     [
       "丹麦",
@@ -757,22 +757,22 @@
     ]
   ],
   "networks": {
-    "ws": 14318,
-    "tcp": 7575,
-    "httpupgrade": 225,
-    "grpc": 1036,
-    "raw": 163,
+    "ws": 14319,
+    "tcp": 7567,
+    "httpupgrade": 224,
+    "grpc": 1038,
+    "raw": 162,
     "none": 2,
-    "xhttp": 1366,
-    "未标注": 6783,
+    "xhttp": 1361,
+    "未标注": 6795,
     "socks": 44,
     "tcp@soskeynets": 1,
-    "http": 237,
+    "http": 242,
     "hysteria": 29,
     "tuic": 4,
     "wireguard": 47,
-    "socks5": 35,
-    "vless": 3,
+    "socks5": 34,
+    "vless": 2,
     "trojan": 3,
     "anytls": 4,
     "ss": 46,
@@ -786,75 +786,75 @@
     "openvpn": 79
   },
   "tls": {
-    "tls": 14568,
-    "无/未标注": 8793,
-    "none": 2216,
+    "tls": 14565,
+    "无/未标注": 8810,
+    "none": 2211,
     "auto": 1,
-    "reality": 4218,
-    "true": 2249,
+    "reality": 4212,
+    "true": 2250,
     "false": 2,
     "tls...": 1,
     "...": 3,
     "non...": 2,
     "tl...": 1,
-    "True": 17
+    "True": 16
   },
   "latency": {
     "url": "https://www.google.com/generate_204",
     "timeout_ms": 3000,
     "concurrency": 256,
-    "total": 32076,
-    "tested": 30251,
-    "ok": 7167,
-    "failed": 23218,
-    "skipped": 370,
-    "ok_rate": 23.2,
-    "min_ms": 22,
-    "median_ms": 294,
-    "avg_ms": 350,
-    "p90_ms": 677,
-    "max_ms": 2987,
+    "total": 32078,
+    "tested": 30256,
+    "ok": 7199,
+    "failed": 23188,
+    "skipped": 373,
+    "ok_rate": 23.4,
+    "min_ms": 12,
+    "median_ms": 289,
+    "avg_ms": 342,
+    "p90_ms": 672,
+    "max_ms": 2976,
     "engines": {
       "mihomo": {
         "url": "https://www.google.com/generate_204",
         "timeout_ms": 3000,
         "concurrency": 256,
-        "total": 30621,
-        "tested": 30251,
-        "ok": 7033,
-        "failed": 23218,
-        "skipped": 370,
-        "ok_rate": 23.2,
-        "min_ms": 22,
-        "median_ms": 294,
-        "avg_ms": 350,
-        "p90_ms": 677,
-        "max_ms": 2987
+        "total": 30629,
+        "tested": 30256,
+        "ok": 7068,
+        "failed": 23188,
+        "skipped": 373,
+        "ok_rate": 23.4,
+        "min_ms": 12,
+        "median_ms": 289,
+        "avg_ms": 342,
+        "p90_ms": 672,
+        "max_ms": 2976
       },
       "xray": {
         "engine": "xray",
         "target": "https://www.google.com/generate_204",
         "timeout_ms": 3000,
-        "total": 1455,
-        "tested": 1337,
-        "ok": 134,
+        "total": 1449,
+        "tested": 1334,
+        "ok": 131,
         "failed": 1203,
-        "skipped": 118,
-        "ok_rate": 10.0,
-        "min_ms": 459,
-        "median_ms": 1617,
-        "avg_ms": 1951,
-        "p90_ms": 3562,
-        "max_ms": 7253
+        "skipped": 115,
+        "ok_rate": 9.8,
+        "min_ms": 397,
+        "median_ms": 1543,
+        "avg_ms": 1758,
+        "p90_ms": 3318,
+        "max_ms": 6730
       }
     },
     "carry_over": {
       "enabled": true,
-      "previous_ok": 7188,
-      "carried_into_test": 50,
-      "carried_ok": 45,
-      "carried_failed": 5,
-      "saved_ok": 7167
+      "previous_ok": 7167,
+      "carried_into_test": 53,
+      "carried_ok": 49,
+      "carried_failed": 4,
+      "saved_ok": 7199
     }
   },
   "speedtest": {
