@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-30 14:26:11 UTC+8",
-  "total": 142381,
-  "unique": 32029,
+  "generated_at": "2026-12-30 15:01:06 UTC+8",
+  "total": 143251,
+  "unique": 32038,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 2849,
+      "count": 2852,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 2849,
+      "count": 2852,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
@@ -84,7 +84,7 @@
       "name": "chengaopan",
       "format": "base64+yaml",
       "status": "成功",
-      "count": 925,
+      "count": 923,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.txt; https://gh-proxy.com/https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.meta.yml"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/mHSZsujV6dHdUQzCXWEbrYnO0peiKnmS"
+      "used_url": "https://yfamilys.com/subscribe/aBusjeXdDf8xRO7thYu91RVwEvSNYJNL"
     },
     {
       "name": "xrayfree",
@@ -364,7 +364,7 @@
       "name": "LeilaoMi",
       "format": "base64",
       "status": "成功",
-      "count": 297,
+      "count": 300,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/LeilaoMi/AutoMergePublicNodes-Optimized/main/output/global.txt"
     },
     {
@@ -499,16 +499,23 @@
       "status": "成功",
       "count": 200,
       "used_url": "https://sfdr.zaixianyouxi.dpdns.org/uploads/2026/12/20261230.txt"
+    },
+    {
+      "name": "youneed.win",
+      "format": "raw",
+      "status": "成功",
+      "count": 863,
+      "used_url": "https://www.youneed.win/2026-12-30%e6%9c%80%e6%96%b0%e5%85%8d%e8%b4%b9%e5%85%ac%e7%9b%8ass-vmess-vless-trojan-hysteria2%e8%8a%82%e7%82%b9%e5%88%86%e4%ba%ab.html"
     }
   ],
   "protocols": {
-    "vless": 21485,
-    "ss": 5249,
+    "vless": 21492,
+    "ss": 5250,
     "vmess": 3020,
     "trojan": 1243,
     "hysteria2": 426,
     "http": 239,
-    "https": 75,
+    "https": 76,
     "openvpn": 74,
     "wireguard": 47,
     "anytls": 39,
@@ -523,11 +530,11 @@
   "regions": [
     [
       "其他/未知",
-      26198
+      26197
     ],
     [
       "美国",
-      2078
+      2079
     ],
     [
       "法国",
@@ -535,7 +542,7 @@
     ],
     [
       "德国",
-      442
+      444
     ],
     [
       "英国",
@@ -543,7 +550,7 @@
     ],
     [
       "荷兰",
-      218
+      219
     ],
     [
       "新加坡",
@@ -551,19 +558,19 @@
     ],
     [
       "日本",
-      183
+      184
     ],
     [
       "加拿大",
-      153
+      154
     ],
     [
       "中国香港",
-      95
+      96
     ],
     [
       "罗马尼亚",
-      92
+      91
     ],
     [
       "韩国",
@@ -591,11 +598,11 @@
     ],
     [
       "波兰",
-      52
+      53
     ],
     [
       "瑞士",
-      50
+      51
     ],
     [
       "西班牙",
@@ -642,20 +649,20 @@
       13
     ],
     [
+      "越南",
+      11
+    ],
+    [
       "捷克",
       11
     ],
     [
-      "越南",
+      "泰国",
       10
     ],
     [
       "印尼",
       10
-    ],
-    [
-      "泰国",
-      9
     ],
     [
       "丹麦",
@@ -744,16 +751,16 @@
   ],
   "networks": {
     "ws": 14317,
-    "tcp": 7583,
+    "tcp": 7584,
     "httpupgrade": 225,
     "grpc": 1040,
-    "raw": 146,
+    "raw": 147,
     "none": 2,
     "xhttp": 1373,
-    "未标注": 6753,
+    "未标注": 6761,
     "socks": 36,
     "tcp@soskeynets": 1,
-    "http": 238,
+    "http": 237,
     "hysteria": 29,
     "tuic": 4,
     "wireguard": 47,
@@ -772,11 +779,11 @@
     "openvpn": 74
   },
   "tls": {
-    "tls": 14565,
-    "无/未标注": 8792,
-    "none": 2216,
+    "tls": 14575,
+    "无/未标注": 8794,
+    "none": 2215,
     "auto": 1,
-    "reality": 4190,
+    "reality": 4188,
     "true": 2240,
     "false": 2,
     "tls...": 1,
@@ -789,33 +796,33 @@
     "url": "https://www.google.com/generate_204",
     "timeout_ms": 3000,
     "concurrency": 256,
-    "total": 32032,
-    "tested": 30215,
-    "ok": 7227,
-    "failed": 23116,
+    "total": 32040,
+    "tested": 30223,
+    "ok": 7188,
+    "failed": 23162,
     "skipped": 364,
-    "ok_rate": 23.5,
-    "min_ms": 37,
-    "median_ms": 362,
-    "avg_ms": 397,
-    "p90_ms": 725,
-    "max_ms": 2936,
+    "ok_rate": 23.4,
+    "min_ms": 18,
+    "median_ms": 326,
+    "avg_ms": 372,
+    "p90_ms": 678,
+    "max_ms": 2966,
     "engines": {
       "mihomo": {
         "url": "https://www.google.com/generate_204",
         "timeout_ms": 3000,
         "concurrency": 256,
-        "total": 30579,
-        "tested": 30215,
-        "ok": 7099,
-        "failed": 23116,
+        "total": 30587,
+        "tested": 30223,
+        "ok": 7061,
+        "failed": 23162,
         "skipped": 364,
-        "ok_rate": 23.5,
-        "min_ms": 37,
-        "median_ms": 362,
-        "avg_ms": 397,
-        "p90_ms": 725,
-        "max_ms": 2936
+        "ok_rate": 23.4,
+        "min_ms": 18,
+        "median_ms": 326,
+        "avg_ms": 372,
+        "p90_ms": 678,
+        "max_ms": 2966
       },
       "xray": {
         "engine": "xray",
@@ -823,24 +830,24 @@
         "timeout_ms": 3000,
         "total": 1453,
         "tested": 1339,
-        "ok": 128,
-        "failed": 1211,
+        "ok": 127,
+        "failed": 1212,
         "skipped": 114,
-        "ok_rate": 9.6,
-        "min_ms": 283,
-        "median_ms": 1342,
-        "avg_ms": 1837,
-        "p90_ms": 3663,
-        "max_ms": 6877
+        "ok_rate": 9.5,
+        "min_ms": 338,
+        "median_ms": 1056,
+        "avg_ms": 1829,
+        "p90_ms": 4133,
+        "max_ms": 7033
       }
     },
     "carry_over": {
       "enabled": true,
-      "previous_ok": 7188,
-      "carried_into_test": 44,
-      "carried_ok": 41,
-      "carried_failed": 3,
-      "saved_ok": 7227
+      "previous_ok": 7227,
+      "carried_into_test": 42,
+      "carried_ok": 40,
+      "carried_failed": 2,
+      "saved_ok": 7188
     }
   },
   "speedtest": {
