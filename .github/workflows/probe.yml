@@ -34,7 +34,12 @@ jobs:
       - name: 云端探测验证码机制
         run: python probe_captcha.py
 
-      - name: 安装 OCR 依赖并验证验证码识别
+      - name: 安装 OCR 依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+
+      - name: 验证验证码识别
         run: python probe_captcha_solve.py
 
       - name: 上传探测结果

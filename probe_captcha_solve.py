@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """youneed.win 验证码识别端到端只读验证（不改动生产 sources.json 与 output 数据）。"""
 import base64
+import collections
 import hashlib
 import http.cookiejar
 import io
@@ -9,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -21,20 +23,43 @@ ARTICLE = ("https://www.youneed.win/2026-12-30%e6%9c%80%e6%96%b0%e5%85%8d%e8%b4%
 UA = "Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)"
 
 
-def preprocess(png_bytes):
-    """去除彩色干扰线，仅保留黑色数字并放大，返回 PNG bytes。"""
+def variants(png_bytes):
+    """生成多个去彩线/阈值/放大变体。"""
     import numpy as np
     from PIL import Image
     img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
     arr = np.asarray(img).astype(int)
     sat = arr.max(axis=2) - arr.min(axis=2)
     gray = arr.mean(axis=2)
-    mask = (sat < 55) & (gray < 175)
-    out = np.where(mask, 0, 255).astype(np.uint8)
-    big = Image.fromarray(out).resize((img.width * 4, img.height * 4), Image.Resampling.NEAREST)
-    buf = io.BytesIO()
-    big.save(buf, format="PNG")
-    return buf.getvalue()
+    outs = []
+    for smax, gmax, scale, resample in (
+        (55, 175, 4, Image.Resampling.NEAREST),
+        (90, 195, 6, Image.Resampling.LANCZOS),
+        (999, 145, 4, Image.Resampling.NEAREST),
+    ):
+        mask = (sat < smax) & (gray < gmax)
+        out = np.where(mask, 0, 255).astype(np.uint8)
+        big = Image.fromarray(out).resize((img.width * scale, img.height * scale), resample)
+        buf = io.BytesIO()
+        big.save(buf, format="PNG")
+        outs.append(buf.getvalue())
+    return outs
+
+
+def tess_digits(png_bytes):
+    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+        f.write(png_bytes)
+        path = f.name
+    try:
+        r = subprocess.run(
+            ["tesseract", path, "stdout", "--psm", "7", "-c", "tessedit_char_whitelist=0123456789"],
+            capture_output=True, text=True, timeout=20)
+        return re.sub(r"\D", "", r.stdout).strip()[:4]
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 
 def get_ocr():
@@ -79,7 +104,7 @@ def post_form(opener, url, data):
 
 def main():
     ocr = get_ocr()
-    print("OCR ready: ddddocr", flush=True)
+    print("OCR ready: ddddocr + tesseract", flush=True)
     report = {"article": ARTICLE, "attempts": [], "success": False}
 
     for i in range(1, 11):
@@ -90,42 +115,46 @@ def main():
             m_img = re.search(r'id="captcha_\d+"\s+src="data:image/png;base64,([A-Za-z0-9+/=]+)"', page)
             m_id = re.search(r'data-content-id="([^"]+)"', page)
             if not (m_ajax and m_img and m_id):
-                report["attempts"].append({"i": i, "error": "页面缺少验证码参数",
-                                           "ajax": bool(m_ajax), "img": bool(m_img), "id": bool(m_id)})
-                print(f"[{i}] 缺少参数 ajax={bool(m_ajax)} img={bool(m_img)} id={bool(m_id)}", flush=True)
+                report["attempts"].append({"i": i, "error": "页面缺少验证码参数"})
                 continue
             cfg = json.loads(m_ajax.group(1))
             ajax_url = urllib.parse.urljoin(ARTICLE, cfg.get("ajax_url", "/wp-admin/admin-ajax.php"))
             nonce = cfg.get("nonce", "")
             png = base64.b64decode(m_img.group(1))
-            clean = preprocess(png)
-            code = ocr.classification(clean).strip()
             content_id = m_id.group(1)
-            print(f"[{i}] OCR='{code}' content_id={content_id} nonce={nonce[:8]}... png_md5={hashlib.md5(png).hexdigest()[:10]}", flush=True)
-            if len(code) != 4:
-                report["attempts"].append({"i": i, "ocr": code, "error": "识别长度非4"})
-                continue
-            resp = post_form(opener, ajax_url, {
-                "action": "verify_captcha", "nonce": nonce,
-                "captcha": code, "content_id": content_id,
-            })
-            try:
-                j = json.loads(resp)
-            except ValueError:
-                report["attempts"].append({"i": i, "ocr": code, "error": "非JSON响应", "resp": resp[:200]})
-                print(f"[{i}] 非JSON响应: {resp[:200]}", flush=True)
-                continue
-            ok = bool(j.get("success"))
-            content = ((j.get("data") or {}).get("content") or "") if ok else ""
-            msg = (j.get("data") or {}).get("message", "") if not ok else ""
-            recs, fmt = fetch.extract_all(content, "youneed", "auto") if content else ([], "")
-            print(f"[{i}] success={ok} msg={msg} content_bytes={len(content)} nodes={len(recs)} fmt={fmt}", flush=True)
-            report["attempts"].append({"i": i, "ocr": code, "success": ok, "message": msg,
-                                       "content_bytes": len(content), "nodes": len(recs), "format": fmt})
-            if ok and recs:
-                report["success"] = True
-                report["sample"] = [r.get("link", "")[:120] for r in recs[:3]]
-                report["protocols"] = dict(__import__("collections").Counter(r.get("protocol") for r in recs))
+
+            cands = []
+            for v in variants(png):
+                for code in (tess_digits(v), re.sub(r"\D", "", ocr.classification(v))):
+                    if len(code) == 4 and code not in cands:
+                        cands.append(code)
+            print(f"[{i}] candidates={cands} content_id={content_id} png_md5={hashlib.md5(png).hexdigest()[:10]}",
+                  flush=True)
+
+            for code in cands[:5]:
+                resp = post_form(opener, ajax_url, {
+                    "action": "verify_captcha", "nonce": nonce,
+                    "captcha": code, "content_id": content_id,
+                })
+                try:
+                    j = json.loads(resp)
+                except ValueError:
+                    report["attempts"].append({"i": i, "ocr": code, "error": "非JSON响应", "resp": resp[:200]})
+                    break
+                ok = bool(j.get("success"))
+                content = ((j.get("data") or {}).get("content") or "") if ok else ""
+                msg = (j.get("data") or {}).get("message", "") if not ok else ""
+                recs, fmt = fetch.extract_all(content, "youneed", "auto") if content else ([], "")
+                print(f"[{i}] code='{code}' success={ok} msg={msg} content_bytes={len(content)} nodes={len(recs)} fmt={fmt}",
+                      flush=True)
+                report["attempts"].append({"i": i, "ocr": code, "success": ok, "message": msg,
+                                           "content_bytes": len(content), "nodes": len(recs), "format": fmt})
+                if ok and recs:
+                    report["success"] = True
+                    report["sample"] = [r.get("link", "")[:120] for r in recs[:3]]
+                    report["protocols"] = dict(collections.Counter(r.get("protocol") for r in recs))
+                    break
+            if report["success"]:
                 break
         except Exception as e:
             print(f"[{i}] ERR {type(e).__name__}: {str(e)[:200]}", flush=True)
