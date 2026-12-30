@@ -270,5 +270,39 @@ class YouneedHandlerTests(unittest.TestCase):
         self.assertEqual(recs[0]["address"], "1.2.3.4")
 
 
+class FreenodeTagHandlerTests(unittest.TestCase):
+    def test_handler_dispatch(self):
+        import freenode_tag
+        orig = freenode_tag.fetch_freenode
+        try:
+            freenode_tag.fetch_freenode = lambda src: (["proxies: []"], ["https://free.datiya.com/uploads/x.yaml"])
+            texts, urls = fetch.run_source_handler({"handler": "freenode_tag"})
+            self.assertEqual(texts, ["proxies: []"])
+            self.assertEqual(urls, ["https://free.datiya.com/uploads/x.yaml"])
+        finally:
+            freenode_tag.fetch_freenode = orig
+
+    def test_discover_posts_sorted_and_limited(self):
+        import freenode_tag
+        page = ('<a href="https://freenode.openrunner.net/post/20261228/">28</a>'
+                '<a href="https://freenode.openrunner.net/post/20261230/">30</a>'
+                '<a href="https://freenode.openrunner.net/post/20261229/">29</a>')
+        orig = fetch.download
+        try:
+            fetch.download = lambda url, **kw: page
+            self.assertEqual(freenode_tag.discover_posts({"max_posts": 2}), ["20261230", "20261229"])
+        finally:
+            fetch.download = orig
+
+    def test_extract_yaml_urls_ignores_typo_domain(self):
+        import freenode_tag
+        page = ('<a href="https://free.datiya.com/uploads/20261230-clash.yaml">clash</a>'
+                '<a href="https://free.datiy.com/uploads/20261230-v2ray.txt">typo</a>')
+        self.assertEqual(freenode_tag.extract_yaml_urls(page, "20261230"),
+                         ["https://free.datiya.com/uploads/20261230-clash.yaml"])
+        self.assertEqual(freenode_tag.extract_yaml_urls("<html></html>", "20261230"),
+                         ["https://free.datiya.com/uploads/20261230-clash.yaml"])
+
+
 if __name__ == "__main__":
     unittest.main()

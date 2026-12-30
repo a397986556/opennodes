@@ -415,6 +415,9 @@ def run_source_handler(src):
     if name == "youneed_captcha":
         import youneed
         return youneed.fetch_youneed(src)
+    if name == "freenode_tag":
+        import freenode_tag
+        return freenode_tag.fetch_freenode(src)
     raise RuntimeError(f"未知的 handler: {name}")
 
 
