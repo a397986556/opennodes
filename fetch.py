@@ -37,6 +37,7 @@ from urllib.parse import urlparse, parse_qs, unquote, urljoin, quote, urlencode
 
 import latency
 import speedtest
+import tcping
 import xray
 import v2raynlink
 
@@ -1197,6 +1198,11 @@ def build_report(rows, stats, generated_at):
         lat_info = "延迟测速：已停用（enable_latency=false）；订阅输出全部去重节点"
     elif lat.get("error"):
         lat_info = f"延迟测速未完成：{lat['error']}"
+    elif lat.get("method") == "tcping":
+        med = lat.get("median_ms")
+        med_txt = f"，中位 {med}ms" if med is not None else ""
+        lat_info = (f"延迟测速：TCPing（直连节点 address:port 的 TCP 三次握手，超时 {lat.get('timeout_ms', 0)}ms），"
+                    f"可连通 {lat_ok}/{lat_tested}，平均 {lat.get('avg_ms', '-')}ms{med_txt}，P90 {lat.get('p90_ms', '-')}ms")
     elif lat_tested or (lat.get("engines") or {}).get("xray", {}).get("total"):
         med = lat.get("median_ms")
         med_txt = f"，中位 {med}ms" if med is not None else ""
@@ -1237,6 +1243,9 @@ def build_report(rows, stats, generated_at):
     lat_note = (
         "延迟测速已停用，延迟列显示“—”，订阅输出全部去重节点。"
         if lat.get("disabled") else
+        "延迟为 TCPing 直连节点 address:port 的 TCP 三次握手耗时（毫秒），仅验证 TCP 端口可达、不验证代理协议与 HTTP 可用性；"
+        "“—”表示超时/不可达，订阅仅输出 TCPing 可连通节点。"
+        if lat.get("method") == "tcping" else
         "延迟为经 mihomo / Xray 双内核访问 https://www.google.com/generate_204 的实测毫秒数，"
         "“—”表示超时或无法用于测速，订阅仅输出延迟可连通节点。"
     )
@@ -1680,27 +1689,38 @@ def main():
 
     print(f"\n[测速开关] 延迟测速={'开' if enable_latency else '关'}，下载测速={'开' if enable_speedtest else '关'}", flush=True)
 
-    # 延迟测速分两路：
-    #   - xhttp/kcp/xdrive 传输、以及 singbox 中 xray 可承载的节点 -> xray 内核
-    #   - 其余（含 hysteria2/tuic/wireguard/ssr 等 xray 不支持的协议） -> mihomo 内核
-    # 两个 measure 直接写回同一 rec 对象的 delay 字段。
+    # 延迟口径（sources.json 顶层 latency_mode，默认 tcping）：
+    #   tcping：直连节点 address:port 做 TCP 三次握手，不经代理内核、不发起 HTTP 请求；
+    #   http  ：保留原 mihomo + xray 双内核访问 generate_204 的真连接测速。
+    # 两个 measure 均直接写回同一 rec 对象的 delay 字段。
+    latency_mode = str(cfg.get("latency_mode", "tcping")).lower()
+    if latency_mode not in ("tcping", "http"):
+        raise ValueError(f"未知 latency_mode: {latency_mode}")
     if enable_latency:
-        print("\n[测速] 开始延迟测速（mihomo + xray 双内核）...", flush=True)
-        xray_idx = {i for i, r in enumerate(unique) if xray.needs_xray(r) and xray.xray_supported(r)}
-        xray_rows = [unique[i] for i in sorted(xray_idx)]
-        mihomo_rows = [r for i, r in enumerate(unique) if i not in xray_idx]
-        print(f"  [分工] xray {len(xray_rows)} 个 / mihomo {len(mihomo_rows)} 个", flush=True)
-        latency_summary = latency.measure(mihomo_rows, download, log=lambda msg, **kw: print(msg, flush=True))
-        xray_summary = {"engine": "xray", "total": 0, "tested": 0, "ok": 0, "skipped": 0}
-        if xray_rows:
-            xray_summary = xray.measure(xray_rows, download, log=lambda msg, **kw: print(msg, flush=True))
-        # 汇总两路延迟（stats 中单列 xray_latency，latency 仅统计 mihomo 部分）
-        total_lat = latency_summary.get("total", 0) + xray_summary.get("total", 0)
-        ok_lat = latency_summary.get("ok", 0) + xray_summary.get("ok", 0)
-        latency_combined = dict(latency_summary)
-        latency_combined["total"] = total_lat
-        latency_combined["ok"] = ok_lat
-        latency_combined["engines"] = {"mihomo": latency_summary, "xray": xray_summary}
+        if latency_mode == "tcping":
+            print("\n[测速] 开始 TCPing 延迟测速（直连节点 address:port 的 TCP 握手）...", flush=True)
+            t_o = int(cfg.get("tcping_timeout_ms", tcping.DEFAULT_TIMEOUT_MS))
+            c_o = int(cfg.get("tcping_concurrency", tcping.DEFAULT_CONCURRENCY))
+            latency_combined = tcping.measure(unique, timeout_ms=t_o, concurrency=c_o,
+                                              log=lambda msg, **kw: print(msg, flush=True))
+            total_lat = latency_combined.get("total", 0)
+            ok_lat = latency_combined.get("ok", 0)
+        else:
+            print("\n[测速] 开始延迟测速（mihomo + xray 双内核访问 generate_204）...", flush=True)
+            xray_idx = {i for i, r in enumerate(unique) if xray.needs_xray(r) and xray.xray_supported(r)}
+            xray_rows = [unique[i] for i in sorted(xray_idx)]
+            mihomo_rows = [r for i, r in enumerate(unique) if i not in xray_idx]
+            print(f"  [分工] xray {len(xray_rows)} 个 / mihomo {len(mihomo_rows)} 个", flush=True)
+            latency_summary = latency.measure(mihomo_rows, download, log=lambda msg, **kw: print(msg, flush=True))
+            xray_summary = {"engine": "xray", "total": 0, "tested": 0, "ok": 0, "skipped": 0}
+            if xray_rows:
+                xray_summary = xray.measure(xray_rows, download, log=lambda msg, **kw: print(msg, flush=True))
+            total_lat = latency_summary.get("total", 0) + xray_summary.get("total", 0)
+            ok_lat = latency_summary.get("ok", 0) + xray_summary.get("ok", 0)
+            latency_combined = dict(latency_summary)
+            latency_combined["total"] = total_lat
+            latency_combined["ok"] = ok_lat
+            latency_combined["engines"] = {"mihomo": latency_summary, "xray": xray_summary}
     else:
         print("[测速] 延迟测速已停用，跳过。", flush=True)
         latency_summary = {"engine": "mihomo", "total": 0, "tested": 0, "ok": 0, "skipped": 0, "disabled": True}
@@ -1760,7 +1780,8 @@ def main():
         "tls": {str(k): v for k, v in tlsmap.items()},
         "latency": latency_combined,
         "speedtest": speed_summary,
-        "testing": {"latency_enabled": enable_latency, "speedtest_enabled": enable_speedtest},
+        "testing": {"latency_enabled": enable_latency, "latency_mode": latency_mode,
+                    "speedtest_enabled": enable_speedtest},
     }
 
     # 输出 JSON（紧凑序列化，保留 link、delay、speed，供导入/测速结果使用）
@@ -1833,8 +1854,11 @@ def main():
     print(f"协议: {stats['protocols']}")
     print(f"地区 TOP5: {stats['regions'][:5]}")
     if enable_latency:
-        print(f"延迟测速: 可连通 {ok_lat}/{total_lat}（mihomo {latency_summary.get('ok', 0)}"
-              f"+ xray {xray_summary.get('ok', 0)}）")
+        if latency_mode == "tcping":
+            print(f"TCPing 延迟测速: 可连通 {ok_lat}/{total_lat}")
+        else:
+            print(f"延迟测速: 可连通 {ok_lat}/{total_lat}（mihomo {latency_summary.get('ok', 0)}"
+                  f"+ xray {xray_summary.get('ok', 0)}）")
         print(f"上轮成功保留: 带回 {carried_into_test} 条 → 复测保留 {carried_ok} 条，"
               f"剔除 {carried_failed} 条，快照保存 {prev_ok_saved} 条")
     else:

@@ -11,6 +11,7 @@ import html
 import json
 import os
 import shutil
+import socket
 import sys
 import tempfile
 import unittest
@@ -302,6 +303,64 @@ class FreenodeTagHandlerTests(unittest.TestCase):
                          ["https://free.datiya.com/uploads/20261230-clash.yaml"])
         self.assertEqual(freenode_tag.extract_yaml_urls("<html></html>", "20261230"),
                          ["https://free.datiya.com/uploads/20261230-clash.yaml"])
+
+
+class TcpingTests(unittest.TestCase):
+    def setUp(self):
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.listen(16)
+        self.port = self.sock.getsockname()[1]
+
+    def tearDown(self):
+        self.sock.close()
+
+    def test_loopback_success_and_stats(self):
+        import tcping
+        closed = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        closed.bind(("127.0.0.1", 0))
+        closed_port = closed.getsockname()[1]
+        closed.close()
+        recs = [
+            {"address": "127.0.0.1", "port": self.port},
+            {"address": "127.0.0.1", "port": closed_port},
+            {"address": "", "port": None},
+        ]
+        s = tcping.measure(recs, timeout_ms=800, concurrency=4, log=lambda *a, **kw: None)
+        self.assertEqual(s["method"], "tcping")
+        self.assertEqual(s["total"], 3)
+        self.assertEqual(s["tested"], 2)
+        self.assertEqual(s["skipped"], 1)
+        self.assertEqual(s["ok"], 1)
+        self.assertEqual(s["failed"], 1)
+        self.assertIsInstance(recs[0]["delay"], int)
+        self.assertGreaterEqual(recs[0]["delay"], 1)
+        self.assertEqual(recs[0]["_delay_err"], "")
+        self.assertIsNone(recs[1]["delay"])
+        self.assertTrue(recs[1]["_delay_err"])
+        self.assertIsNone(recs[2]["delay"])
+        for k in ("min_ms", "median_ms", "avg_ms", "p90_ms", "max_ms", "ok_rate", "elapsed_s"):
+            self.assertIn(k, s)
+
+    def test_target_validation(self):
+        import tcping
+        self.assertEqual(tcping._target({"address": "1.2.3.4", "port": "443"}), ("1.2.3.4", 443))
+        self.assertIsNone(tcping._target({"address": "1.2.3.4", "port": 0}))
+        self.assertIsNone(tcping._target({"address": "1.2.3.4", "port": 70000}))
+        self.assertIsNone(tcping._target({"address": "", "port": 443}))
+
+    def test_report_reflects_tcping_mode(self):
+        stats = {"total": 20, "unique": 20, "sources": [], "regions": [], "protocols": {},
+                 "networks": {}, "tls": {},
+                 "latency": {"method": "tcping", "timeout_ms": 3000, "ok": 10, "tested": 20,
+                             "avg_ms": 100, "median_ms": 80, "p90_ms": 200,
+                             "carry_over": {"enabled": True, "carried_into_test": 2,
+                                            "carried_ok": 1, "carried_failed": 1}},
+                 "speedtest": {"disabled": True}}
+        rep = fetch.build_report([], stats, "2026-12-31 00:00:00 UTC+8")
+        self.assertIn("TCPing", rep)
+        self.assertNotIn("generate_204", rep)
+        self.assertIn("TCP 三次握手", rep)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ on:
       - 'latency.py'
       - 'xray.py'
       - 'speedtest.py'
+      - 'tcping.py'
       - 'youneed.py'
       - 'freenode_tag.py'
       - 'v2raynlink.py'
@@ -51,18 +52,21 @@ jobs:
           import json
           cfg = json.load(open("sources.json", encoding="utf-8"))
           on = bool(cfg.get("enable_latency", True) or cfg.get("enable_speedtest", True))
+          mode = str(cfg.get("latency_mode", "tcping")).lower()
+          kernels = bool(cfg.get("enable_speedtest", True) or (cfg.get("enable_latency", True) and mode == "http"))
           print("enabled=" + ("true" if on else "false"))
+          print("kernels=" + ("true" if kernels else "false"))
           PY
 
       - name: 缓存 mihomo 内核
-        if: steps.testing.outputs.enabled == 'true'
+        if: steps.testing.outputs.kernels == 'true'
         uses: actions/cache@v4
         with:
           path: .mihomo
           key: mihomo-${{ runner.os }}-${{ runner.arch }}-v1.19.35-sha256
 
       - name: 缓存 xray 内核
-        if: steps.testing.outputs.enabled == 'true'
+        if: steps.testing.outputs.kernels == 'true'
         uses: actions/cache@v4
         with:
           path: .xray

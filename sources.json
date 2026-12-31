@@ -1,6 +1,9 @@
 {
   "_comment": "公开+本地v2rayN订阅源聚合。format=auto 自动识别明文/base64/yaml/json。可自由增删。",
   "enable_latency": true,
+  "latency_mode": "tcping",
+  "tcping_timeout_ms": 3000,
+  "tcping_concurrency": 512,
   "enable_speedtest": false,
   "keep_prev_successful": true,
   "sources": [
