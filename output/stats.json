@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-31 18:23:26 UTC+8",
-  "total": 265589,
-  "unique": 50788,
+  "generated_at": "2026-12-31 21:34:13 UTC+8",
+  "total": 263329,
+  "unique": 50731,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
       "format": "raw",
       "status": "成功",
-      "count": 2858,
+      "count": 2856,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"
     },
     {
       "name": "ALIILAPRO/sub.txt",
       "format": "base64",
       "status": "成功",
-      "count": 2858,
+      "count": 2856,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt"
     },
     {
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 9432,
+      "count": 9372,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -49,7 +49,7 @@
       "name": "Barabama",
       "format": "raw+yaml",
       "status": "成功",
-      "count": 10477,
+      "count": 10556,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.txt; https://gh-proxy.com/https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/merged.yaml"
     },
     {
@@ -112,7 +112,7 @@
       "name": "kooker",
       "format": "base64+raw+yaml",
       "status": "成功",
-      "count": 691,
+      "count": 692,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/kooker.jp.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/byxiaoxi.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/all.yaml"
     },
     {
@@ -168,7 +168,7 @@
       "name": "zhuhaiuk",
       "format": "base64+yaml",
       "status": "成功",
-      "count": 48,
+      "count": 47,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt; https://gh-proxy.com/https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/clash_config.yaml"
     },
     {
@@ -231,7 +231,7 @@
       "name": "WLget",
       "format": "base64",
       "status": "成功",
-      "count": 40,
+      "count": 3,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/ConfigSub_list.txt"
     },
     {
@@ -280,7 +280,7 @@
       "name": "cbusifabcap",
       "format": "raw+yaml",
       "status": "成功",
-      "count": 9315,
+      "count": 7795,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/Z.txt; https://gh-proxy.com/https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/sub/mihomo.yml"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/065uAY7n9P6nkrchAMWpzlQCbI37476e"
+      "used_url": "https://yfamilys.com/subscribe/IyfQ3yIDyvzoIc0vNmq6vzJtL8ueXcG7"
     },
     {
       "name": "xrayfree",
@@ -323,7 +323,7 @@
       "format": "base64",
       "status": "成功",
       "count": 731,
-      "used_url": "https://ndxy.fn0821.xyz/nodes/2b424ef2ce8ce82093b9ceac2389a2cc; https://ndxy.fn0821.xyz/nodes/74e17fc53e63188ba064e521f9d60a7a; https://ndxy.fn0821.xyz/nodes/59f57e4ebabb5c27fdbaed56b580f740; https://ndxy.fn0821.xyz/nodes/d11b5481e8e97a369521fceb6aaf9c2c; https://ndxy.fn0821.xyz/nodes/fd4dbc2f5ceebbb2a8af338dfce2d1d4; https://ndxy.fn0821.xyz/nodes/e71f900476a53d9d9375772327354cd6; https://ndxy.fn0821.xyz/nodes/80e519c15d43d16cb379fccc680712b4; https://ndxy.fn0821.xyz/nodes/f995def03c1bae72c54af69c79eca1a1; https://ndxy.fn0821.xyz/nodes/c5a4f55d787900a02d46d259404fc6e1; https://ndxy.fn0821.xyz/nodes/57594b6336f9bce58b26d06a3d4981ba; https://ndxy.fn0821.xyz/nodes/f2c490c3a7bb3fe8ea9afaf917b8ac37; https://ndxy.fn0821.xyz/nodes/6378a6048f2d747b7b762fc4904bcf38; https://ndxy.fn0821.xyz/nodes/5e7a00be6aea7447d5edbdc8e9ab6df9; https://ndxy.fn0821.xyz/nodes/3c077d6b2fee758649ab8cf7459de76f; https://ndxy.fn0821.xyz/nodes/2e17d0e1dd33bc5d729ddf73cb57213c; https://ndxy.fn0821.xyz/nodes/a50261744944552ced4dae165b7f0e3d; https://ndxy.fn0821.xyz/nodes/0f805ecd6c947ddf0f2e78f93064c1ca"
+      "used_url": "https://ndxy.fn0821.xyz/nodes/2b424ef2ce8ce82093b9ceac2389a2cc; https://ndxy.fn0821.xyz/nodes/74e17fc53e63188ba064e521f9d60a7a; https://ndxy.fn0821.xyz/nodes/59f57e4ebabb5c27fdbaed56b580f740; https://ndxy.fn0821.xyz/nodes/d11b5481e8e97a369521fceb6aaf9c2c; https://ndxy.fn0821.xyz/nodes/fd4dbc2f5ceebbb2a8af338dfce2d1d4; https://ndxy.fn0821.xyz/nodes/e71f900476a53d9d9375772327354cd6; https://ndxy.fn0821.xyz/nodes/80e519c15d43d16cb379fccc680712b4; https://ndxy.fn0821.xyz/nodes/f995def03c1bae72c54af69c79eca1a1; https://ndxy.fn0821.xyz/nodes/c5a4f55d787900a02d46d259404fc6e1; https://ndxy.fn0821.xyz/nodes/57594b6336f9bce58b26d06a3d4981ba; https://ndxy.fn0821.xyz/nodes/a1eb0c2da053225df0d83a1c98de35b2; https://ndxy.fn0821.xyz/nodes/6378a6048f2d747b7b762fc4904bcf38; https://ndxy.fn0821.xyz/nodes/5e7a00be6aea7447d5edbdc8e9ab6df9; https://ndxy.fn0821.xyz/nodes/3c077d6b2fee758649ab8cf7459de76f; https://ndxy.fn0821.xyz/nodes/97f6163f3cfa87f9c014226f13dd8fd4; https://ndxy.fn0821.xyz/nodes/a50261744944552ced4dae165b7f0e3d; https://ndxy.fn0821.xyz/nodes/0f805ecd6c947ddf0f2e78f93064c1ca"
     },
     {
       "name": "clash-meta d",
@@ -351,7 +351,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 12,
-      "used_url": "https://www.freeclash.top/v1/sub/hysteria/1798718400/L10CUFZWpx2dIYJbA6slFBv83mmWGLc2TPy6scqng0s; https://www.freeclash.top/v1/sub/vmess/1798718400/NWJzYafCDLqXqzupbEQIBqcGo6NoM-SBjx1cYF80txA; https://www.freeclash.top/v1/sub/ssr/1798718400/sa4FxL_84DRYpqb6RgL9IQkRiC1hQptLlJaBg7UZZYI"
+      "used_url": "https://www.freeclash.top/v1/sub/hysteria/1798732800/Z2lF8KwqeSYq0KgWWPFoP4MWR0zbvg9eMfB34rhUX5k; https://www.freeclash.top/v1/sub/vmess/1798732800/2WRQkRI2AFoabAZ9OHas6_rXrvfdVNIeWy3SSUhCcwQ; https://www.freeclash.top/v1/sub/ssr/1798732800/8x2impGNuJ2sPqP09uoLNsKB8oZlhOpz9UAhTI37AOQ"
     },
     {
       "name": "ZYFXS",
@@ -425,10 +425,11 @@
     },
     {
       "name": "VoroninaYanina",
-      "format": "base64",
-      "status": "成功",
-      "count": 731,
-      "used_url": "https://ndxy.fn0821.xyz/nodes/2b424ef2ce8ce82093b9ceac2389a2cc; https://ndxy.fn0821.xyz/nodes/74e17fc53e63188ba064e521f9d60a7a; https://ndxy.fn0821.xyz/nodes/59f57e4ebabb5c27fdbaed56b580f740; https://ndxy.fn0821.xyz/nodes/d11b5481e8e97a369521fceb6aaf9c2c; https://ndxy.fn0821.xyz/nodes/fd4dbc2f5ceebbb2a8af338dfce2d1d4; https://ndxy.fn0821.xyz/nodes/e71f900476a53d9d9375772327354cd6; https://ndxy.fn0821.xyz/nodes/80e519c15d43d16cb379fccc680712b4; https://ndxy.fn0821.xyz/nodes/f995def03c1bae72c54af69c79eca1a1; https://ndxy.fn0821.xyz/nodes/c5a4f55d787900a02d46d259404fc6e1; https://ndxy.fn0821.xyz/nodes/57594b6336f9bce58b26d06a3d4981ba; https://ndxy.fn0821.xyz/nodes/f2c490c3a7bb3fe8ea9afaf917b8ac37; https://ndxy.fn0821.xyz/nodes/6378a6048f2d747b7b762fc4904bcf38; https://ndxy.fn0821.xyz/nodes/5e7a00be6aea7447d5edbdc8e9ab6df9; https://ndxy.fn0821.xyz/nodes/3c077d6b2fee758649ab8cf7459de76f; https://ndxy.fn0821.xyz/nodes/2e17d0e1dd33bc5d729ddf73cb57213c; https://ndxy.fn0821.xyz/nodes/a50261744944552ced4dae165b7f0e3d; https://ndxy.fn0821.xyz/nodes/0f805ecd6c947ddf0f2e78f93064c1ca"
+      "format": "raw",
+      "status": "失败",
+      "count": 0,
+      "used_url": "",
+      "error": "https://ndxy.fn0821.xyz/nodes/2b424ef2ce8ce82093b9ceac2389a2cc: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/2b424ef2ce8ce82093b9ceac2389a2cc?_ts=1798719133953689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/2b424ef2ce8ce82093b9ceac2389a2cc?_ts=1798719133953689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/2b424ef2ce8ce82093b9ceac2389a2cc?_ts=1798719133953689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/74e17fc53e63188ba064e521f9d60a7a: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/74e17fc53e63188ba064e521f9d60a7a?_ts=1798719410159689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/74e17fc53e63188ba064e521f9d60a7a?_ts=1798719410159689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/74e17fc53e63188ba064e521f9d60a7a?_ts=1798719410159689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/59f57e4ebabb5c27fdbaed56b580f740: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/59f57e4ebabb5c27fdbaed56b580f740?_ts=1798719686356689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/59f57e4ebabb5c27fdbaed56b580f740?_ts=1798719686356689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/59f57e4ebabb5c27fdbaed56b580f740?_ts=1798719686356689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/d11b5481e8e97a369521fceb6aaf9c2c: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/d11b5481e8e97a369521fceb6aaf9c2c?_ts=1798719962532689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/d11b5481e8e97a369521fceb6aaf9c2c?_ts=1798719962532689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/d11b5481e8e97a369521fceb6aaf9c2c?_ts=1798719962532689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/fd4dbc2f5ceebbb2a8af338dfce2d1d4: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/fd4dbc2f5ceebbb2a8af338dfce2d1d4?_ts=1798720238680689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/fd4dbc2f5ceebbb2a8af338dfce2d1d4?_ts=1798720238680689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/fd4dbc2f5ceebbb2a8af338dfce2d1d4?_ts=1798720238680689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/e71f900476a53d9d9375772327354cd6: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/e71f900476a53d9d9375772327354cd6?_ts=1798720514901689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/e71f900476a53d9d9375772327354cd6?_ts=1798720514901689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/e71f900476a53d9d9375772327354cd6?_ts=1798720514901689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/80e519c15d43d16cb379fccc680712b4: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/80e519c15d43d16cb379fccc680712b4?_ts=1798720791135689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/80e519c15d43d16cb379fccc680712b4?_ts=1798720791135689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/80e519c15d43d16cb379fccc680712b4?_ts=1798720791135689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/f995def03c1bae72c54af69c79eca1a1: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/f995def03c1bae72c54af69c79eca1a1?_ts=1798721067312689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/f995def03c1bae72c54af69c79eca1a1?_ts=1798721067312689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/f995def03c1bae72c54af69c79eca1a1?_ts=1798721067312689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/c5a4f55d787900a02d46d259404fc6e1: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/c5a4f55d787900a02d46d259404fc6e1?_ts=1798721343484689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/c5a4f55d787900a02d46d259404fc6e1?_ts=1798721343484689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/c5a4f55d787900a02d46d259404fc6e1?_ts=1798721343484689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/57594b6336f9bce58b26d06a3d4981ba: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/57594b6336f9bce58b26d06a3d4981ba?_ts=1798721619699689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/57594b6336f9bce58b26d06a3d4981ba?_ts=1798721619699689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/57594b6336f9bce58b26d06a3d4981ba?_ts=1798721619699689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/a1eb0c2da053225df0d83a1c98de35b2: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/a1eb0c2da053225df0d83a1c98de35b2?_ts=1798721895835689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/a1eb0c2da053225df0d83a1c98de35b2?_ts=1798721895835689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/a1eb0c2da053225df0d83a1c98de35b2?_ts=1798721895835689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/6378a6048f2d747b7b762fc4904bcf38: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/6378a6048f2d747b7b762fc4904bcf38?_ts=1798722172072689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/6378a6048f2d747b7b762fc4904bcf38?_ts=1798722172072689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/6378a6048f2d747b7b762fc4904bcf38?_ts=1798722172072689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/5e7a00be6aea7447d5edbdc8e9ab6df9: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/5e7a00be6aea7447d5edbdc8e9ab6df9?_ts=1798722448257689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/5e7a00be6aea7447d5edbdc8e9ab6df9?_ts=1798722448257689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/5e7a00be6aea7447d5edbdc8e9ab6df9?_ts=1798722448257689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/3c077d6b2fee758649ab8cf7459de76f: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/3c077d6b2fee758649ab8cf7459de76f?_ts=1798722724428689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/3c077d6b2fee758649ab8cf7459de76f?_ts=1798722724428689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/3c077d6b2fee758649ab8cf7459de76f?_ts=1798722724428689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/97f6163f3cfa87f9c014226f13dd8fd4: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/97f6163f3cfa87f9c014226f13dd8fd4?_ts=1798723000637689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/97f6163f3cfa87f9c014226f13dd8fd4?_ts=1798723000637689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/97f6163f3cfa87f9c014226f13dd8fd4?_ts=1798723000637689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/a50261744944552ced4dae165b7f0e3d: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/a50261744944552ced4dae165b7f0e3d?_ts=1798723276836689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/a50261744944552ced4dae165b7f0e3d?_ts=1798723276836689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/a50261744944552ced4dae165b7f0e3d?_ts=1798723276836689']' returned non-zero exit status 28. | https://ndxy.fn0821.xyz/nodes/0f805ecd6c947ddf0f2e78f93064c1ca: RuntimeError: 尝试1: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/0f805ecd6c947ddf0f2e78f93064c1ca?_ts=1798723553064689']' returned non-zero exit status 28. | 尝试2: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/0f805ecd6c947ddf0f2e78f93064c1ca?_ts=1798723553064689']' returned non-zero exit status 28. | 尝试3: urllib(ipv4): <urlopen error timed out> | curl: Command '['/usr/bin/curl', '-4', '-L', '--connect-timeout', '15', '--max-time', '60', '--retry', '1', '--retry-delay', '1', '-sS', '-A', 'Mozilla/5.0 (compatible; ProxyAggregator/1.0; +https://github.com)', '-H', 'Cache-Control: no-cache, no-store, max-age=0', '-H', 'Pragma: no-cache', 'https://ndxy.fn0821.xyz/nodes/0f805ecd6c947ddf0f2e78f93064c1ca?_ts=1798723553064689']' returned non-zero exit status 28."
     },
     {
       "name": "tglaoshiji",
@@ -595,7 +596,7 @@
       "name": "Tony-Sean/vpngate-jp",
       "format": "json",
       "status": "成功",
-      "count": 150,
+      "count": 154,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Tony-Sean/vpngate-jp/main/korea.yaml; https://gh-proxy.com/https://raw.githubusercontent.com/Tony-Sean/vpngate-jp/main/japan.yaml"
     },
     {
@@ -707,23 +708,23 @@
       "name": "NJjojoj/clash-sub",
       "format": "yaml",
       "status": "成功",
-      "count": 51,
+      "count": 60,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/NJjojoj/clash-sub/main/phone.yaml"
     }
   ],
   "protocols": {
-    "vless": 26280,
-    "ss": 9052,
-    "vmess": 6873,
-    "trojan": 4702,
+    "vless": 26277,
+    "ss": 9051,
+    "vmess": 6861,
+    "trojan": 4704,
     "ssr": 1551,
-    "hysteria2": 1080,
+    "hysteria2": 1081,
     "wireguard": 323,
-    "http": 286,
-    "openvpn": 227,
-    "socks5": 159,
-    "https": 89,
-    "socks": 54,
+    "http": 262,
+    "openvpn": 232,
+    "socks5": 154,
+    "https": 72,
+    "socks": 51,
     "tuic": 41,
     "anytls": 36,
     "hysteria": 31,
@@ -733,63 +734,63 @@
   "regions": [
     [
       "其他/未知",
-      37597
+      37539
     ],
     [
       "美国",
-      4778
+      4771
     ],
     [
       "法国",
-      1418
+      1417
     ],
     [
       "德国",
-      1190
+      1196
     ],
     [
       "英国",
-      670
+      673
     ],
     [
       "荷兰",
-      612
+      621
     ],
     [
       "俄罗斯",
-      501
+      503
     ],
     [
       "新加坡",
-      468
+      467
     ],
     [
       "日本",
-      350
+      355
     ],
     [
       "中国香港",
-      349
+      337
     ],
     [
       "伊朗",
-      308
+      309
     ],
     [
       "加拿大",
-      291
+      289
     ],
     [
       "芬兰",
-      235
-    ],
-    [
-      "波兰",
-      191
+      234
     ],
     [
       "韩国",
-      189
+      192
+    ],
+    [
+      "波兰",
+      188
     ],
     [
       "瑞典",
@@ -801,11 +802,11 @@
     ],
     [
       "瑞士",
-      114
+      112
     ],
     [
       "意大利",
-      96
+      94
     ],
     [
       "土耳其",
@@ -817,27 +818,27 @@
     ],
     [
       "西班牙",
-      77
+      78
     ],
     [
       "中国台湾",
-      73
+      74
     ],
     [
       "阿联酋",
-      68
+      69
     ],
     [
       "巴西",
       53
     ],
     [
-      "印度",
+      "比利时",
       53
     ],
     [
-      "比利时",
-      51
+      "印度",
+      52
     ],
     [
       "哈萨克斯坦",
@@ -853,7 +854,7 @@
     ],
     [
       "捷克",
-      42
+      41
     ],
     [
       "以色列",
@@ -869,7 +870,7 @@
     ],
     [
       "泰国",
-      33
+      32
     ],
     [
       "印尼",
@@ -952,6 +953,10 @@
       4
     ],
     [
+      "智利",
+      4
+    ],
+    [
       "沙特",
       4
     ],
@@ -962,10 +967,6 @@
     [
       "摩洛哥",
       4
-    ],
-    [
-      "智利",
-      3
     ],
     [
       "巴拿马",
@@ -1013,27 +1014,27 @@
     ]
   ],
   "networks": {
-    "ws": 20665,
-    "tcp": 11182,
+    "ws": 20655,
+    "tcp": 11161,
     "httpupgrade": 317,
     "grpc": 1137,
-    "raw": 201,
+    "raw": 200,
     "none": 2,
     "xhttp": 1721,
-    "未标注": 13837,
-    "socks": 54,
+    "未标注": 13850,
+    "socks": 51,
     "tcp@soskeynets": 1,
-    "http": 355,
+    "http": 329,
     "hysteria": 31,
     "wireguard": 323,
     "tuic": 41,
-    "socks5": 159,
-    "anytls": 3,
-    "vless": 8,
-    "ss": 155,
-    "hysteria2": 396,
+    "socks5": 154,
+    "hysteria2": 395,
     "trojan": 19,
+    "vless": 9,
     "tcp¬e=volt____network": 1,
+    "ss": 152,
+    "anytls": 2,
     "mieru": 1,
     "ssr": 55,
     "kcp": 14,
@@ -1048,18 +1049,18 @@
     "quic": 1
   },
   "tls": {
-    "tls": 21900,
-    "无/未标注": 17623,
-    "none": 2972,
+    "tls": 21879,
+    "无/未标注": 17611,
+    "none": 2968,
     "auto": 5,
-    "reality": 6142,
-    "true": 2110,
+    "reality": 6136,
+    "true": 2094,
     "false": 4,
     "...": 5,
     "tls...": 2,
     "non...": 2,
     "tl...": 2,
-    "True": 12,
+    "True": 14,
     "t...": 1,
     "t... ": 1,
     "xtls": 5,
@@ -1067,29 +1068,61 @@
     "none=/@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY": 1
   },
   "latency": {
-    "method": "tcping",
-    "target": "节点 address:port 的 TCP 握手",
+    "url": "https://www.google.com/generate_204",
     "timeout_ms": 3000,
-    "concurrency": 512,
-    "total": 50810,
-    "tested": 47258,
-    "ok": 34369,
-    "failed": 12889,
-    "skipped": 3552,
-    "ok_rate": 72.7,
-    "min_ms": 5,
-    "median_ms": 18,
-    "avg_ms": 128,
-    "p90_ms": 205,
-    "max_ms": 7109,
-    "elapsed_s": 66.2,
+    "concurrency": 256,
+    "total": 50765,
+    "tested": 47355,
+    "ok": 6829,
+    "failed": 40661,
+    "skipped": 1457,
+    "ok_rate": 14.1,
+    "min_ms": 18,
+    "median_ms": 409,
+    "avg_ms": 436,
+    "p90_ms": 719,
+    "max_ms": 2992,
+    "engines": {
+      "mihomo": {
+        "url": "https://www.google.com/generate_204",
+        "timeout_ms": 3000,
+        "concurrency": 256,
+        "total": 48812,
+        "tested": 47355,
+        "ok": 6694,
+        "failed": 40661,
+        "skipped": 1457,
+        "ok_rate": 14.1,
+        "min_ms": 18,
+        "median_ms": 409,
+        "avg_ms": 436,
+        "p90_ms": 719,
+        "max_ms": 2992
+      },
+      "xray": {
+        "engine": "xray",
+        "target": "https://www.google.com/generate_204",
+        "timeout_ms": 3000,
+        "total": 1953,
+        "tested": 1828,
+        "ok": 135,
+        "failed": 1693,
+        "skipped": 125,
+        "ok_rate": 7.4,
+        "min_ms": 299,
+        "median_ms": 1274,
+        "avg_ms": 1839,
+        "p90_ms": 3282,
+        "max_ms": 6900
+      }
+    },
     "carry_over": {
       "enabled": true,
-      "previous_ok": 6991,
-      "carried_into_test": 73,
-      "carried_ok": 51,
-      "carried_failed": 22,
-      "saved_ok": 34369
+      "previous_ok": 20000,
+      "carried_into_test": 38,
+      "carried_ok": 4,
+      "carried_failed": 34,
+      "saved_ok": 6829
     }
   },
   "speedtest": {
@@ -1102,7 +1135,7 @@
   },
   "testing": {
     "latency_enabled": true,
-    "latency_mode": "tcping",
+    "latency_mode": "http",
     "speedtest_enabled": false
   }
 }
