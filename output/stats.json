@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31 16:59:15 UTC+8",
-  "total": 265780,
-  "unique": 50781,
+  "generated_at": "2026-12-31 18:23:26 UTC+8",
+  "total": 265589,
+  "unique": 50788,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",
@@ -21,7 +21,7 @@
       "name": "0xRadikal/Free-v2ray-Configs",
       "format": "raw",
       "status": "成功",
-      "count": 9479,
+      "count": 9432,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt"
     },
     {
@@ -112,14 +112,14 @@
       "name": "kooker",
       "format": "base64+raw+yaml",
       "status": "成功",
-      "count": 612,
+      "count": 691,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/kooker.jp.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/byxiaoxi.txt; https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/all.yaml"
     },
     {
       "name": "shaoyouvip",
       "format": "base64+yaml",
       "status": "成功",
-      "count": 12,
+      "count": 27,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/base64.txt; https://gh-proxy.com/https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/all.yaml"
     },
     {
@@ -266,7 +266,7 @@
       "name": "xyfqzy",
       "format": "base64",
       "status": "成功",
-      "count": 4,
+      "count": 20,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/kooker/FreeSubsCheck/main/base64.txt"
     },
     {
@@ -288,7 +288,7 @@
       "format": "yaml",
       "status": "成功",
       "count": 46,
-      "used_url": "https://yfamilys.com/subscribe/gDqN93RdwFuYGoz11MT6HE4l-vf6Bz1Q"
+      "used_url": "https://yfamilys.com/subscribe/065uAY7n9P6nkrchAMWpzlQCbI37476e"
     },
     {
       "name": "xrayfree",
@@ -392,7 +392,7 @@
       "name": "haiwanai",
       "format": "base64",
       "status": "成功",
-      "count": 141,
+      "count": 115,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/haiwanai/free-nodes/main/sub.txt"
     },
     {
@@ -448,7 +448,7 @@
       "name": "danmaifu",
       "format": "base64",
       "status": "成功",
-      "count": 3458,
+      "count": 3223,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/danmaifu/mianfeijiedian/main/feed/v2ray-20261231.txt"
     },
     {
@@ -504,7 +504,7 @@
       "name": "youneed.win",
       "format": "raw",
       "status": "成功",
-      "count": 815,
+      "count": 808,
       "used_url": "https://www.youneed.win/2026-12-31%e6%9c%80%e6%96%b0%e5%85%8d%e8%b4%b9%e5%85%ac%e7%9b%8ass-vmess-vless-trojan-hysteria2%e8%8a%82%e7%82%b9%e5%88%86%e4%ba%ab.html"
     },
     {
@@ -595,7 +595,7 @@
       "name": "Tony-Sean/vpngate-jp",
       "format": "json",
       "status": "成功",
-      "count": 143,
+      "count": 150,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Tony-Sean/vpngate-jp/main/korea.yaml; https://gh-proxy.com/https://raw.githubusercontent.com/Tony-Sean/vpngate-jp/main/japan.yaml"
     },
     {
@@ -693,7 +693,7 @@
       "name": "st0rer/proxy-sub",
       "format": "yaml",
       "status": "成功",
-      "count": 24,
+      "count": 31,
       "used_url": "https://gh-proxy.com/https://raw.githubusercontent.com/st0rer/proxy-sub/main/clash.yaml"
     },
     {
@@ -712,18 +712,18 @@
     }
   ],
   "protocols": {
-    "vless": 26279,
-    "ss": 9061,
+    "vless": 26280,
+    "ss": 9052,
     "vmess": 6873,
     "trojan": 4702,
     "ssr": 1551,
-    "hysteria2": 1082,
+    "hysteria2": 1080,
     "wireguard": 323,
-    "http": 284,
-    "openvpn": 224,
+    "http": 286,
+    "openvpn": 227,
     "socks5": 159,
-    "https": 90,
-    "socks": 41,
+    "https": 89,
+    "socks": 54,
     "tuic": 41,
     "anytls": 36,
     "hysteria": 31,
@@ -733,27 +733,27 @@
   "regions": [
     [
       "其他/未知",
-      37619
+      37597
     ],
     [
       "美国",
-      4766
+      4778
     ],
     [
       "法国",
-      1415
+      1418
     ],
     [
       "德国",
-      1187
+      1190
     ],
     [
       "英国",
-      660
+      670
     ],
     [
       "荷兰",
-      614
+      612
     ],
     [
       "俄罗斯",
@@ -761,7 +761,7 @@
     ],
     [
       "新加坡",
-      470
+      468
     ],
     [
       "日本",
@@ -777,7 +777,7 @@
     ],
     [
       "加拿大",
-      290
+      291
     ],
     [
       "芬兰",
@@ -801,11 +801,11 @@
     ],
     [
       "瑞士",
-      113
+      114
     ],
     [
       "意大利",
-      95
+      96
     ],
     [
       "土耳其",
@@ -837,7 +837,7 @@
     ],
     [
       "比利时",
-      50
+      51
     ],
     [
       "哈萨克斯坦",
@@ -861,11 +861,11 @@
     ],
     [
       "奥地利",
-      38
+      39
     ],
     [
       "越南",
-      36
+      37
     ],
     [
       "泰国",
@@ -873,7 +873,7 @@
     ],
     [
       "印尼",
-      31
+      30
     ],
     [
       "挪威",
@@ -1014,24 +1014,24 @@
   ],
   "networks": {
     "ws": 20665,
-    "tcp": 11181,
+    "tcp": 11182,
     "httpupgrade": 317,
-    "grpc": 1138,
-    "raw": 199,
+    "grpc": 1137,
+    "raw": 201,
     "none": 2,
     "xhttp": 1721,
-    "未标注": 13853,
-    "socks": 41,
+    "未标注": 13837,
+    "socks": 54,
     "tcp@soskeynets": 1,
-    "http": 352,
+    "http": 355,
     "hysteria": 31,
     "wireguard": 323,
     "tuic": 41,
     "socks5": 159,
     "anytls": 3,
     "vless": 8,
-    "ss": 149,
-    "hysteria2": 397,
+    "ss": 155,
+    "hysteria2": 396,
     "trojan": 19,
     "tcp¬e=volt____network": 1,
     "mieru": 1,
@@ -1048,18 +1048,18 @@
     "quic": 1
   },
   "tls": {
-    "tls": 21901,
-    "无/未标注": 17620,
-    "none": 2971,
+    "tls": 21900,
+    "无/未标注": 17623,
+    "none": 2972,
     "auto": 5,
-    "reality": 6141,
-    "true": 2106,
+    "reality": 6142,
+    "true": 2110,
     "false": 4,
     "...": 5,
     "tls...": 2,
     "non...": 2,
     "tl...": 2,
-    "True": 13,
+    "True": 12,
     "t...": 1,
     "t... ": 1,
     "xtls": 5,
@@ -1067,61 +1067,29 @@
     "none=/@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY--@ELiV2RAY": 1
   },
   "latency": {
-    "url": "https://www.google.com/generate_204",
+    "method": "tcping",
+    "target": "节点 address:port 的 TCP 握手",
     "timeout_ms": 3000,
-    "concurrency": 256,
-    "total": 50807,
-    "tested": 47319,
-    "ok": 6991,
-    "failed": 40487,
-    "skipped": 1534,
-    "ok_rate": 14.4,
-    "min_ms": 22,
-    "median_ms": 412,
-    "avg_ms": 429,
-    "p90_ms": 722,
-    "max_ms": 2997,
-    "engines": {
-      "mihomo": {
-        "url": "https://www.google.com/generate_204",
-        "timeout_ms": 3000,
-        "concurrency": 256,
-        "total": 48853,
-        "tested": 47319,
-        "ok": 6832,
-        "failed": 40487,
-        "skipped": 1534,
-        "ok_rate": 14.4,
-        "min_ms": 22,
-        "median_ms": 412,
-        "avg_ms": 429,
-        "p90_ms": 722,
-        "max_ms": 2997
-      },
-      "xray": {
-        "engine": "xray",
-        "target": "https://www.google.com/generate_204",
-        "timeout_ms": 3000,
-        "total": 1954,
-        "tested": 1836,
-        "ok": 159,
-        "failed": 1677,
-        "skipped": 118,
-        "ok_rate": 8.7,
-        "min_ms": 305,
-        "median_ms": 1292,
-        "avg_ms": 1833,
-        "p90_ms": 4030,
-        "max_ms": 6901
-      }
-    },
+    "concurrency": 512,
+    "total": 50810,
+    "tested": 47258,
+    "ok": 34369,
+    "failed": 12889,
+    "skipped": 3552,
+    "ok_rate": 72.7,
+    "min_ms": 5,
+    "median_ms": 18,
+    "avg_ms": 128,
+    "p90_ms": 205,
+    "max_ms": 7109,
+    "elapsed_s": 66.2,
     "carry_over": {
       "enabled": true,
-      "previous_ok": 6770,
-      "carried_into_test": 96,
-      "carried_ok": 70,
-      "carried_failed": 26,
-      "saved_ok": 6991
+      "previous_ok": 6991,
+      "carried_into_test": 73,
+      "carried_ok": 51,
+      "carried_failed": 22,
+      "saved_ok": 34369
     }
   },
   "speedtest": {
@@ -1134,6 +1102,7 @@
   },
   "testing": {
     "latency_enabled": true,
+    "latency_mode": "tcping",
     "speedtest_enabled": false
   }
 }
