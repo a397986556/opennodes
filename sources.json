@@ -6,6 +6,11 @@
   "tcping_concurrency": 512,
   "enable_speedtest": false,
   "keep_prev_successful": true,
+  "fetch_timeout_s": 60,
+  "fetch_retries": 2,
+  "multi_url_timeout_s": 20,
+  "multi_url_retries": 0,
+  "multi_url_concurrency": 8,
   "sources": [
     {
       "name": "ALIILAPRO/server.txt",

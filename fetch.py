@@ -206,6 +206,15 @@ def _is_retryable(err_text):
     return any(p in err_text for p in _RETRYABLE_PATTERNS)
 
 
+# 抓取时间预算：单地址默认 60s / 2 次重试（大文件源需要）；多地址源单地址收紧到 20s / 0 重试并并发，
+# 避免个别死地址把整轮抓取拖到数十分钟。均可在 sources.json 顶层或源级覆盖。
+DEFAULT_FETCH_TIMEOUT_S = 60
+DEFAULT_FETCH_RETRIES = 2
+DEFAULT_MULTI_URL_TIMEOUT_S = 20
+DEFAULT_MULTI_URL_RETRIES = 0
+DEFAULT_MULTI_URL_CONCURRENCY = 8
+
+
 def _download_once(url, timeout, reader_fallback, insecure, insecure_tls, _proxy_switched):
     """单次下载尝试：urllib(ipv4) -> curl -4 -> r.jina.ai -> gh-proxy 主/备域名切换。"""
     errors = []
@@ -219,7 +228,8 @@ def _download_once(url, timeout, reader_fallback, insecure, insecure_tls, _proxy
             result = subprocess.run(
                 [curl, "-4", *_curl_tls_args(insecure), "-L", "--connect-timeout", "15",
                  "--max-time", str(int(timeout)),
-                 "--retry", "1", "--retry-delay", "1", "-sS", "-A", UA,
+                 "--retry", "1", "--retry-delay", "1",
+                 "--retry-max-time", str(int(timeout)), "-sS", "-A", UA,
                  "-H", "Cache-Control: no-cache, no-store, max-age=0",
                  "-H", "Pragma: no-cache", url],
                 check=True, capture_output=True, timeout=timeout + 10,
@@ -233,7 +243,7 @@ def _download_once(url, timeout, reader_fallback, insecure, insecure_tls, _proxy
         errors.append("无 curl 可回退")
     if reader_fallback:
         try:
-            text = _download_reader(url, insecure=insecure)
+            text = _download_reader(url, timeout=timeout, insecure=insecure)
             if text and text.strip():
                 return text
             errors.append("reader: 空内容")
@@ -276,17 +286,23 @@ def download(url, timeout=60, reader_fallback=False, fresh=False, insecure_tls=N
     raise RuntimeError(" | ".join(errors))
 
 
-def fetch_source(src):
+def fetch_source(src, timeout=None, retries=None):
     """按 url -> mirror 顺序尝试，返回 (text, used_url) 或 (None, error)。"""
     errors = []
     reader = bool(src.get("reader_fallback"))
     insecure_tls = bool(src.get("insecure_tls"))
+    kw = {}
+    if timeout is not None:
+        kw["timeout"] = timeout
+    if retries is not None:
+        kw["retries"] = retries
     for key in ("url", "mirror"):
         url = src.get(key)
         if not url:
             continue
         try:
-            text = download(url, reader_fallback=reader, fresh=True, insecure_tls=insecure_tls)
+            text = download(url, reader_fallback=reader, fresh=True,
+                            insecure_tls=insecure_tls, **kw)
             if text and len(text.strip()) > 0:
                 return text, url
             errors.append(f"{key}:空内容")
@@ -1537,11 +1553,49 @@ def data_fingerprint(out_dir=OUT_DIR):
 
 # ---------------- 主流程 ----------------
 
-def process_source(src):
+class SharedUrlCache:
+    """同轮运行内跨源共享成功订阅正文，避免不同源解析到同一批下游地址时重复抓取。
+    仅缓存成功且非空的正文；失败不缓存，以免偶发抖动影响其他源。"""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._data = {}
+
+    def get(self, url):
+        with self._lock:
+            return self._data.get(url)
+
+    def put(self, url, text):
+        with self._lock:
+            self._data[url] = text
+
+
+def _fetch_extra_url(u, rf, insecure_tls, timeout, retries, url_cache):
+    """抓取单个多地址订阅链接，返回 (url, text|None, error)。"""
+    if url_cache is not None:
+        cached = url_cache.get(u)
+        if cached is not None:
+            return u, cached, ""
+    try:
+        t = download(u, reader_fallback=rf, fresh=True, insecure_tls=insecure_tls,
+                     timeout=timeout, retries=retries)
+        if t and t.strip():
+            if url_cache is not None:
+                url_cache.put(u, t)
+            return u, t, ""
+        return u, None, f"{u}:空内容"
+    except Exception as e:
+        return u, None, f"{u}: {type(e).__name__}: {e}"
+
+
+def process_source(src, fetch_opts=None, url_cache=None):
     """处理单个数据源，返回 (records, status_dict)。供并发抓取调用。"""
     name = src.get("name", src.get("url", "unknown"))
     print(f"[抓取] {name} ...", flush=True)
     fmt_cfg = src.get("format", "auto")
+    src_timeout = src.get("timeout")
+    src_retries = src.get("retries")
+    opts = fetch_opts or {}
     texts = []
     used_urls = []
     err = None
@@ -1576,30 +1630,44 @@ def process_source(src):
                 if u and u not in extra:
                     extra.append(u)
             rf = bool(src.get("reader_fallback"))
+            # 源级 timeout/retries 优先，否则按单地址 / 多地址两档预算
             if extra:
+                t_o = int(src_timeout if src_timeout is not None else
+                          opts.get("multi_url_timeout_s", DEFAULT_MULTI_URL_TIMEOUT_S))
+                r_o = int(src_retries if src_retries is not None else
+                          opts.get("multi_url_retries", DEFAULT_MULTI_URL_RETRIES))
                 urls = [src["url"]] + [u for u in extra if u != src["url"]]
-                print(f"  [多地址] {name} 共 {len(urls)} 个链接待抓取", flush=True)
+                # 去重同源代码内重复地址
+                seen = set()
+                urls = [u for u in urls if not (u in seen or seen.add(u))]
+                c_o = max(1, int(opts.get("multi_url_concurrency", DEFAULT_MULTI_URL_CONCURRENCY)))
+                print(f"  [多地址] {name} 共 {len(urls)} 个链接待抓取（并发 {c_o}，超时 {t_o}s，重试 {r_o}）", flush=True)
+                with ThreadPoolExecutor(max_workers=min(c_o, len(urls))) as ex:
+                    fetched = list(ex.map(
+                        lambda u: _fetch_extra_url(u, rf, bool(src.get("insecure_tls")),
+                                                   t_o, r_o, url_cache), urls))
                 errors = []
-                for u in urls:
-                    try:
-                        t = download(u, reader_fallback=rf, fresh=True,
-                                     insecure_tls=bool(src.get("insecure_tls")))
-                    except Exception as e:
-                        errors.append(f"{u}: {type(e).__name__}: {e}")
-                        continue
-                    if t and t.strip():
+                # 按 urls 原始顺序汇总，保证解析与去重结果确定
+                for u, t, e in fetched:
+                    if t:
                         texts.append(t)
                         used_urls.append(u)
-                    else:
-                        errors.append(f"{u}:空内容")
+                    elif e:
+                        errors.append(e)
                 if errors:
                     print(f"  [警告] {name} {len(errors)} 个地址抓取失败", flush=True)
-                    for e in errors:
+                    for e in errors[:5]:
                         print(f"    - {e[:240]}", flush=True)
+                    if len(errors) > 5:
+                        print(f"    - ... 其余 {len(errors) - 5} 条省略", flush=True)
                 if not texts:
                     err = " | ".join(errors)
             else:
-                text, info = fetch_source(src)
+                t_o = int(src_timeout if src_timeout is not None else
+                          opts.get("fetch_timeout_s", DEFAULT_FETCH_TIMEOUT_S))
+                r_o = int(src_retries if src_retries is not None else
+                          opts.get("fetch_retries", DEFAULT_FETCH_RETRIES))
+                text, info = fetch_source(src, timeout=t_o, retries=r_o)
                 if text is None:
                     err = info
                 else:
@@ -1640,12 +1708,22 @@ def main():
     else:
         keep_prev = env_keep.strip().lower() in ("1", "true", "yes", "on")
     workers = max(1, min(int(os.environ.get("SOURCE_WORKERS", "8")), len(sources) or 1))
-    print(f"[抓取] 共 {len(sources)} 个源，并发 {workers}", flush=True)
+    fetch_opts = {
+        "fetch_timeout_s": int(cfg.get("fetch_timeout_s", DEFAULT_FETCH_TIMEOUT_S)),
+        "fetch_retries": int(cfg.get("fetch_retries", DEFAULT_FETCH_RETRIES)),
+        "multi_url_timeout_s": int(cfg.get("multi_url_timeout_s", DEFAULT_MULTI_URL_TIMEOUT_S)),
+        "multi_url_retries": int(cfg.get("multi_url_retries", DEFAULT_MULTI_URL_RETRIES)),
+        "multi_url_concurrency": int(cfg.get("multi_url_concurrency", DEFAULT_MULTI_URL_CONCURRENCY)),
+    }
+    print(f"[抓取] 共 {len(sources)} 个源，并发 {workers}；多地址并发 "
+          f"{fetch_opts['multi_url_concurrency']}，单地址超时 {fetch_opts['multi_url_timeout_s']}s / "
+          f"重试 {fetch_opts['multi_url_retries']}", flush=True)
 
     # 源级并发抓取，但按 sources.json 原始顺序汇总结果，保证去重时“保留首次出现”的确定性
+    url_cache = SharedUrlCache()
     results = [None] * len(sources)
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(process_source, src): i for i, src in enumerate(sources)}
+        futs = {ex.submit(process_source, src, fetch_opts, url_cache): i for i, src in enumerate(sources)}
         for fut in as_completed(futs):
             i = futs[fut]
             try:

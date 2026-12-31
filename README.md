@@ -153,7 +153,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 
 ### 每次运行重新抓取（防缓存）
 
-程序本身不对订阅内容做任何本地持久化缓存：`fetch.py` 每次运行都会重新发起 HTTP 请求，逐个源抓取（不落盘缓存、不跳过未变化的源）。为避开中间 CDN / 反向代理的旧副本，所有订阅抓取请求（含发现页、`mirror`、`fallback`、`handler` 内部请求）都统一：
+程序本身不对订阅内容做任何本地持久化缓存：`fetch.py` 每次运行都会重新发起 HTTP 请求，逐个源抓取（不落盘缓存、不跳过未变化的源）。仅在同一轮运行内，多个源解析到相同下游 URL 时会通过 `SharedUrlCache` 共享一次成功正文（不跨运行、不跳过回源，避免重复下载同一批地址）。为避开中间 CDN / 反向代理的旧副本，所有订阅抓取请求（含发现页、`mirror`、`fallback`、`handler` 内部请求）都统一：
 
 - 在 URL 上附加每次请求唯一的 `_ts=<毫秒时间戳+pid>` 查询参数（`bust_cache()`），保留原有 query（如 `sub.proxygo.org/v2ray.php?key=...` 变为 `...?key=...&_ts=...`）；gh-proxy.com 包装地址的 `_ts` 位于最外层 query，缓存键随每次运行变化；
 - 通过 `download(..., fresh=True)` 发送 `Cache-Control: no-cache, no-store, max-age=0` 与 `Pragma: no-cache` 请求头（urllib 与 curl 回退一致；`r.jina.ai` 回退沿用已加 `_ts` 的地址）。
@@ -236,6 +236,8 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - `keep_prev_successful`：是否把上一轮延迟成功的节点并入本轮一起复测（默认 `true`；亦可用 `KEEP_PREV_SUCCESSFUL=0` 临时关闭）
 - `dedup_mode`：默认 `server`（协议+地址+端口去重，保留首次出现）；设为 `exact` 时把完整链接纳入去重键，可区分同主机同端口但凭证/传输不同的节点（会显著增加节点数，按需开启）。亦可用环境变量 `DEDUP_MODE=exact` 临时覆盖
 - `SOURCE_WORKERS`：源级抓取并发数（默认 8）
+- `fetch_timeout_s` / `fetch_retries`：单地址源的下载超时（默认 60s）与重试次数（默认 2），可在单个源条目用 `timeout` / `retries` 覆盖
+- `multi_url_timeout_s` / `multi_url_retries` / `multi_url_concurrency`：多地址源（`resolve_all` 或 `extra_urls`）中每个地址的超时（默认 20s）、重试次数（默认 0）与并发数（默认 8）；curl 回退受 `--retry-max-time` 约束，不会超过设定超时。多地址按原始顺序汇总，保证去重确定
 
 保存后即可生效。GitHub Actions 会在下次运行时使用新配置。
 
@@ -247,7 +249,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - **手动**：在仓库 Actions 页面点击 "Run workflow" 即可立即触发
 - **路径触发**：`fetch.py`、`latency.py`、`speedtest.py`、`tcping.py`、`youneed.py`、`freenode_tag.py`、`sources.json`、workflow 自身变更推送时触发
 - **测速内核缓存**：仅当 `enable_speedtest=true` 或（`enable_latency=true` 且 `latency_mode=http`）时才执行 `actions/cache`（`.mihomo/` 约 22MB、`.xray/` 约 20MB）；TCPing 模式下不下载/缓存内核，订阅内容每次运行全部重新抓取
-- **抓取并发与重试**：源级并发 8（可用 `SOURCE_WORKERS` 覆盖），按 `sources.json` 原始顺序汇总结果以保证去重确定性；对 SSL EOF / 5xx / 连接中断等瞬时错误按 1s、2s 退避重试（最多 2 次），证书校验失败不重试
+- **抓取并发与重试**：源级并发 8（可用 `SOURCE_WORKERS` 覆盖），多地址源内部再并发 8（默认单地址 20s / 0 重试），两路均按 `sources.json` 原始顺序汇总结果以保证去重确定性；同轮内跨源共享相同下游 URL 的成功正文，避免重复抓取。对 SSL EOF / 5xx / 连接中断等瞬时错误按 1s、2s 退避重试（单地址源最多 2 次，curl 单次受 `--retry-max-time` 限时），证书校验失败不重试
 - **超时**：job `timeout-minutes: 90`（抓取 + 内核下载 + 双内核全量真连接延迟测速；切到 `tcping` 模式时无需内核，速度更快）
 - 每次运行自动提交 `output/` 下的结果到仓库（`enable_latency=true` 时 `nodes.txt` 仅含延迟可连通节点，否则输出全部去重节点；`stats.json` 的 `latency` 在 `http` 模式含 `engines.mihomo` / `engines.xray` 分内核汇总，TCPing 模式含 `method="tcping"` 与握手耗时分布）
 - **内容指纹跳过空提交**：`fetch.data_fingerprint()` 对 `output/` 各产物计算忽略 `generated_at` 的 SHA256，与已提交的 `output/.data_hash` 对比；仅生成时间不同而不涉及真实数据变化时，还原 `output/` 并跳过提交，避免每轮产生约 43MB 的重复历史

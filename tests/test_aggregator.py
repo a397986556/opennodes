@@ -419,5 +419,94 @@ class UdpParserTests(unittest.TestCase):
         self.assertTrue(p["skip-cert-verify"])
 
 
+class FetchBudgetTests(unittest.TestCase):
+    def test_shared_url_cache_only_success(self):
+        cache = fetch.SharedUrlCache()
+        cache.put("u1", "vmess://abc")
+        self.assertEqual(cache.get("u1"), "vmess://abc")
+        self.assertIsNone(cache.get("u2"))
+
+    def test_fetch_extra_url_uses_cache(self):
+        cache = fetch.SharedUrlCache()
+        cache.put("u1", "vmess://cached")
+        calls = []
+        orig = fetch.download
+        fetch.download = lambda *a, **k: calls.append((a, k)) or "vmess://fresh"
+        try:
+            u, text, err = fetch._fetch_extra_url("u1", False, False, 20, 0, cache)
+            self.assertEqual((u, text, err), ("u1", "vmess://cached", ""))
+            self.assertEqual(calls, [])
+            u, text, err = fetch._fetch_extra_url("u2", False, False, 20, 0, cache)
+            self.assertEqual((u, text, err), ("u2", "vmess://fresh", ""))
+            self.assertEqual(cache.get("u2"), "vmess://fresh")
+            self.assertEqual(calls[0][1]["timeout"], 20)
+            self.assertEqual(calls[0][1]["retries"], 0)
+        finally:
+            fetch.download = orig
+
+    def test_process_source_multi_url_concurrent_and_ordered(self):
+        import time
+        orig = fetch.download
+        calls = []
+
+        def fake_download(url, **kw):
+            calls.append(url)
+            time.sleep(0.15 if url.endswith("slow") else 0.01)
+            return "ss://" + url.rsplit("/", 1)[-1]
+
+        fetch.download = fake_download
+        try:
+            src = {
+                "name": "multi-demo", "url": "https://x/first",
+                "extra_urls": ["https://x/slow", "https://x/last", "https://x/first"],
+                "format": "raw",
+            }
+            recs, status = fetch.process_source(
+                src, {"multi_url_timeout_s": 20, "multi_url_retries": 0,
+                      "multi_url_concurrency": 8}, fetch.SharedUrlCache())
+            self.assertEqual(status["status"], "成功")
+            self.assertEqual(len(recs), 3)
+            self.assertIn("first", status["used_url"])
+            self.assertIn("slow", status["used_url"])
+            self.assertIn("last", status["used_url"])
+            self.assertEqual(len(calls), 3)  # 重复地址已去重
+        finally:
+            fetch.download = orig
+
+    def test_process_source_source_level_timeout_override(self):
+        orig = fetch.download
+        seen = []
+        fetch.download = lambda url, **kw: seen.append(kw) or "vless://ok"
+        try:
+            src = {"name": "slow-src", "url": "https://x/a",
+                   "format": "raw", "timeout": 12, "retries": 1}
+            fetch.process_source(src, {"fetch_timeout_s": 60, "fetch_retries": 2})
+            self.assertEqual(seen[0]["timeout"], 12)
+            self.assertEqual(seen[0]["retries"], 1)
+        finally:
+            fetch.download = orig
+
+    def test_curl_retry_max_time_bounded(self):
+        import subprocess
+        orig_run = subprocess.run
+        seen = []
+
+        def fake_run(cmd, **kw):
+            seen.append(cmd)
+            raise RuntimeError("stop")
+
+        subprocess.run = fake_run
+        try:
+            fetch._download_once("https://example.invalid/x", 20, False, False, False, True)
+        except RuntimeError:
+            pass
+        finally:
+            subprocess.run = orig_run
+        curl_cmds = [c for c in seen if isinstance(c, list) and c and "curl" in c[0]]
+        self.assertEqual(len(curl_cmds), 1)
+        self.assertIn("--retry-max-time", curl_cmds[0])
+        self.assertEqual(curl_cmds[0][curl_cmds[0].index("--retry-max-time") + 1], "20")
+
+
 if __name__ == "__main__":
     unittest.main()
