@@ -531,10 +531,122 @@ def parse_https(rec, name):
     return p
 
 
+def _parse_reserved(v):
+    """把 wireguard 的 reserved 参数转成 mihomo 可接受的 [int,int,int]。
+    支持逗号分隔 1~3 字节（如 "187,5,232"、"0"）与 3 字节 base64 字符串。"""
+    s = str(v or "").strip()
+    if not s:
+        return None
+    if re.fullmatch(r"\d+(?:,\d+){0,2}", s):
+        parts = [int(x) for x in s.split(",")]
+        if any(x > 255 for x in parts):
+            return None
+        return (parts + [0, 0, 0])[:3]
+    raw = _b64decode(s)
+    if raw and len(raw) == 3:
+        return list(raw)
+    return None
+
+
+def parse_tuic(rec, name):
+    """tuic://uuid:password@host:port?... -> mihomo tuic proxy。"""
+    ui, hp, qs = _split_auth_hostport(rec.get("link") or "")
+    q = parse_qs(qs, keep_blank_values=True)
+    server, port = _parse_authority(hp, 443)
+    uuid, _, password = unquote(ui).partition(":")
+    uuid, password = uuid.strip(), password.strip()
+    if not _valid_host(server) or not port or not uuid or not password:
+        return None
+    p = {
+        "name": name, "type": "tuic", "server": server, "port": port,
+        "uuid": uuid, "password": password,
+        "sni": _q1(q, "sni") or _q1(q, "servername") or _q1(q, "peer") or server,
+    }
+    a = _split_list(q.get("alpn"))
+    if a:
+        p["alpn"] = a
+    cc = (_q1(q, "congestion_control") or _q1(q, "congestion_controller")).lower()
+    if cc in ("cubic", "bbr", "new-reno"):
+        p["congestion-control"] = cc
+    relay = _q1(q, "udp_relay_mode").lower()
+    if relay in ("native", "quic"):
+        p["udp-relay-mode"] = relay
+    if any(_truthy(_q1(q, k)) for k in ("allow_insecure", "insecure", "allowInsecure")):
+        p["skip-cert-verify"] = True
+    if _truthy(_q1(q, "reduce_rtt")):
+        p["reduce-rtt"] = True
+    return p
+
+
+def parse_wireguard(rec, name):
+    """wireguard://private-key@host:port?publickey=...&address=... -> mihomo wireguard proxy。"""
+    ui, hp, qs = _split_auth_hostport(rec.get("link") or "")
+    q = parse_qs(qs, keep_blank_values=True)
+    server, port = _parse_authority(hp)
+    private_key = unquote(ui).strip()
+    public_key = unquote(_q1(q, "publickey") or _q1(q, "public_key")).strip()
+    address = unquote(_q1(q, "address") or _q1(q, "addre")).strip()
+    # mihomo 的 wireguard 必须有服务端公钥与客户端地址，缺失则无法建连
+    if not _valid_host(server) or not port or not private_key or not public_key or not address:
+        return None
+    client_ip = address.split(",")[0].strip().split("/")[0].strip()
+    if not client_ip:
+        return None
+    p = {
+        "name": name, "type": "wireguard", "server": server, "port": port,
+        "ip": client_ip, "private-key": private_key, "public-key": public_key,
+    }
+    mtu = _to_int(_q1(q, "mtu"), 0)
+    if 576 <= mtu <= 65535:
+        p["mtu"] = mtu
+    reserved = _parse_reserved(_q1(q, "reserved"))
+    if reserved is not None:
+        p["reserved"] = reserved
+    psk = unquote(_q1(q, "presharedkey") or _q1(q, "preshared_key")).strip()
+    if psk:
+        p["preshared-key"] = psk
+    ka = _to_int(_q1(q, "keepalive") or _q1(q, "persistent_keepalive"), 0)
+    if ka > 0:
+        p["persistent-keepalive"] = ka
+    return p
+
+
+def parse_hysteria(rec, name):
+    """hysteria (v1)://auth@host:port?upmbps=...&downmbps=... -> mihomo hysteria proxy。"""
+    ui, hp, qs = _split_auth_hostport(rec.get("link") or "")
+    q = parse_qs(qs, keep_blank_values=True)
+    server, port = _parse_authority(hp, 443)
+    if not _valid_host(server) or not port:
+        return None
+    up_v = _q1(q, "upmbps") or _q1(q, "up")
+    down_v = _q1(q, "downmbps") or _q1(q, "down")
+    up = up_v if (" " in up_v or "bps" in up_v.lower()) else (f"{up_v} Mbps" if up_v else "20 Mbps")
+    down = down_v if (" " in down_v or "bps" in down_v.lower()) else (f"{down_v} Mbps" if down_v else "20 Mbps")
+    p = {
+        "name": name, "type": "hysteria", "server": server, "port": port,
+        "up": up, "down": down,
+        "sni": _q1(q, "sni") or _q1(q, "servername") or _q1(q, "peer") or server,
+    }
+    # mihomo 的 auth 字段要求 base64，明文口令须放 auth-str
+    auth = unquote(ui) or _q1(q, "auth_str") or _q1(q, "auth") or _q1(q, "password")
+    if auth:
+        p["auth-str"] = auth
+    proto = _q1(q, "protocol").lower()
+    if proto in ("udp", "wechat-video", "faketcp"):
+        p["protocol"] = proto
+    a = _split_list(q.get("alpn"))
+    if a:
+        p["alpn"] = a
+    if any(_truthy(_q1(q, k)) for k in ("insecure", "allowInsecure", "skip-cert-verify")):
+        p["skip-cert-verify"] = True
+    return p
+
+
 PARSERS = {
     "vmess": parse_vmess, "vless": parse_vless, "trojan": parse_trojan, "ss": parse_ss,
     "ssr": parse_ssr, "hysteria2": parse_hysteria2, "hy2": parse_hysteria2,
     "anytls": parse_anytls, "https": parse_https,
+    "tuic": parse_tuic, "wireguard": parse_wireguard, "hysteria": parse_hysteria,
 }
 
 

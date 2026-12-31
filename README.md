@@ -1,8 +1,8 @@
 # 代理节点聚合器
 
-定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖。可选做 TCPing 延迟测速与下载速度测速（mihomo）；另保留 mihomo + xray 双内核 HTTP 真连接测速作为可切换模式。
+定时抓取多个公开 GitHub 订阅源，统一解析、去重、统计，并生成可搜索的可视化报告。基于 GitHub Actions 自动运行，零第三方依赖。当前以 mihomo + xray 双内核 HTTP 真连接测速，另保留 TCPing 与下载速度测速作为可切换模式。
 
-> **测速开关（当前：TCPing 延迟测速开、下载测速关）**：`sources.json` 顶层 `enable_latency` / `enable_speedtest` 控制两项测速，`latency_mode` 选择延迟口径（默认 `tcping`）。当前 `enable_latency=true`、`latency_mode=tcping`、`enable_speedtest=false`：直连节点 `address:port` 做 TCP 三次握手测延迟，`nodes.txt` 与 `nodes_v2rayn.txt` **仅保留 TCPing 可连通节点**（剔除超时/不可达节点）；下载速度测速停用，`nodes.json` 不含 `speed` 字段，`stats.json` 的 `speedtest` 段标记 `disabled: true`，报告标注「已停用」。将 `latency_mode` 改为 `http` 可切回双内核访问 `generate_204` 测速；将 `enable_speedtest` 改回 `true` 可恢复速度测速；将 `enable_latency` 改为 `false` 则回到全量输出。
+> **测速开关（当前：HTTP 真连接延迟测速开、下载测速关）**：`sources.json` 顶层 `enable_latency` / `enable_speedtest` 控制两项测速，`latency_mode` 选择延迟口径（当前 `http`，可选 `tcping`）。当前 `enable_latency=true`、`latency_mode=http`、`enable_speedtest=false`：经 mihomo + xray 双内核访问 `https://www.google.com/generate_204` 实测延迟，`nodes.txt` 与 `nodes_v2rayn.txt` **仅保留真连接可连通节点**（剔除超时/不可达节点）；下载速度测速停用，`nodes.json` 不含 `speed` 字段，`stats.json` 的 `speedtest` 段标记 `disabled: true`，报告标注「已停用」。将 `latency_mode` 改为 `tcping` 可切换为直连 TCP 握手测速（速度快，但纯 UDP 节点不可达）；将 `enable_speedtest` 改回 `true` 可恢复速度测速；将 `enable_latency` 改为 `false` 则回到全量输出。
 
 ## 工作原理
 
@@ -24,10 +24,10 @@ vmess / vless / trojan / ss / ssr / hysteria2(hy2) / anytls / https
 合并上一轮延迟测试成功的节点（keep_prev_successful=true，本轮优先、上轮独有带入）
         │
         ▼
-延迟测速（TCPing，对本轮+上轮合并集合统一复测）：
-  · 直连节点 address:port 做 TCP 三次握手，记录建连耗时（毫秒）
-  · IPv4 优先、域名解析结果进程内缓存；并发 512、超时 3000ms
-  · 不启动代理内核，也不发起代理协议/HTTP 请求；latency_mode=http 可切回双内核 generate_204 测速
+延迟测速（mihomo + xray 双内核，对本轮+上轮合并集合统一复测）：
+  · xhttp/kcp/xdrive 传输及 sing-box 中 xray 可承载的节点 → Xray 内核
+  · 其余协议（含 hysteria2/tuic/wireguard/hysteria 等 UDP 协议）→ mihomo 内核
+  · 并发访问 https://www.google.com/generate_204（超时 3000ms）；latency_mode=tcping 可切为直连 TCP 握手
         │
         ▼
 下载速度测速：对延迟可连通节点，经 mihomo 下载 512KB 分段实测速率（KB/s）
@@ -68,23 +68,22 @@ V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `s
 
 ### 延迟字段（delay）
 
-- 含义（当前 `latency_mode=tcping`）：由 `tcping.py` 对节点 `address:port` 直接发起 TCP 三次握手测得的建连耗时，单位毫秒（整数）。只验证 TCP 端口可达性，不验证代理协议握手、认证或 HTTP 可用性；纯 UDP 节点（仅 UDP 监听）会判为不可达，这是 TCPing 的固有口径。
-- `nodes.json`：`delay` 为整数毫秒；超时、连接被拒、DNS 失败或缺少有效 `address`/`port` 的节点为 `null`。
+- 含义（当前 `latency_mode=http`）：经 mihomo(Clash.Meta) 或 Xray 内核访问 `https://www.google.com/generate_204` 的端到端实测延迟，单位毫秒（整数）。xhttp/kcp/xdrive 传输及 sing-box 中 xray 可承载的节点由 Xray 内核测速，其余由 mihomo 内核测速；UDP/QUIC 协议（hysteria2、tuic、wireguard、hysteria）也经 mihomo 的 UDP 出口发起真实 HTTP 请求，不依赖 TCP 握手。
+- `nodes.json`：`delay` 为整数毫秒；超时、连接被拒或无法转换为测速配置的节点为 `null`。
 - `nodes.csv`：“延迟(ms)”列，超时/不可测为空白；订阅 `nodes.txt` / `nodes_v2rayn.txt` 仅输出 `delay` 非空的节点。
-- `stats.json` 的 `latency` 汇总字段：`method="tcping"`、`target`、`timeout_ms`、`concurrency`、`total`、`tested`、`ok`、`failed`、`skipped`、`ok_rate`、`min_ms`、`median_ms`、`avg_ms`、`p90_ms`、`max_ms`、`elapsed_s`，以及 `carry_over` 与 `testing.latency_mode`。
-- 可调参数：`sources.json` 顶层 `tcping_timeout_ms`（默认 3000）与 `tcping_concurrency`（默认 512）；TCPing 不依赖 mihomo / Xray 内核，因此在该模式下且下载测速关闭时不会下载内核。
-
-#### 可切换模式：`latency_mode=http`（原双内核真连接测速）
-
-将 `sources.json` 顶层 `latency_mode` 设为 `http` 即恢复原口径：经 mihomo(Clash.Meta) 或 Xray 内核访问 `https://www.google.com/generate_204`，可验证完整代理链路。xhttp/kcp/xdrive 传输及 sing-box 中 xray 可承载的节点由 Xray 内核测速，其余由 mihomo 内核测速；此时 `latency` 段含 `url`、`engines.mihomo`、`engines.xray` 等分内核统计。
+- `stats.json` 的 `latency` 汇总字段：`url`、`timeout_ms`、`concurrency`、`total`、`tested`、`ok`、`failed`、`skipped`、`ok_rate`、`min_ms`、`median_ms`、`avg_ms`、`p90_ms`、`max_ms`、`elapsed_s`，以及 `engines.mihomo` / `engines.xray` 分内核统计、`carry_over` 与 `testing.latency_mode`。
 - mihomo 部分由 `latency.py` 完成：把所有节点一次性写入 mihomo 的 `proxies` 配置，启动本地内核（随机控制端口，仅监听 127.0.0.1），通过 REST API `/proxies/{name}/delay` 并发（256）测速；配置校验（`mihomo -t`）若报个别 proxy 非法，会自动按索引剔除后重试。
 - Xray 部分由 `xray.py` 完成：把节点转成 Xray outbound（支持 xhttp/kcp/xdrive 传输及 sing-box 的 vmess/vless/ss/trojan），为每个节点分配一个本地 socks5 入站端口并按 routing 绑定到对应出站，用本地 socks5 客户端并发访问 `generate_204` 测延迟。Xray 内核固定 v25.10.15（同时支持 xhttp 与 `allowInsecure`），经 gh-proxy.com 下载并缓存到 `.xray/`。
 - **REALITY 的 uTLS 指纹**：Xray 要求 `security=reality` 的 outbound 必须带 `realitySettings.fingerprint`，否则内核启动即 `FATAL: uTLS is required by reality client`（该 FATAL 报 `outbound[0]` 数组下标，会让整批 Xray 测速失败）。`xray.py` 的 `_ensure_reality_utls()` 对缺 `fp` 或 `fp` 非法的 REALITY 节点统一兜底为 `chrome`（`v2raynlink.py` 的 `build_profile()` 同步兜底，避免 V2RayN 导入后同样启动失败）。坏节点剔除逻辑同时支持按 `outbound[N]` 下标定位。
-- Clash YAML 源的节点会把原始映射存于 `_yaml_proxy`，sing-box 源存于 `_singbox`（xray 可承载）或转成 `_yaml_proxy`（hysteria2/tuic/wireguard 交 mihomo）；写出 `nodes.json` 前剔除所有下划线开头的内部字段。
+- **UDP 协议 URI 解析器**：`latency.py` 的 `PARSERS` 已支持 `tuic` / `wireguard` / `hysteria`(v1) 链接转 mihomo 配置，覆盖 `congestion-control`、`udp-relay-mode`、`reserved`、`preshared-key`、`auth-str`、`up`/`down` 等字段。wireguard 链接缺少服务端 `publickey` 时无法构造可用配置，会被跳过；Clash YAML 源的节点会把原始映射存于 `_yaml_proxy`，sing-box 源存于 `_singbox`（xray 可承载）或转成 `_yaml_proxy`（hysteria2/tuic/wireguard 交 mihomo）；写出 `nodes.json` 前剔除所有下划线开头的内部字段。
+
+#### 可切换模式：`latency_mode=tcping`（直连 TCP 握手）
+
+将 `sources.json` 顶层 `latency_mode` 设为 `tcping` 即切换为 `tcping.py` 的直连 TCP 握手测速：对节点 `address:port` 发起三次握手并记录建连耗时（毫秒），IPv4 优先、域名解析进程内缓存、并发 512、超时 3000ms。不启动代理内核，速度更快，但只验证 TCP 端口可达性，不验证代理协议握手、认证或 HTTP 可用性；纯 UDP 监听节点会被判为不可达。该模式下 `latency` 段含 `method="tcping"` 与握手耗时分布，`tcping_timeout_ms` / `tcping_concurrency` 控制超时与并发，且下载测速关闭时不会下载内核。
 
 ### 上轮成功节点保留与合并复测（`keep_prev_successful`）
 
-- 每轮全量重抓后，会把**本轮去重节点**与**上一轮延迟测试成功的节点**按同一 `dedup_key`（默认 `(protocol, address, port)`）合并，本轮优先；上轮独有的节点带入后与本轮节点**一起按当前 `latency_mode` 重新测速**（默认 TCPing），不是沿用旧延迟值。
+- 每轮全量重抓后，会把**本轮去重节点**与**上一轮延迟测试成功的节点**按同一 `dedup_key`（默认 `(protocol, address, port)`）合并，本轮优先；上轮独有的节点带入后与本轮节点**一起按当前 `latency_mode` 重新测速**（当前 `http`），不是沿用旧延迟值。
 - 复测成功（本轮 `delay` 有效）的上轮节点并入 `nodes.json` / `nodes.csv` / `report.html` 与订阅 `nodes.txt` / `nodes_v2rayn.txt`；复测失败的上轮节点剔除，不写入任何产物。这样源站临时下线或偶发波动不会立即误删稳定节点，且带出的节点始终经过本轮实测验证。
 - 上轮成功节点快照保存在 `output/.prev_ok.json`（含 `_yaml_proxy` 等内部字段，使 Clash YAML 来源节点也能在下轮复测；该文件不计入内容指纹 `DATA_FILES`）。快照缺失时兼容回退到 `output/nodes.json` 中 `delay` 有效且带 URI 链接的记录。
 - 开关：`sources.json` 顶层 `keep_prev_successful`（默认 `true`），可用环境变量 `KEEP_PREV_SUCCESSFUL=0` 关闭；关闭后行为与旧版一致（仅测本轮节点）。`stats.json` 的 `latency.carry_over` 记录 `previous_ok` / `carried_into_test` / `carried_ok` / `carried_failed` / `saved_ok`。
@@ -109,7 +108,7 @@ V2RayN 8.x 的节点配置项顶部有「核心」下拉框（可选 `Xray` / `s
 python fetch.py
 ```
 
-产物写入 `output/` 目录。当前 TCPing 延迟测速不需要代理内核；仅当 `latency_mode=http` 或开启下载速度测速时，脚本才会经 `gh-proxy.com` 下载并缓存 mihomo / xray 内核（mihomo → `.mihomo/`、xray → `.xray/`），也可指定本地已有内核跳过下载：
+产物写入 `output/` 目录。当前 HTTP 真连接延迟测速需要 mihomo 与 xray 两个内核，脚本会经 `gh-proxy.com` 下载并缓存对应平台的官方发布并校验 SHA256（mihomo → `.mihomo/`、xray → `.xray/`）；切换到 `latency_mode=tcping` 且下载测速关闭时不需要内核。也可指定本地已有内核跳过下载：
 
 ```bash
 # Windows 示例：使用本机 v2rayN 自带的内核
@@ -233,7 +232,7 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 
 `sources.json` 顶层还可配置：
 - `enable_latency` / `enable_speedtest`：延迟与下载测速开关（当前 `enable_latency=true`、`enable_speedtest=false`）
-- `latency_mode`：延迟测速口径，`tcping`（默认，直连 TCP 握手）或 `http`（原 mihomo + xray 双内核 `generate_204`）；`tcping_timeout_ms` / `tcping_concurrency` 控制 TCPing 超时与并发
+- `latency_mode`：延迟测速口径，`http`（当前，mihomo + xray 双内核 `generate_204`）或 `tcping`（直连 TCP 握手）；`tcping_timeout_ms` / `tcping_concurrency` 控制 TCPing 超时与并发
 - `keep_prev_successful`：是否把上一轮延迟成功的节点并入本轮一起复测（默认 `true`；亦可用 `KEEP_PREV_SUCCESSFUL=0` 临时关闭）
 - `dedup_mode`：默认 `server`（协议+地址+端口去重，保留首次出现）；设为 `exact` 时把完整链接纳入去重键，可区分同主机同端口但凭证/传输不同的节点（会显著增加节点数，按需开启）。亦可用环境变量 `DEDUP_MODE=exact` 临时覆盖
 - `SOURCE_WORKERS`：源级抓取并发数（默认 8）
@@ -249,8 +248,8 @@ GitHub 文件统一通过 `gh-proxy.com` 代理下载：
 - **路径触发**：`fetch.py`、`latency.py`、`speedtest.py`、`tcping.py`、`youneed.py`、`freenode_tag.py`、`sources.json`、workflow 自身变更推送时触发
 - **测速内核缓存**：仅当 `enable_speedtest=true` 或（`enable_latency=true` 且 `latency_mode=http`）时才执行 `actions/cache`（`.mihomo/` 约 22MB、`.xray/` 约 20MB）；TCPing 模式下不下载/缓存内核，订阅内容每次运行全部重新抓取
 - **抓取并发与重试**：源级并发 8（可用 `SOURCE_WORKERS` 覆盖），按 `sources.json` 原始顺序汇总结果以保证去重确定性；对 SSL EOF / 5xx / 连接中断等瞬时错误按 1s、2s 退避重试（最多 2 次），证书校验失败不重试
-- **超时**：job `timeout-minutes: 90`（抓取 + TCPing 全量延迟测速；切回 `http` 模式或开启下载测速时另含内核下载与双内核测速）
-- 每次运行自动提交 `output/` 下的结果到仓库（`enable_latency=true` 时 `nodes.txt` 仅含延迟可连通节点，否则输出全部去重节点；`stats.json` 的 `latency` 在 TCPing 模式含 `method="tcping"` 与握手耗时分布，`http` 模式含 `engines.mihomo` / `engines.xray` 分内核汇总）
+- **超时**：job `timeout-minutes: 90`（抓取 + 内核下载 + 双内核全量真连接延迟测速；切到 `tcping` 模式时无需内核，速度更快）
+- 每次运行自动提交 `output/` 下的结果到仓库（`enable_latency=true` 时 `nodes.txt` 仅含延迟可连通节点，否则输出全部去重节点；`stats.json` 的 `latency` 在 `http` 模式含 `engines.mihomo` / `engines.xray` 分内核汇总，TCPing 模式含 `method="tcping"` 与握手耗时分布）
 - **内容指纹跳过空提交**：`fetch.data_fingerprint()` 对 `output/` 各产物计算忽略 `generated_at` 的 SHA256，与已提交的 `output/.data_hash` 对比；仅生成时间不同而不涉及真实数据变化时，还原 `output/` 并跳过提交，避免每轮产生约 43MB 的重复历史
 
 如需修改频率，编辑 workflow 中的 `cron` 表达式。

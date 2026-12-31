@@ -1689,11 +1689,11 @@ def main():
 
     print(f"\n[测速开关] 延迟测速={'开' if enable_latency else '关'}，下载测速={'开' if enable_speedtest else '关'}", flush=True)
 
-    # 延迟口径（sources.json 顶层 latency_mode，默认 tcping）：
-    #   tcping：直连节点 address:port 做 TCP 三次握手，不经代理内核、不发起 HTTP 请求；
-    #   http  ：保留原 mihomo + xray 双内核访问 generate_204 的真连接测速。
+    # 延迟口径（sources.json 顶层 latency_mode，默认 http）：
+    #   http  ：mihomo + xray 双内核访问 generate_204 的真连接测速（含 UDP/QUIC 协议）；
+    #   tcping：直连节点 address:port 做 TCP 三次握手，不经代理内核、不发起 HTTP 请求。
     # 两个 measure 均直接写回同一 rec 对象的 delay 字段。
-    latency_mode = str(cfg.get("latency_mode", "tcping")).lower()
+    latency_mode = str(cfg.get("latency_mode", "http")).lower()
     if latency_mode not in ("tcping", "http"):
         raise ValueError(f"未知 latency_mode: {latency_mode}")
     if enable_latency:

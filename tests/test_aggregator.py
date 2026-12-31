@@ -363,5 +363,61 @@ class TcpingTests(unittest.TestCase):
         self.assertIn("TCP 三次握手", rep)
 
 
+class UdpParserTests(unittest.TestCase):
+    def test_parse_tuic(self):
+        link = ("tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:pw@1.2.3.4:33556"
+                "?alpn=h3&congestion_control=bbr&sni=sub.example.com"
+                "&udp_relay_mode=native&allow_insecure=1#demo")
+        p = latency.to_proxy({"protocol": "tuic", "link": link}, "t1")
+        self.assertIsNotNone(p)
+        self.assertEqual(p["type"], "tuic")
+        self.assertEqual(p["uuid"], "4aa8b639-21ab-45df-acf3-1b9f9a605e35")
+        self.assertEqual(p["password"], "pw")
+        self.assertEqual(p["congestion-control"], "bbr")
+        self.assertEqual(p["udp-relay-mode"], "native")
+        self.assertEqual(p["alpn"], ["h3"])
+        self.assertTrue(p["skip-cert-verify"])
+
+    def test_parse_wireguard(self):
+        link = ("wireguard://eGpcqvonUvA7%2Fm1lcaERbf2opGESbp375ieSliLc3WU%3D@8.6.112.100:878"
+                "?publickey=bmXOC%2BF1FxEMF9dyiK2H5%2F1SUtzH0JuVo51h2wPfgyo%3D"
+                "&address=172.16.0.2%2F32%2C2606%3A4700%3A110%3A8af2%2F128"
+                "&mtu=1420&reserved=187%2C5%2C232&keepalive=25")
+        p = latency.to_proxy({"protocol": "wireguard", "link": link}, "w1")
+        self.assertIsNotNone(p)
+        self.assertEqual(p["type"], "wireguard")
+        self.assertEqual(p["ip"], "172.16.0.2")
+        self.assertEqual(p["reserved"], [187, 5, 232])
+        self.assertEqual(p["mtu"], 1420)
+        self.assertEqual(p["persistent-keepalive"], 25)
+        self.assertEqual(p["public-key"], "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=")
+
+    def test_parse_wireguard_requires_public_key(self):
+        link = ("wireguard://eGpcqvonUvA7%2Fm1lcaERbf2opGESbp375ieSliLc3WU%3D@8.6.112.100:878"
+                "?address=172.16.0.2%2F32")
+        self.assertIsNone(latency.to_proxy({"protocol": "wireguard", "link": link}, "w2"))
+
+    def test_parse_reserved_variants(self):
+        self.assertEqual(latency._parse_reserved("0"), [0, 0, 0])
+        self.assertEqual(latency._parse_reserved("187,5,232"), [187, 5, 232])
+        import base64
+        self.assertEqual(latency._parse_reserved(base64.b64encode(b"\x01\x02\x03").decode()), [1, 2, 3])
+        self.assertIsNone(latency._parse_reserved("187,5,232,9"))
+
+    def test_parse_hysteria(self):
+        link = ("hysteria://dongtaiwang.com@38.174.184.195:25674"
+                "?upmbps=20&downmbps=55&security=tls&sni=bing.com"
+                "&insecure=1&alpn=h3&protocol=udp#demo")
+        p = latency.to_proxy({"protocol": "hysteria", "link": link}, "h1")
+        self.assertIsNotNone(p)
+        self.assertEqual(p["type"], "hysteria")
+        self.assertEqual(p["auth-str"], "dongtaiwang.com")
+        self.assertEqual(p["up"], "20 Mbps")
+        self.assertEqual(p["down"], "55 Mbps")
+        self.assertEqual(p["protocol"], "udp")
+        self.assertEqual(p["alpn"], ["h3"])
+        self.assertTrue(p["skip-cert-verify"])
+
+
 if __name__ == "__main__":
     unittest.main()
